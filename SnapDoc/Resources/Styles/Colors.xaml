@@ -15,8 +15,7 @@
     <Color x:Key="ThumbBackgroundDark">#2A2F36</Color>
     <Color x:Key="PopupBackgroundLight">#FFFFFF</Color>
     <Color x:Key="PopupBackgroundDark">#2A2F36</Color>
-    <Color x:Key="NoPriorityStripeLight">#D1D5DB</Color>
-    <Color x:Key="NoPriorityStripeDark">#4B5563</Color>
+    <Color x:Key="NoPriorityStripe">#D1D5DB</Color>
 
     <Color x:Key="Primary">#9c4e38</Color>
     <Color x:Key="PrimaryText">#000000</Color>
