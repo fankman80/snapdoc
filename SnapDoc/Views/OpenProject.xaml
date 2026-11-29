@@ -56,7 +56,10 @@
         </Style>
     </ContentPage.Resources>
 
-    <Grid x:Name="RootGrid" RowDefinitions="Auto,*" RowSpacing="4" Margin="10">
+    <Grid x:Name="RootGrid"
+          RowDefinitions="Auto,*"
+          RowSpacing="4"
+          Margin="10">
         <!-- Zeile 0: Anzahl -->
         <Label Grid.Row="0"
                x:Name="ProjectCounterLabel"

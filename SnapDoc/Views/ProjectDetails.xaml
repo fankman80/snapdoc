@@ -27,10 +27,8 @@
           RowDefinitions="Auto,*"
           RowSpacing="0">
 
-        <!-- Headerbild: immer sichtbar, ohne eigenes Bild mit Platzhalter banner.jpg -->
         <Grid Grid.Row="0"
               HeightRequest="100">
-
             <ImageButton Source="{Binding TitleImageFullSource}"
                          Aspect="AspectFill"
                          HorizontalOptions="Fill"
@@ -56,7 +54,7 @@
                 </Grid.GestureRecognizers>
             </Grid>
 
-            <!-- Papierkorb oben links, nur bei eigenem Bild (wird im Code gesetzt) -->
+            <!-- Papierkorb oben links, nur bei eigenem Bild -->
             <Button x:Name="titleRemoveChip"
                     IsVisible="False"
                     Opacity="0"

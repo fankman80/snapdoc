@@ -190,7 +190,7 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Grid RowSpacing="8" Margin="10">
+    <Grid RowSpacing="8" Margin="6,10,6,10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -198,7 +198,10 @@
         </Grid.RowDefinitions>
 
         <!-- Zeile 0: Anzahl links, Sortierung rechts (wie Pinliste) -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto"
+              ColumnSpacing="8"
+              Margin="4,0,4,0">
             <Label Grid.Column="0"
                    x:Name="FotoCounterLabel"
                    FontSize="14"
@@ -226,6 +229,7 @@
         <!-- Zeile 1: Filter -->
         <controls:Switch Grid.Row="1"
                          x:DataType="views:FotoGalleryView"
+                         Margin="4,0,4,0"
                          LabelText="{x:Static res:AppResources.inaktive_fotos_ausblenden}"
                          TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                          IsToggled="{Binding IsActiveToggle}"
