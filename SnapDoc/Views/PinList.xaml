@@ -91,9 +91,9 @@
                     MinimumHeightRequest="38"
                     MinimumWidthRequest="38"
                     VerticalOptions="Center"
-                    BorderColor="{DynamicResource Primary}"
                     BorderWidth="1"
-                    BackgroundColor="Transparent"
+                    BorderColor="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
                     Clicked="OnSortDirectionClicked">
                 <Button.ImageSource>
                     <FontImageSource FontFamily="MaterialOutlined"
