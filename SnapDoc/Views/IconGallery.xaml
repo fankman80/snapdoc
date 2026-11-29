@@ -97,11 +97,11 @@
                                    VerticalOptions="Center"/>
                             <!-- Pin-Farbe -->
                             <Border Grid.Column="3"
-                                    WidthRequest="24"
-                                    HeightRequest="24"
+                                    WidthRequest="20"
+                                    HeightRequest="20"
                                     VerticalOptions="Center"
                                     StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 6"
+                                    StrokeShape="RoundRectangle 10"
                                     Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
                                     BackgroundColor="{Binding PinColor, Converter={StaticResource SkColorToHexConverter}}"/>
                         </Grid>
