@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ContentPage xmlns:views="clr-namespace:SnapDoc.Views"
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:SnapDoc.Views"
              xmlns:services="clr-namespace:SnapDoc.Services"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
@@ -60,6 +62,7 @@
           RowDefinitions="Auto,*"
           RowSpacing="4"
           Margin="10">
+
         <!-- Zeile 0: Anzahl -->
         <Label Grid.Row="0"
                x:Name="ProjectCounterLabel"
@@ -82,16 +85,10 @@
                             BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
                             StrokeShape="RoundRectangle 8">
 
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="0">
+                        <!-- Eine Zelle: Inhalt unten, Streifen darüber -->
+                        <Grid>
 
-                            <!-- Aktives Projekt: Akzentstreifen links (statt Farbfläche) -->
-                            <BoxView Grid.Column="0"
-                                     WidthRequest="6"
-                                     IsVisible="{Binding IsActive}"
-                                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"/>
-
-                            <Grid Grid.Column="1"
-                                  Padding="0"
+                            <Grid Padding="0"
                                   ColumnDefinitions="56,*,44"
                                   ColumnSpacing="12">
 
@@ -115,12 +112,12 @@
                                                Aspect="AspectFill"/>
                                     </Border>
 
-                                    <!-- Cloud-Marker oben links auf dem Thumbnail -->
+                                    <!-- Cloud-Marker oben links auf dem Thumbnail (etwas eingerückt wegen Streifen) -->
                                     <Border Grid.Column="0"
                                             IsVisible="{Binding HasCloudSync}"
                                             HorizontalOptions="Start"
                                             VerticalOptions="Start"
-                                            Margin="3"
+                                            Margin="8,3,0,0"
                                             WidthRequest="22" HeightRequest="22"
                                             Padding="0"
                                             StrokeThickness="0"
@@ -229,6 +226,14 @@
                                                        IsRunning="{Binding IsSyncChecked, Converter={StaticResource InvertedBoolConverter}}" />
                                 </Border>
                             </Grid>
+
+                            <!-- Aktives Projekt: Streifen über dem Foto (muss zuletzt stehen) -->
+                            <BoxView WidthRequest="6"
+                                     HorizontalOptions="Start"
+                                     VerticalOptions="Fill"
+                                     InputTransparent="True"
+                                     IsVisible="{Binding IsActive}"
+                                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"/>
                         </Grid>
                     </Border>
                 </DataTemplate>
@@ -311,7 +316,7 @@
                     StrokeThickness="1"
                     Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
                     StrokeShape="RoundRectangle 8"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark=#2A2F36}">
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}">
                 <Border.Shadow>
                     <Shadow Brush="Black" Opacity="0.2" Radius="12" Offset="0,4" />
                 </Border.Shadow>
