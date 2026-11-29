@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:views="clr-namespace:SnapDoc.Views"
+<ContentPage xmlns:views="clr-namespace:SnapDoc.Views"
              xmlns:services="clr-namespace:SnapDoc.Services"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
@@ -40,21 +38,16 @@
     <ContentPage.Resources>
         <!-- Menü-Styles -->
         <Style x:Key="MenuRow" TargetType="Grid">
-            <Setter Property="ColumnDefinitions" Value="Auto,*" />
-            <Setter Property="ColumnSpacing" Value="12" />
-            <Setter Property="HeightRequest" Value="44" />
-            <Setter Property="Padding" Value="8,0,16,0" />
+            <Setter Property="ColumnDefinitions" Value="Auto,Auto" />
         </Style>
         <Style x:Key="MenuIcon" TargetType="Label">
             <Setter Property="FontFamily" Value="MaterialOutlined" />
-            <Setter Property="FontSize" Value="20" />
-            <Setter Property="VerticalOptions" Value="Center" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
         </Style>
         <Style x:Key="MenuText" TargetType="Label">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="VerticalOptions" Value="Center" />
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalTextAlignment" Value="Center" />
         </Style>
     </ContentPage.Resources>
 
@@ -252,13 +245,12 @@
                     HorizontalOptions="End"
                     VerticalOptions="Start"
                     Margin="0"
-                    Padding="4,6"
-                    StrokeThickness="1"
-                    Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                    Padding="10"
+                    StrokeThickness="0"
                     StrokeShape="RoundRectangle 8"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark=#2A2F36}">
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2B2D31}">
                 <Border.Shadow>
-                    <Shadow Brush="Black" Opacity="0.2" Radius="12" Offset="0,4" />
+                    <Shadow Brush="Black" Opacity="0.25" Radius="12" Offset="0,4" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
@@ -312,13 +304,12 @@
                     HorizontalOptions="End"
                     VerticalOptions="Start"
                     Margin="0"
-                    Padding="4,6"
-                    StrokeThickness="1"
-                    Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                    Padding="10"
+                    StrokeThickness="0"
                     StrokeShape="RoundRectangle 8"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}">
+                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2B2D31}">
                 <Border.Shadow>
-                    <Shadow Brush="Black" Opacity="0.2" Radius="12" Offset="0,4" />
+                    <Shadow Brush="Black" Opacity="0.25" Radius="12" Offset="0,4" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
@@ -359,8 +350,8 @@
                     </Grid>
                     <BoxView x:Name="SheetDivider"
                              HeightRequest="1"
-                             Margin="8,4"
-                             Color="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}" />
+                             Margin="0"
+                             Color="{AppThemeBinding Light=#1F000000, Dark=#33FFFFFF}" />
                     <!-- Löschen (destruktiv, rot) -->
                     <Grid Style="{StaticResource MenuRow}">
                         <Grid.GestureRecognizers>
