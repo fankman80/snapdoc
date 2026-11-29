@@ -5,7 +5,7 @@
              xmlns:local="clr-namespace:SnapDoc"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
-             Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
+             Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
              x:Class="SnapDoc.Views.CloudPickerPage"
              x:DataType="views:CloudPickerPage" 

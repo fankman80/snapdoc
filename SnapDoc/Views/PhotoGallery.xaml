@@ -4,10 +4,10 @@
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
-             Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
-             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource PageBackgroundDark}}"
+             Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
+             BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+             x:Name="ThisPage"            
              x:Class="SnapDoc.Views.FotoGalleryView"
-             x:Name="ThisPage"
              Title="{x:Static res:AppResources.fotos}">
 
     <Shell.TitleView>
@@ -190,7 +190,7 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Grid RowSpacing="10" Margin="10">
+    <Grid RowSpacing="8" Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

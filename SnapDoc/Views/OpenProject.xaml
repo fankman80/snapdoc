@@ -4,12 +4,12 @@
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
-             Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
-             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource PageBackgroundDark}}"
-             x:Class="SnapDoc.Views.OpenProject"
-             x:DataType="views:OpenProject"
+             Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
+             BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
              x:Name="ThisPage"
-             Title="{x:Static res:AppResources.projektliste}">
+             x:Class="SnapDoc.Views.OpenProject"
+             Title="{x:Static res:AppResources.projektliste}"
+             x:DataType="views:OpenProject">
 
     <Shell.TitleView>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="0" VerticalOptions="Center">
@@ -56,9 +56,8 @@
         </Style>
     </ContentPage.Resources>
 
-    <Grid x:Name="RootGrid" RowDefinitions="Auto,*" RowSpacing="10" Margin="10">
-
-        <!-- Zeile 0: Anzahl (wie Pinliste / Galerie) -->
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*" RowSpacing="4" Margin="10">
+        <!-- Zeile 0: Anzahl -->
         <Label Grid.Row="0"
                x:Name="ProjectCounterLabel"
                FontSize="14"

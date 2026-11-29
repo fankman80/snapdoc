@@ -4,7 +4,7 @@
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
-             Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
+             Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"  
              x:DataType="views:SetPin"
              x:Class="SnapDoc.Views.SetPin"

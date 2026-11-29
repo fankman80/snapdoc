@@ -7,7 +7,7 @@
              xmlns:local="clr-namespace:SnapDoc"
              BackgroundColor="DimGrey"
              Shell.TitleColor="{DynamicResource Primary}"
-             Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
+             Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              x:Class="SnapDoc.Views.ImageViewPage"
              x:DataType="views:ImageViewPage"
              x:Name="ThisPage">

@@ -3,7 +3,7 @@
              xmlns:controls="clr-namespace:SnapDoc.Controls"             
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
-             Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
+             Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              Shell.NavBarIsVisible="False"
              x:Class="SnapDoc.Views.EditorView"
              x:Name="ThisPage"

@@ -6,7 +6,7 @@
              xmlns:viewmodels="clr-namespace:SnapDoc.ViewModels"
              BackgroundColor="DimGrey"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
-             Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
+             Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              x:Class="SnapDoc.Views.LoadPDFPages"
              x:DataType="views:LoadPDFPages"  
              x:Name="ThisPage"
