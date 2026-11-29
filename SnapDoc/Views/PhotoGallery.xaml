@@ -211,12 +211,14 @@
                     x:Name="SortDirection"
                     CornerRadius="8"
                     Padding="0"
-                    HeightRequest="38" WidthRequest="38"
-                    MinimumHeightRequest="38" MinimumWidthRequest="38"
+                    HeightRequest="38"
+                    WidthRequest="38"
+                    MinimumHeightRequest="38"
+                    MinimumWidthRequest="38"
                     VerticalOptions="Center"
-                    BorderColor="{DynamicResource Primary}"
                     BorderWidth="1"
-                    BackgroundColor="Transparent"
+                    BorderColor="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
                     Clicked="OnSortDirectionClicked">
                 <Button.ImageSource>
                     <FontImageSource FontFamily="MaterialOutlined"
