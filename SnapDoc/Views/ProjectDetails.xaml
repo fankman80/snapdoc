@@ -5,7 +5,7 @@
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
-             BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PrimaryBackground}, Dark={StaticResource PageBackgroundDark}}"
              x:Class="SnapDoc.Views.ProjectDetails"
              x:Name="ThisPage"
              Title="{x:Static res:AppResources.projektverwaltung}">
@@ -38,7 +38,6 @@
                          CornerRadius="0"
                          Clicked="OnImageTapped">
                 <ImageButton.Triggers>
-                    <!-- Kein eigenes Bild: Platzhalter statt TitleImageFullSource -->
                     <DataTrigger TargetType="ImageButton"
                                  Binding="{Binding HasTitleImage}"
                                  Value="False">

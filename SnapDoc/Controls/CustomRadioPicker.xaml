@@ -6,7 +6,7 @@
 
     <Border Stroke="{Binding BorderColor, Source={x:Reference this}}"
             StrokeThickness="{Binding BorderThickness, Source={x:Reference this}}"
-            Background="{Binding BackgroundColor, Source={x:Reference this}}"
+            BackgroundColor="{Binding BackgroundColor, Source={x:Reference this}}"
             Padding="{Binding ControlPadding, Source={x:Reference this}}">
 
         <Border.StrokeShape>

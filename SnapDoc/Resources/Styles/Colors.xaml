@@ -1,6 +1,23 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
 <?xaml-comp compile="true" ?>
 <ResourceDictionary >
+
+    <!-- Card-Farben (später zentral in Colors.xaml) -->
+    <Color x:Key="PageBackgroundLight">#EDF0F3</Color>
+    <Color x:Key="PageBackgroundDark">#121417</Color>
+    <Color x:Key="CardBackgroundLight">#FFFFFF</Color>
+    <Color x:Key="CardBackgroundDark">#1F2328</Color>
+    <Color x:Key="CardStrokeLight">#D1D5DB</Color>
+    <Color x:Key="CardStrokeDark">#30363D</Color>
+    <Color x:Key="SecondaryTextLight">#6B7280</Color>
+    <Color x:Key="SecondaryTextDark">#9CA3AF</Color>
+    <Color x:Key="ThumbBackgroundLight">#F3F4F6</Color>
+    <Color x:Key="ThumbBackgroundDark">#2A2F36</Color>
+    <Color x:Key="PopupBackgroundLight">#FFFFFF</Color>
+    <Color x:Key="PopupBackgroundDark">#2A2F36</Color>
+    <Color x:Key="NoPriorityStripeLight">#D1D5DB</Color>
+    <Color x:Key="NoPriorityStripeDark">#4B5563</Color>
+
     <Color x:Key="Primary">#9c4e38</Color>
     <Color x:Key="PrimaryText">#000000</Color>
     <Color x:Key="PrimaryDark">#c9a59b</Color>

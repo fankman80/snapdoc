@@ -127,6 +127,7 @@
                                     VerticalOptions="Center"
                                     CornerRadius="4"
                                     BorderColor="{DynamicResource Primary}"
+                                    BackgroundColor="Transparent"
                                     ItemsSource="{Binding IconCategories}"
                                     SelectedItem="{Binding IconCategory}" />
         <HorizontalStackLayout Grid.Row="0" HorizontalOptions="End">
@@ -159,6 +160,7 @@
                                         VerticalOptions="Center"
                                         CornerRadius="4"
                                         BorderColor="{DynamicResource Primary}"
+                                        BackgroundColor="Transparent"
                                         ItemsSource="{Binding IconSortCrits}"
                                         SelectedItem="{Binding IconSortCrit}"/>
         </HorizontalStackLayout>

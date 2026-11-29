@@ -5,9 +5,9 @@
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
-             BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource PageBackgroundDark}}"
              x:Class="SnapDoc.Views.OpenProject"
-             x:DataType="views:OpenProject"             
+             x:DataType="views:OpenProject"
              x:Name="ThisPage"
              Title="{x:Static res:AppResources.projektliste}">
 
@@ -26,7 +26,7 @@
                     FontSize="24"
                     Padding="0"
                     TextColor="{DynamicResource PrimaryDark}"
-                    Background="Transparent"
+                    BackgroundColor="Transparent"
                     FontFamily="MaterialOutlined"
                     VerticalOptions="Center"
                     HorizontalOptions="End"
@@ -36,158 +36,197 @@
     </Shell.TitleView>
 
     <ContentPage.Resources>
+        <!-- Menü-Styles -->
         <Style x:Key="MenuRow" TargetType="Grid">
             <Setter Property="ColumnDefinitions" Value="Auto,*" />
-            <Setter Property="ColumnSpacing" Value="14" />
-            <Setter Property="HeightRequest" Value="48" />
-            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="ColumnSpacing" Value="12" />
+            <Setter Property="HeightRequest" Value="44" />
+            <Setter Property="Padding" Value="8,0,16,0" />
         </Style>
         <Style x:Key="MenuIcon" TargetType="Label">
             <Setter Property="FontFamily" Value="MaterialOutlined" />
-            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontSize" Value="20" />
             <Setter Property="VerticalOptions" Value="Center" />
             <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}" />
         </Style>
         <Style x:Key="MenuText" TargetType="Label">
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="VerticalOptions" Value="Center" />
             <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
         </Style>
     </ContentPage.Resources>
 
-    <Grid x:Name="RootGrid" RowDefinitions="*,Auto" Margin="16,10,16,6">
-        <CollectionView x:Name="FileListView" Grid.Row="0"
-                SelectionMode="None"
-                ItemsUpdatingScrollMode="KeepScrollOffset"
-                Scrolled="OnFileListScrolled">
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*" RowSpacing="10" Margin="10">
+
+        <!-- Zeile 0: Anzahl (wie Pinliste / Galerie) -->
+        <Label Grid.Row="0"
+               x:Name="ProjectCounterLabel"
+               FontSize="14"
+               FontAttributes="Bold"
+               VerticalTextAlignment="Center"/>
+
+        <!-- Zeile 1: Projektliste -->
+        <CollectionView x:Name="FileListView" Grid.Row="1"
+                        SelectionMode="None"
+                        ItemsUpdatingScrollMode="KeepScrollOffset"
+                        Scrolled="OnFileListScrolled">
             <CollectionView.ItemsLayout>
-                <GridItemsLayout Orientation="Vertical" Span="1" VerticalItemSpacing="6"/>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="local:FileItem">
                     <Border StrokeThickness="1"
-                            Stroke="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                            StrokeShape="RoundRectangle 4">
-                        <Grid ColumnDefinitions="66,*">
-                            <Grid Grid.ColumnSpan="2"
-                                  ColumnDefinitions="66,*,Auto"
-                                  RowDefinitions="25,37"
-                                  ColumnSpacing="0"
-                                  RowSpacing="4"
-                                  Opacity="{Binding DisplayOpacity}">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Tapped="OnProjectClicked" />
-                                </Grid.GestureRecognizers>
-                                <Border Grid.Column="0" Grid.ColumnSpan="3" Grid.RowSpan="2"
-                                        BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                        Opacity="0.1"
-                                        IsVisible="{Binding IsActive}" />
-                                <Label Grid.Column="1" Grid.Row="0"
-                                       Margin="8,4,0,0"
-                                       VerticalTextAlignment="Center"
-                                       MaxLines="1"
-                                       LineBreakMode="TailTruncation"
-                                       TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                                       FontAttributes="{Binding IsActive, Converter={StaticResource BoolToFontAttributesConverter}}"
-                                       Text="{Binding FileName}"/>
-                                <Label Grid.Column="1" Grid.Row="1"
-                                       Margin="8,0,0,0"
-                                       FontSize="12"
-                                       VerticalTextAlignment="Center"
-                                       TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                                       FontAttributes="{Binding IsActive, Converter={StaticResource BoolToFontAttributesConverter}}"
-                                       Text="{Binding FileDate, StringFormat='{0:dddd dd.MM.yyyy | HH:mm}'}"/>
-                                <Image Grid.Column="0" Grid.RowSpan="2"
-                                       Source="{Binding ThumbnailPath}"
-                                       Aspect="AspectFill"/>
-                                <Border Grid.Column="0" Grid.RowSpan="2"
-                                        IsVisible="{Binding HasCloudSync}"
-                                        HorizontalOptions="Start"
-                                        VerticalOptions="Start"
-                                        Margin="4"
-                                        WidthRequest="26"
-                                        HeightRequest="26"
+                            Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                            StrokeShape="RoundRectangle 8">
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="0">
+
+                            <!-- Aktives Projekt: Akzentstreifen links (statt Farbfläche) -->
+                            <BoxView Grid.Column="0"
+                                     WidthRequest="6"
+                                     IsVisible="{Binding IsActive}"
+                                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"/>
+
+                            <Grid Grid.Column="1"
+                                  Padding="0"
+                                  ColumnDefinitions="56,*,44"
+                                  ColumnSpacing="12">
+
+                                <!-- Inhalt (gedimmt über DisplayOpacity) -->
+                                <Grid Grid.ColumnSpan="3"
+                                      ColumnDefinitions="56,*,44"
+                                      ColumnSpacing="12"
+                                      Opacity="{Binding DisplayOpacity}">
+                                    <Grid.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnProjectClicked" />
+                                    </Grid.GestureRecognizers>
+
+                                    <!-- Thumbnail -->
+                                    <Border Grid.Column="0"
+                                            WidthRequest="56" HeightRequest="56"
+                                            VerticalOptions="Center"
+                                            Padding="0"
+                                            StrokeThickness="0"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource ThumbBackgroundLight}, Dark={StaticResource ThumbBackgroundDark}}">
+                                        <Image Source="{Binding ThumbnailPath}"
+                                               Aspect="AspectFill"/>
+                                    </Border>
+
+                                    <!-- Cloud-Marker oben links auf dem Thumbnail -->
+                                    <Border Grid.Column="0"
+                                            IsVisible="{Binding HasCloudSync}"
+                                            HorizontalOptions="Start"
+                                            VerticalOptions="Start"
+                                            Margin="3"
+                                            WidthRequest="22" HeightRequest="22"
+                                            Padding="0"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 11"
+                                            BackgroundColor="White"
+                                            InputTransparent="True">
+                                        <Label Text="{x:Static local:MaterialIcons.Cloud}"
+                                               FontSize="14"
+                                               FontFamily="MaterialOutlined"
+                                               TextColor="{DynamicResource Primary}"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center"/>
+                                    </Border>
+
+                                    <!-- Name + Datum -->
+                                    <VerticalStackLayout Grid.Column="1"
+                                                         Spacing="4"
+                                                         VerticalOptions="Center">
+                                        <Label Text="{Binding FileName}"
+                                               MaxLines="1"
+                                               LineBreakMode="TailTruncation"
+                                               FontAttributes="{Binding IsActive, Converter={StaticResource BoolToFontAttributesConverter}}"
+                                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"/>
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Label Text="{x:Static local:MaterialIcons.Schedule}"
+                                                   FontFamily="MaterialOutlined"
+                                                   FontSize="14"
+                                                   VerticalTextAlignment="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                            <Label Text="{Binding FileDate, StringFormat='{0:dddd dd.MM.yyyy | HH:mm}'}"
+                                                   FontSize="11"
+                                                   MaxLines="1"
+                                                   LineBreakMode="TailTruncation"
+                                                   VerticalTextAlignment="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+
+                                    <!-- Mehr-Menü -->
+                                    <Button Grid.Column="2"
+                                            IsEnabled="{Binding IsSyncChecked}"
+                                            WidthRequest="44" HeightRequest="44"
+                                            Padding="0"
+                                            VerticalOptions="Center"
+                                            Text="{x:Static local:MaterialIcons.More_vert}"
+                                            FontSize="26"
+                                            FontFamily="MaterialOutlined"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                            ToolTipProperties.Text="{x:Static res:AppResources.weitere_optionen}"
+                                            Clicked="OnItemMoreClicked">
+                                        <VisualStateManager.VisualStateGroups>
+                                            <VisualStateGroupList>
+                                                <VisualStateGroup Name="CommonStates">
+                                                    <VisualState Name="Normal">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                                            <Setter Property="Opacity" Value="1" />
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                    <VisualState Name="Disabled">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                                            <Setter Property="Opacity" Value="1" />
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                    <VisualState Name="Focused">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                                            <Setter Property="Opacity" Value="1" />
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                    <VisualState Name="PointerOver">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                                            <Setter Property="Opacity" Value="1" />
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                    <VisualState Name="Pressed">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="Transparent" />
+                                                            <Setter Property="Opacity" Value="1" />
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                </VisualStateGroup>
+                                            </VisualStateGroupList>
+                                        </VisualStateManager.VisualStateGroups>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Busy-Overlay über dem Thumbnail (volle Deckkraft) -->
+                                <Border Grid.Column="0"
+                                        WidthRequest="34" HeightRequest="34"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center"
                                         Padding="0"
                                         StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 13"
-                                        BackgroundColor="White">
-                                    <Label Text="{x:Static local:MaterialIcons.Cloud}"
-                                           FontSize="16"
-                                           FontFamily="MaterialOutlined"
-                                           TextColor="{DynamicResource Primary}"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center"/>
+                                        StrokeShape="RoundRectangle 17"
+                                        BackgroundColor="#99000000"
+                                        InputTransparent="True"
+                                        IsVisible="{Binding IsSyncChecked, Converter={StaticResource InvertedBoolConverter}}">
+                                    <ActivityIndicator WidthRequest="24" HeightRequest="24"
+                                                       Color="White"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center"
+                                                       IsRunning="{Binding IsSyncChecked, Converter={StaticResource InvertedBoolConverter}}" />
                                 </Border>
-                                <Button Grid.Column="2" Grid.RowSpan="2"
-                                        IsEnabled="{Binding IsSyncChecked}"
-                                        WidthRequest="44"
-                                        HeightRequest="44"
-                                        Padding="0"
-                                        VerticalOptions="Center"
-                                        Text="{x:Static local:MaterialIcons.More_vert}"
-                                        FontSize="26"
-                                        FontFamily="MaterialOutlined"
-                                        BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                        ToolTipProperties.Text="{x:Static res:AppResources.weitere_optionen}"
-                                        Clicked="OnItemMoreClicked">
-                                    <VisualStateManager.VisualStateGroups>
-                                        <VisualStateGroupList>
-                                            <VisualStateGroup Name="CommonStates">
-                                                <VisualState Name="Normal">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="Transparent" />
-                                                        <Setter Property="Opacity" Value="1" />
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                                <VisualState Name="Disabled">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="Transparent" />
-                                                        <Setter Property="Opacity" Value="1" />
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                                <VisualState Name="Focused">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="Transparent" />
-                                                        <Setter Property="Opacity" Value="1" />
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                                <VisualState Name="PointerOver">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="Transparent" />
-                                                        <Setter Property="Opacity" Value="1" />
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                                <VisualState Name="Pressed">
-                                                    <VisualState.Setters>
-                                                        <Setter Property="BackgroundColor" Value="Transparent" />
-                                                        <Setter Property="Opacity" Value="1" />
-                                                    </VisualState.Setters>
-                                                </VisualState>
-                                            </VisualStateGroup>
-                                        </VisualStateGroupList>
-                                    </VisualStateManager.VisualStateGroups>
-                                </Button>
                             </Grid>
-                            <!-- Busy-Overlay über dem Bild (volle Deckkraft) -->
-                            <Border Grid.Column="0"
-                                    WidthRequest="38"
-                                    HeightRequest="38"
-                                    HorizontalOptions="Center"
-                                    VerticalOptions="Center"
-                                    Padding="0"
-                                    StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 19"
-                                    BackgroundColor="#99000000"
-                                    InputTransparent="True"
-                                    IsVisible="{Binding IsSyncChecked, Converter={StaticResource InvertedBoolConverter}}">
-                                <ActivityIndicator WidthRequest="28"
-                                                   HeightRequest="28"
-                                                   Color="White"
-                                                   HorizontalOptions="Center"
-                                                   VerticalOptions="Center"
-                                                   IsRunning="{Binding IsSyncChecked, Converter={StaticResource InvertedBoolConverter}}" />
-                            </Border>
                         </Grid>
                     </Border>
                 </DataTemplate>
@@ -202,69 +241,51 @@
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnAddMenuDismiss" />
             </Grid.GestureRecognizers>
-
             <Border x:Name="AddMenu"
                     HorizontalOptions="End"
                     VerticalOptions="Start"
                     Margin="0"
-                    Padding="10"
-                    StrokeThickness="0"
+                    Padding="4,6"
+                    StrokeThickness="1"
+                    Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
                     StrokeShape="RoundRectangle 8"
-                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2B2D31}">
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark=#2A2F36}">
                 <Border.Shadow>
-                    <Shadow Brush="Black" Opacity="0.25" Radius="12" Offset="0,4" />
+                    <Shadow Brush="Black" Opacity="0.2" Radius="12" Offset="0,4" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
                 </Border.GestureRecognizers>
-
                 <VerticalStackLayout>
                     <!-- Neues Projekt -->
-                    <Grid ColumnDefinitions="Auto,Auto">
+                    <Grid Style="{StaticResource MenuRow}">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnMenuNewTapped" />
                         </Grid.GestureRecognizers>
-                        <Label Grid.Column="0"
-                               FontSize="18"
-                               VerticalTextAlignment="Center"
-                               FontFamily="MaterialOutlined"
+                        <Label Grid.Column="0" Style="{StaticResource MenuIcon}"
                                Text="{x:Static local:MaterialIcons.Add}" />
-                        <Label Grid.Column="1"
-                               FontSize="12"
-                               VerticalTextAlignment="Center"
+                        <Label Grid.Column="1" Style="{StaticResource MenuText}"
                                Text="{x:Static res:AppResources.neues_projekt_erstellen}" />
                     </Grid>
-
                     <!-- Zip importieren -->
-                    <Grid ColumnDefinitions="Auto,Auto">
+                    <Grid Style="{StaticResource MenuRow}">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnMenuZipImportTapped" />
                         </Grid.GestureRecognizers>
-                        <Label Grid.Column="0"
-                               FontSize="18"
-                               VerticalTextAlignment="Center"
-                               FontFamily="MaterialOutlined"
+                        <Label Grid.Column="0" Style="{StaticResource MenuIcon}"
                                Text="{x:Static local:MaterialIcons.Folder_zip}" />
-                        <Label Grid.Column="1"
-                               FontSize="12"
-                               VerticalTextAlignment="Center"
+                        <Label Grid.Column="1" Style="{StaticResource MenuText}"
                                Text="{x:Static res:AppResources.projektdatei_importieren}" />
                     </Grid>
-
                     <!-- Aus Cloud laden (nur angemeldet) -->
-                    <Grid ColumnDefinitions="Auto,Auto"
+                    <Grid Style="{StaticResource MenuRow}"
                           IsVisible="{Binding Source={x:Static services:SettingsService.Instance}, Path=IsCloudLoggedIn, x:DataType=services:SettingsService}">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnMenuCloudDownloadTapped" />
                         </Grid.GestureRecognizers>
-                        <Label Grid.Column="0"
-                               FontSize="18"
-                               VerticalTextAlignment="Center"
-                               FontFamily="MaterialOutlined"
+                        <Label Grid.Column="0" Style="{StaticResource MenuIcon}"
                                Text="{x:Static local:MaterialIcons.Cloud_download}" />
-                        <Label Grid.Column="1"
-                               FontSize="12"
-                               VerticalTextAlignment="Center"
+                        <Label Grid.Column="1" Style="{StaticResource MenuText}"
                                Text="{x:Static res:AppResources.aus_cloud_laden}" />
                     </Grid>
                 </VerticalStackLayout>
@@ -279,103 +300,74 @@
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnItemSheetDismiss" />
             </Grid.GestureRecognizers>
-
             <Border x:Name="ItemSheet"
                     x:DataType="local:FileItem"
                     HorizontalOptions="End"
                     VerticalOptions="Start"
                     Margin="0"
-                    Padding="10"
-                    StrokeThickness="0"
+                    Padding="4,6"
+                    StrokeThickness="1"
+                    Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
                     StrokeShape="RoundRectangle 8"
-                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2B2D31}">
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark=#2A2F36}">
                 <Border.Shadow>
-                    <Shadow Brush="Black" Opacity="0.25" Radius="12" Offset="0,4" />
+                    <Shadow Brush="Black" Opacity="0.2" Radius="12" Offset="0,4" />
                 </Border.Shadow>
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer />
                 </Border.GestureRecognizers>
-
                 <VerticalStackLayout>
                     <!-- Zip exportieren (nur aktives Projekt) -->
-                    <Grid ColumnDefinitions="Auto,Auto"
+                    <Grid Style="{StaticResource MenuRow}"
                           IsVisible="{Binding IsActive}">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSheetZipExportTapped" />
                         </Grid.GestureRecognizers>
-                        <Label Grid.Column="0"
-                               FontSize="18"
-                               VerticalTextAlignment="Center"
-                               FontFamily="MaterialOutlined"
+                        <Label Grid.Column="0" Style="{StaticResource MenuIcon}"
                                Text="{x:Static local:MaterialIcons.Folder_zip}" />
-                        <Label Grid.Column="1"
-                               FontSize="12"
-                               VerticalTextAlignment="Center"
+                        <Label Grid.Column="1" Style="{StaticResource MenuText}"
                                Text="{x:Static res:AppResources.zip_exportieren}" />
                     </Grid>
-
                     <!-- Verzeichnis öffnen (nur Windows) -->
-                    <Grid ColumnDefinitions="Auto,Auto"
+                    <Grid Style="{StaticResource MenuRow}"
                           IsVisible="{OnPlatform Default=False, WinUI=True}">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSheetOpenFolderTapped" />
                         </Grid.GestureRecognizers>
-                        <Label Grid.Column="0"
-                               FontSize="18"
-                               VerticalTextAlignment="Center"
-                               FontFamily="MaterialOutlined"
+                        <Label Grid.Column="0" Style="{StaticResource MenuIcon}"
                                Text="{x:Static local:MaterialIcons.Folder_open}" />
-                        <Label Grid.Column="1"
-                               FontSize="12"
-                               VerticalTextAlignment="Center"
+                        <Label Grid.Column="1" Style="{StaticResource MenuText}"
                                Text="{x:Static res:AppResources.verzeichnis_oeffnen}" />
                     </Grid>
-
                     <!-- In Cloud hochladen (angemeldet, noch nicht synchronisiert) -->
                     <Grid x:Name="SheetUploadRow"
-                          ColumnDefinitions="Auto,Auto">
+                          Style="{StaticResource MenuRow}">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSheetUploadTapped" />
                         </Grid.GestureRecognizers>
-                        <Label Grid.Column="0"
-                               FontSize="18"
-                               VerticalTextAlignment="Center"
-                               FontFamily="MaterialOutlined"
+                        <Label Grid.Column="0" Style="{StaticResource MenuIcon}"
                                Text="{x:Static local:MaterialIcons.Cloud_upload}" />
-                        <Label Grid.Column="1"
-                               FontSize="12"
-                               VerticalTextAlignment="Center"
+                        <Label Grid.Column="1" Style="{StaticResource MenuText}"
                                Text="{x:Static res:AppResources.in_cloud_hochladen}" />
                     </Grid>
-
                     <BoxView x:Name="SheetDivider"
                              HeightRequest="1"
-                             Margin="0"
-                             Color="{AppThemeBinding Light=#1F000000, Dark=#33FFFFFF}" />
-
+                             Margin="8,4"
+                             Color="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}" />
                     <!-- Löschen (destruktiv, rot) -->
-                    <Grid ColumnDefinitions="Auto,Auto">
+                    <Grid Style="{StaticResource MenuRow}">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnSheetDeleteTapped" />
                         </Grid.GestureRecognizers>
-                        <Label Grid.Column="0"
-                               FontSize="18"
-                               VerticalTextAlignment="Center"
-                               FontFamily="MaterialOutlined"
+                        <Label Grid.Column="0" Style="{StaticResource MenuIcon}"
                                Text="{x:Static local:MaterialIcons.Delete}"
                                TextColor="{AppThemeBinding Light=#B3261E, Dark=#F2B8B5}" />
-                        <Label Grid.Column="1"
-                               FontSize="12"
-                               VerticalTextAlignment="Center"
+                        <Label Grid.Column="1" Style="{StaticResource MenuText}"
                                Text="{x:Static res:AppResources.loeschen}"
                                TextColor="{AppThemeBinding Light=#B3261E, Dark=#F2B8B5}" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>
         </Grid>
-
-        <Label Grid.Row="1"
-               x:Name="ProjectCounterLabel"
-               FontSize="12"/>
     </Grid>
 </ContentPage>

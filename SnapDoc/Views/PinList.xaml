@@ -8,15 +8,14 @@
              x:Class="SnapDoc.Views.PinList"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
-             BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource PageBackgroundDark}}"
              Title="{x:Static res:AppResources.pins}">
-
+    
     <Shell.TitleView>
         <HorizontalStackLayout Spacing="0">
             <Label x:DataType="views:PinList"
                    Text="{Binding Title, Source={x:Reference Name=ThisPage}}"
                    TextColor="{DynamicResource PrimaryDark}"
-                   Background="Transparent"
                    BackgroundColor="Transparent"
                    FontSize="18"
                    VerticalOptions="Center"
@@ -24,52 +23,73 @@
         </HorizontalStackLayout>
     </Shell.TitleView>
 
-    <Grid RowSpacing="10" Margin="16,10,16,6">
+    <Grid RowSpacing="10" Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <Border Grid.Row="0" HorizontalOptions="Start"
-                MinimumWidthRequest="140"
-                Padding="0"
+
+        <!-- Zeile 0: Suche über die volle Breite -->
+        <Border Grid.Row="0"
+                Padding="10,0"
                 HeightRequest="38"
                 MinimumHeightRequest="38"
                 StrokeThickness="1"
-                Stroke="{DynamicResource Primary}"
-                StrokeShape="RoundRectangle 4">
-            <local:BorderlessEntry x:Name="SearchEntry"
-                                   Margin="6,0,0,0"
-                                   FontSize="11"
-                                   FontFamily="{x:StaticResource AppFontFamily}"
-                                   VerticalTextAlignment="Center"
-                                   VerticalOptions="Center"
-                                   Placeholder="{x:Static res:AppResources.suche}"
-                                   TextChanged="SearchEntry_TextChanged"
-                                   BackgroundColor="Transparent"
-                                   TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"/>
+                Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                StrokeShape="RoundRectangle 8">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                <Label Grid.Column="0"
+                       Text="{x:Static local:MaterialIcons.Search}"
+                       FontFamily="MaterialOutlined"
+                       FontSize="22"
+                       VerticalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                <local:BorderlessEntry Grid.Column="1"
+                                       x:Name="SearchEntry"
+                                       FontSize="12"
+                                       FontFamily="{x:StaticResource AppFontFamily}"
+                                       VerticalTextAlignment="Center"
+                                       VerticalOptions="Center"
+                                       Placeholder="{x:Static res:AppResources.suche}"
+                                       TextChanged="SearchEntry_TextChanged"
+                                       BackgroundColor="Transparent"
+                                       TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"/>
+            </Grid>
         </Border>
-        <HorizontalStackLayout Grid.Row="0" HorizontalOptions="End">
-            <controls:CustomRadioPicker x:Name="SortPicker"
-                                        x:DataType="services:SettingsService" BindingContext="{x:Static services:SettingsService.Instance}"
-                                        ControlPadding="6,0,10,0"
+
+        <!-- Zeile 1: Anzahl links, Sortierung rechts -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Label Grid.Column="0"
+                   x:Name="PinCounterLabel"
+                   FontSize="14"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"/>
+
+            <controls:CustomRadioPicker Grid.Column="1"
+                                        x:Name="SortPicker"
+                                        x:DataType="services:SettingsService"
+                                        BindingContext="{x:Static services:SettingsService.Instance}"
+                                        ControlPadding="8,0,10,0"
                                         HeightRequest="38"
                                         MinimumHeightRequest="38"
-                                        FontSize="11"
-                                        HorizontalOptions="Start"
+                                        FontSize="12"
                                         VerticalOptions="Center"
-                                        CornerRadius="4"
-                                        BorderColor="{DynamicResource Primary}"
+                                        CornerRadius="8"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                                        BorderColor="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
                                         ItemsSource="{Binding PinSortCrits}"
                                         SelectedItem="{Binding PinSortCrit}"/>
-            <Button x:Name="SortDirection"
-                    CornerRadius="4"
+
+            <Button Grid.Column="2"
+                    x:Name="SortDirection"
+                    CornerRadius="8"
                     Padding="0"
                     HeightRequest="38"
                     WidthRequest="38"
                     MinimumHeightRequest="38"
                     MinimumWidthRequest="38"
-                    HorizontalOptions="End"
                     VerticalOptions="Center"
                     BorderColor="{DynamicResource Primary}"
                     BorderWidth="1"
@@ -81,64 +101,114 @@
                                      Glyph="{x:Static local:MaterialIcons.Sort}" />
                 </Button.ImageSource>
             </Button>
-        </HorizontalStackLayout>
+        </Grid>
 
-        <Grid Grid.Row="1">
-            <CollectionView x:DataType="views:PinList"
-                            ItemsSource="{Binding DisplayPins}"
-                            SelectionMode="None"
-                            ItemsUpdatingScrollMode="KeepItemsInView">
-                <!-- LinearItemsLayout statt GridItemsLayout: unter Windows erhalten sonst alle Karten dieselbe Höhe -->
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="6"/>
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="local:PinItem">
-                        <Border Opacity="{Binding DisplayOpacity}"
-                                StrokeThickness="1"
-                                Stroke="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                StrokeShape="RoundRectangle 4">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnEditClicked" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="60,*,44,44"
-                                  RowDefinitions="Auto,Auto,Auto,*"
-                                  RowSpacing="0" ColumnSpacing="0">
-                                <Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="2"
-                                       Margin="8,4,0,0"
-                                       FontAttributes="Bold"
-                                       FontSize="12"
-                                       Text="{Binding PlanDisplay}"
-                                       MaxLines="1"
-                                       LineBreakMode="TailTruncation"/>
+        <!-- Zeile 2: Liste -->
+        <CollectionView Grid.Row="2"
+                        x:DataType="views:PinList"
+                        ItemsSource="{Binding DisplayPins}"
+                        SelectionMode="None"
+                        ItemsUpdatingScrollMode="KeepItemsInView">
 
-                                <Label Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2"
-                                       Margin="8,0,0,0"
-                                       FontSize="12"
-                                       Text="{Binding PinName}"
-                                       MaxLines="1"
-                                       LineBreakMode="TailTruncation"/>
+            <!-- LinearItemsLayout statt GridItemsLayout: unter Windows erhalten sonst alle Karten dieselbe Höhe -->
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+            </CollectionView.ItemsLayout>
 
-                                <BoxView Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="4"
-                                         Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                         HeightRequest="1"
-                                         Margin="10,0,10,0"/>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:PinItem">
+                    <!-- Card: Margin, damit der Schatten nicht abgeschnitten wird -->
+                    <Border Opacity="{Binding DisplayOpacity}"
+                            StrokeThickness="1"
+                            Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                            StrokeShape="RoundRectangle 8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnEditClicked" />
+                        </Border.GestureRecognizers>
 
-                                <!-- Inhalt: Icon links, rechts Beschreibung / Name / Datum, Badge unten rechts -->
-                                <Grid Grid.Column="0" Grid.Row="3" Grid.ColumnSpan="4"
-                                      ColumnDefinitions="56,*,Auto"
-                                      RowDefinitions="Auto,Auto,*"
-                                      VerticalOptions="Fill"
-                                      ColumnSpacing="8"
-                                      RowSpacing="2"
-                                      Margin="4,6,10,6">
+                        <Grid ColumnDefinitions="6,*" ColumnSpacing="0">
+                            <!-- Prioritätsstreifen: grau als Fallback, Prioritätsfarbe darüber -->
+                            <BoxView Grid.Column="0" Color="{StaticResource NoPriorityStripe}"/>
+                            <BoxView Grid.Column="0"
+                                     IsVisible="{Binding PriorityKey, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                                     Color="{Binding PriorityColor}"/>
 
-                                    <!-- Icon: über alle Textzeilen, vertikal zentriert -->
-                                    <Image Grid.Column="0" Grid.Row="0" Grid.RowSpan="3"
-                                           WidthRequest="44"
-                                           HeightRequest="44"
+                            <Grid Grid.Column="1"
+                                  Padding="10,8,4,8"
+                                  ColumnDefinitions="*,44,44"
+                                  RowDefinitions="Auto,Auto"
+                                  ColumnSpacing="0"
+                                  RowSpacing="0">
+
+                                <!-- Kopf: Ort + Pin-Name -->
+                                <VerticalStackLayout Grid.Column="0" Grid.Row="0"
+                                                     Spacing="0"
+                                                     VerticalOptions="Start">
+                                    <Label Text="{Binding PlanDisplay}"
+                                           FontAttributes="Bold"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation"/>
+                                    <Label Text="{Binding PinName}"
+                                           IsVisible="{Binding PinName, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                                           FontSize="12"
+                                           MaxLines="1"
+                                           LineBreakMode="TailTruncation"/>
+                                </VerticalStackLayout>
+
+                                <!-- Aktionen -->
+                                <Button Grid.Column="1" Grid.Row="0"
+                                        IsVisible="{Binding IsWebMapPin}"
+                                        WidthRequest="44" HeightRequest="44"
+                                        VerticalOptions="Start"
+                                        Padding="{OnPlatform Default=0, iOS=4}"
+                                        ClassId="{Binding SelfId}"
+                                        AutomationId="{Binding OnPlanId}"
+                                        Text="{x:Static local:MaterialIcons.Globe_location_pin}"
+                                        FontSize="26"
+                                        FontFamily="MaterialOutlined"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        ToolTipProperties.Text="{x:Static res:AppResources.pin_auf_karte_anzeigen}"
+                                        Clicked="OnPinClicked"/>
+
+                                <Button Grid.Column="1" Grid.Row="0"
+                                        IsVisible="{Binding IsWebMapPin, Converter={StaticResource InvertedBoolConverter}}"
+                                        WidthRequest="44" HeightRequest="44"
+                                        VerticalOptions="Start"
+                                        Padding="{OnPlatform Default=0, iOS=4}"
+                                        ClassId="{Binding SelfId}"
+                                        AutomationId="{Binding OnPlanId}"
+                                        Text="{x:Static local:MaterialIcons.Recenter}"
+                                        FontSize="26"
+                                        FontFamily="MaterialOutlined"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        ToolTipProperties.Text="{x:Static res:AppResources.auf_pin_zentrieren}"
+                                        Clicked="OnPinClicked"/>
+
+                                <Button Grid.Column="2" Grid.Row="0"
+                                        WidthRequest="44" HeightRequest="44"
+                                        VerticalOptions="Start"
+                                        Padding="{OnPlatform Default=0, iOS=4}"
+                                        Text="{Binding IsAllowExport, Converter={StaticResource ExportToGlyphConverter}}"
+                                        FontSize="26"
+                                        FontFamily="MaterialOutlined"
+                                        BackgroundColor="Transparent"
+                                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        ToolTipProperties.Text="{x:Static res:AppResources.pin_exportieren}"
+                                        Clicked="OnAllowExportClicked"/>
+
+                                <!-- Inhalt: Bild links, rechts Beschreibung / Ersteller / Datum + Badge -->
+                                <Grid Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="3"
+                                      ColumnDefinitions="56,*"
+                                      ColumnSpacing="12"
+                                      Margin="0,0,8,0">
+                                    <Image Grid.Column="0"
+                                           WidthRequest="56"
+                                           HeightRequest="56"
                                            VerticalOptions="Start"
-                                           HorizontalOptions="Center"
+                                           Margin="4"
                                            ClassId="{Binding SelfId}"
                                            AutomationId="{Binding OnPlanId}"
                                            Source="{Binding DisplayIconPath}"
@@ -147,103 +217,73 @@
                                             <TapGestureRecognizer Tapped="OnPinIconClicked"/>
                                         </Image.GestureRecognizers>
                                     </Image>
-
-                                    <!-- 1. Beschreibung: max. 3 Zeilen, ausgeblendet wenn leer -->
-                                    <Label Grid.Column="1" Grid.Row="0" Grid.ColumnSpan="2"
-                                           IsVisible="{Binding PinDesc, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
-                                           Text="{Binding PinDesc}"
-                                           FontSize="12"
-                                           MaxLines="3"
-                                           LineBreakMode="TailTruncation"/>
-
-                                    <!-- 2. Ersteller: ausgeblendet wenn leer -->
-                                    <HorizontalStackLayout Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2"
-                                                           Spacing="4"
-                                                           IsVisible="{Binding CreatedBy, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
-                                                           VerticalOptions="End">
-                                        <Label Text="{x:Static local:MaterialIcons.Person}"
-                                               FontFamily="MaterialOutlined"
-                                               FontSize="14"
-                                               VerticalTextAlignment="Center"/>
-                                        <Label Text="{Binding CreatedBy}"
-                                               FontSize="11"
-                                               MaxLines="1"
-                                               LineBreakMode="TailTruncation"
-                                               VerticalTextAlignment="Center"/>
-                                    </HorizontalStackLayout>
-
-                                    <!-- 3. Datum / Zeit: unterste Zeile, an den unteren Rand gedrückt -->
-                                    <HorizontalStackLayout Grid.Column="1" Grid.Row="2"
-                                                           Spacing="4"
-                                                           VerticalOptions="End">
-                                        <Label Text="{x:Static local:MaterialIcons.Schedule}"
-                                               FontFamily="MaterialOutlined"
-                                               FontSize="14"
-                                               VerticalTextAlignment="Center"/>
-                                        <Label Text="{Binding Time, StringFormat='{0: dd.MM.yyyy | HH:mm}'}"
-                                               FontSize="11"
-                                               VerticalTextAlignment="Center"/>
-                                    </HorizontalStackLayout>
-
-                                    <!-- Badge: immer unten rechts, ausgeblendet wenn "" -->
-                                    <Border Grid.Column="2" Grid.Row="2"
-                                            IsVisible="{Binding PriorityKey, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
-                                            Padding="6,2,6,2"
-                                            HorizontalOptions="End"
-                                            VerticalOptions="End"
-                                            StrokeThickness="0"
-                                            BackgroundColor="{Binding PriorityColor}"
-                                            StrokeShape="RoundRectangle 10">
-                                        <Label Text="{Binding PriorityKey}"
-                                               FontSize="11"
-                                               MaxLines="1"
-                                               TextColor="{Binding PriorityColor, Converter={StaticResource ColorToColorForTextConverter}}"/>
-                                    </Border>
+                                    <!-- Textspalte: Zeilen ohne Inhalt fallen weg, Badge immer unten rechts -->
+                                    <Grid Grid.Column="1"
+                                          ColumnDefinitions="*,Auto"
+                                          RowDefinitions="Auto,Auto,Auto,*"
+                                          ColumnSpacing="8"
+                                          RowSpacing="0"
+                                          VerticalOptions="Fill">
+                                        <!-- 1. Beschreibung -->
+                                        <Label Grid.Row="0" Grid.ColumnSpan="2"
+                                               IsVisible="{Binding PinDesc, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                                               Text="{Binding PinDesc}"
+                                               FontSize="12"
+                                               MaxLines="3"
+                                               Margin="0,0,0,6"
+                                               LineBreakMode="TailTruncation"/>
+                                        <!-- 2. Ersteller -->
+                                        <HorizontalStackLayout Grid.Row="1" Grid.ColumnSpan="2"
+                                                               Spacing="4"
+                                                               Margin="0,0,0,2"
+                                                               IsVisible="{Binding CreatedBy, Converter={StaticResource IsStringNotNullOrEmptyConverter}}">
+                                            <Label Text="{x:Static local:MaterialIcons.Person}"
+                                                   FontFamily="MaterialOutlined"
+                                                   FontSize="14"
+                                                   VerticalTextAlignment="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                            <Label Text="{Binding CreatedBy}"
+                                                   FontSize="11"
+                                                   MaxLines="1"
+                                                   LineBreakMode="TailTruncation"
+                                                   VerticalTextAlignment="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                        </HorizontalStackLayout>
+                                        <!-- 3. Datum / Zeit -->
+                                        <HorizontalStackLayout Grid.Row="2" Grid.Column="0"
+                                                               Spacing="4"
+                                                               VerticalOptions="Start">
+                                            <Label Text="{x:Static local:MaterialIcons.Schedule}"
+                                                   FontFamily="MaterialOutlined"
+                                                   FontSize="14"
+                                                   VerticalTextAlignment="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                            <Label Text="{Binding Time, StringFormat='{0:dd.MM.yyyy | HH:mm}'}"
+                                                   FontSize="11"
+                                                   VerticalTextAlignment="Center"
+                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                        </HorizontalStackLayout>
+                                        <!-- Badge: über Datumszeile + Restplatz, immer unten rechts -->
+                                        <Border Grid.Row="2" Grid.RowSpan="2" Grid.Column="1"
+                                                IsVisible="{Binding PriorityKey, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                                                Padding="8,2"
+                                                HorizontalOptions="End"
+                                                VerticalOptions="End"
+                                                StrokeThickness="0"
+                                                BackgroundColor="{Binding PriorityColor}"
+                                                StrokeShape="RoundRectangle 10">
+                                            <Label Text="{Binding PriorityKey}"
+                                                   FontSize="11"
+                                                   MaxLines="1"
+                                                   TextColor="{Binding PriorityColor, Converter={StaticResource ColorToColorForTextConverter}}"/>
+                                        </Border>
+                                    </Grid>
                                 </Grid>
-
-                                <Button Grid.Column="2" Grid.Row="0" Grid.RowSpan="2"
-                                        IsVisible="{Binding IsWebMapPin}"
-                                        Padding="{OnPlatform Default=0, WinUI=0, iOS=4, Android=0}"
-                                        ClassId="{Binding SelfId}"
-                                        AutomationId="{Binding OnPlanId}"
-                                        Text="{x:Static local:MaterialIcons.Globe_location_pin}"
-                                        FontSize="30"
-                                        FontFamily="MaterialOutlined"
-                                        BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                        ToolTipProperties.Text="{x:Static res:AppResources.pin_auf_karte_anzeigen}"
-                                        Clicked="OnPinClicked"/>
-
-                                <Button Grid.Column="2" Grid.Row="0" Grid.RowSpan="2"
-                                        IsVisible="{Binding IsWebMapPin, Converter={StaticResource InvertedBoolConverter}}"
-                                        Padding="{OnPlatform Default=0, WinUI=0, iOS=4, Android=0}"
-                                        ClassId="{Binding SelfId}"
-                                        AutomationId="{Binding OnPlanId}"
-                                        Text="{x:Static local:MaterialIcons.Recenter}"
-                                        FontSize="30"
-                                        FontFamily="MaterialOutlined"
-                                        BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                        ToolTipProperties.Text="{x:Static res:AppResources.auf_pin_zentrieren}"
-                                        Clicked="OnPinClicked"/>
-
-                                <Button Grid.Column="3" Grid.Row="0" Grid.RowSpan="2"
-                                        Padding="{OnPlatform Default=0, WinUI=0, iOS=4, Android=0}"
-                                        Text="{Binding IsAllowExport, Converter={StaticResource ExportToGlyphConverter}}"
-                                        FontSize="30"
-                                        FontFamily="MaterialOutlined"
-                                        BackgroundColor="Transparent"
-                                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                        ToolTipProperties.Text="{x:Static res:AppResources.pin_exportieren}"
-                                        Clicked="OnAllowExportClicked"/>
                             </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </Grid>
-        <Label Grid.Row="2"
-               x:Name="PinCounterLabel"
-               FontSize="12"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
     </Grid>
 </ContentPage>

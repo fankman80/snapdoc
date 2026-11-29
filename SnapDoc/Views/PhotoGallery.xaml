@@ -5,9 +5,9 @@
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{DynamicResource SecondaryBackgroundDark}"
-             BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
-             x:Class="SnapDoc.Views.FotoGalleryView"             
-             x:Name="ThisPage"             
+             BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight}, Dark={StaticResource PageBackgroundDark}}"
+             x:Class="SnapDoc.Views.FotoGalleryView"
+             x:Name="ThisPage"
              Title="{x:Static res:AppResources.fotos}">
 
     <Shell.TitleView>
@@ -18,7 +18,6 @@
                    x:DataType="views:FotoGalleryView"
                    Text="{Binding Title, Source={x:Reference Name=ThisPage}}"
                    TextColor="{DynamicResource PrimaryDark}"
-                   Background="Transparent"
                    BackgroundColor="Transparent"
                    FontSize="18"
                    VerticalOptions="Center"
@@ -28,12 +27,12 @@
                     FontSize="24"
                     Padding="0"
                     TextColor="{DynamicResource PrimaryDark}"
-                    Background="Transparent"
+                    BackgroundColor="Transparent"
                     FontFamily="MaterialOutlined"
                     VerticalOptions="Center"
                     HorizontalOptions="End"
                     ToolTipProperties.Text="{x:Static res:AppResources.raster_liste_umschalten}"
-                    Clicked="OnChangeRowsClicked"/>            
+                    Clicked="OnChangeRowsClicked"/>
         </Grid>
     </Shell.TitleView>
 
@@ -42,178 +41,218 @@
             <!-- Template für Liste -->
             <DataTemplate x:Key="GalleryListTemplate" x:DataType="local:FotoItem">
                 <Border Opacity="{Binding DisplayOpacity}"
+                        Padding="0"
                         StrokeThickness="1"
-                        Stroke="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                        StrokeShape="RoundRectangle 4">
+                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                        StrokeShape="RoundRectangle 8">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnImageTapped" />
                     </Border.GestureRecognizers>
-                    <Grid HeightRequest="80"
-                          ColumnDefinitions="80,*,Auto">
-                        <Image Grid.Column="0"
-                               Source="{Binding DisplayImage}"
-                               Aspect="AspectFill">
-                        </Image>
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                            <HorizontalStackLayout Spacing="6">
-                                <Label Text="{x:Static local:MaterialIcons.Space_dashboard}"
-                                       VerticalTextAlignment="Center"
-                                       FontFamily="MaterialOutlined"
-                                       FontSize="16"/>
-                                <Label Text="{Binding PlanDisplay}"
-                                       VerticalTextAlignment="Center"
-                                       FontSize="12"
-                                       FontAttributes="Bold"/>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Spacing="6">
-                                <Label Text="{x:Static local:MaterialIcons.Schedule}"
-                                       FontFamily="MaterialOutlined"
-                                       FontSize="16"/>
-                                <Label Text="{Binding DateTime, StringFormat='{0:dd.MM.yyyy | HH:mm}'}"
-                                       VerticalTextAlignment="Center"
-                                       FontSize="12"/>
-                            </HorizontalStackLayout>
-                            <HorizontalStackLayout Spacing="6"
-                                       IsVisible="{Binding CreatedBy, Converter={StaticResource IsStringNotNullOrEmptyConverter}}">
+
+                    <Grid ColumnDefinitions="72,*,44,44" ColumnSpacing="0">
+
+                        <!-- Thumbnail: fixer, abgerundeter Bereich -->
+                        <Border Grid.Column="0"
+                                WidthRequest="72" HeightRequest="72"
+                                VerticalOptions="Start"
+                                Padding="0"
+                                StrokeThickness="0"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource ThumbBackgroundLight}, Dark={StaticResource ThumbBackgroundDark}}"
+                                StrokeShape="RoundRectangle 6">
+                            <Image Source="{Binding DisplayImage}"
+                                   Aspect="AspectFill"/>
+                        </Border>
+
+                        <!-- Text: Plan fett, Metadaten sekundär -->
+                        <VerticalStackLayout Grid.Column="1"
+                                             Margin="12,0,0,0"
+                                             Spacing="2"
+                                             VerticalOptions="Center">
+                            <Label Text="{Binding PlanDisplay}"
+                                   FontAttributes="Bold"
+                                   MaxLines="1"
+                                   LineBreakMode="TailTruncation"
+                                   Margin="0,0,0,4"/>
+
+                            <HorizontalStackLayout Spacing="4"
+                                                   IsVisible="{Binding CreatedBy, Converter={StaticResource IsStringNotNullOrEmptyConverter}}">
                                 <Label Text="{x:Static local:MaterialIcons.Person}"
                                        FontFamily="MaterialOutlined"
-                                       FontSize="16"/>
-                                <Label Text="{Binding CreatedBy}"
+                                       FontSize="14"
                                        VerticalTextAlignment="Center"
-                                       FontSize="12"/>
+                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                <Label Text="{Binding CreatedBy}"
+                                       FontSize="11"
+                                       MaxLines="1"
+                                       LineBreakMode="TailTruncation"
+                                       VerticalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                            </HorizontalStackLayout>
+
+                            <HorizontalStackLayout Spacing="4">
+                                <Label Text="{x:Static local:MaterialIcons.Schedule}"
+                                       FontFamily="MaterialOutlined"
+                                       FontSize="14"
+                                       VerticalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                <Label Text="{Binding DateTime, StringFormat='{0:dd.MM.yyyy | HH:mm}'}"
+                                       FontSize="11"
+                                       VerticalTextAlignment="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
-                        <HorizontalStackLayout Grid.Column="2" Spacing="0">
-                            <Button Text="{x:Static local:MaterialIcons.Keep}"
-                                    Rotation="38"
-                                    Padding="0"
-                                    FontFamily="MaterialOutlined"
-                                    FontSize="30"
-                                    HorizontalOptions="Center"
-                                    VerticalOptions="Center"
-                                    BackgroundColor="Transparent"
-                                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                    Clicked="OnEditClicked"/>
-                            <Button Text="{Binding AllowExport, Converter={StaticResource ExportToGlyphConverter}}"
-                                    Padding="0"
-                                    FontFamily="MaterialOutlined"
-                                    FontSize="30"
-                                    HorizontalOptions="Center"
-                                    VerticalOptions="Center"
-                                    BackgroundColor="Transparent"
-                                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                                    Clicked="OnAllowExportClicked"/>
-                        </HorizontalStackLayout>
+
+                        <!-- Aktionen -->
+                        <Button Grid.Column="2"
+                                WidthRequest="44" HeightRequest="44"
+                                VerticalOptions="Start"
+                                Padding="0"
+                                Text="{x:Static local:MaterialIcons.Keep}"
+                                Rotation="38"
+                                FontFamily="MaterialOutlined"
+                                FontSize="26"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                Clicked="OnEditClicked"/>
+                        <Button Grid.Column="3"
+                                WidthRequest="44" HeightRequest="44"
+                                VerticalOptions="Start"
+                                Padding="0"
+                                Text="{Binding AllowExport, Converter={StaticResource ExportToGlyphConverter}}"
+                                FontFamily="MaterialOutlined"
+                                FontSize="26"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                Clicked="OnAllowExportClicked"/>
                     </Grid>
                 </Border>
-            </DataTemplate>            
-            
+            </DataTemplate>
+
             <!-- Template für Grid -->
             <DataTemplate x:Key="GalleryGridTemplate" x:DataType="local:FotoItem">
-                <Grid>
-                    <local:SquareView Opacity="{Binding DisplayOpacity}">
-                        <Image Source="{Binding DisplayImage}"
-                               Aspect="AspectFill"
-                               HorizontalOptions="Fill"
-                               VerticalOptions="Fill">
-                            <Image.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnImageTapped" />
-                            </Image.GestureRecognizers>
-                        </Image>
-                    </local:SquareView>
-                    <Button Text="{x:Static local:MaterialIcons.Keep}"
-                            Rotation="38"
-                            WidthRequest="36"
-                            HeightRequest="36"
-                            MinimumWidthRequest="36"
-                            MinimumHeightRequest="36"
-                            Padding="0"
-                            Margin="2"
-                            FontFamily="MaterialOutlined"
-                            FontSize="24"
-                            VerticalOptions="End"                                    
-                            HorizontalOptions="Start"
-                            BackgroundColor="Transparent"
-                            TextColor="White"
-                            Clicked="OnEditClicked"/>
-                    <Button Text="{Binding AllowExport, Converter={StaticResource ExportToGlyphConverter}}"
-                            WidthRequest="36"
-                            HeightRequest="36"
-                            MinimumWidthRequest="36"
-                            MinimumHeightRequest="36"
-                            Padding="0"
-                            Margin="2"
-                            FontFamily="MaterialOutlined"
-                            FontSize="24"
-                            VerticalOptions="End"                                    
-                            HorizontalOptions="End"
-                            BackgroundColor="Transparent"
-                            TextColor="White"
-                            Clicked="OnAllowExportClicked"/>
-                </Grid>
+                <Border Opacity="{Binding DisplayOpacity}"
+                        Padding="0"
+                        StrokeThickness="1"
+                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource ThumbBackgroundLight}, Dark={StaticResource ThumbBackgroundDark}}"
+                        StrokeShape="RoundRectangle 8">
+                    <Grid>
+                        <local:SquareView>
+                            <Image Source="{Binding DisplayImage}"
+                                   Aspect="AspectFill"
+                                   HorizontalOptions="Fill"
+                                   VerticalOptions="Fill">
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnImageTapped" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                        </local:SquareView>
+
+                        <!-- Verlauf unten: weisse Icons bleiben auch auf hellen Fotos lesbar -->
+                        <BoxView HeightRequest="44"
+                                 VerticalOptions="End"
+                                 InputTransparent="True">
+                            <BoxView.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#00000000" Offset="0.0"/>
+                                    <GradientStop Color="#99000000" Offset="1.0"/>
+                                </LinearGradientBrush>
+                            </BoxView.Background>
+                        </BoxView>
+
+                        <Button Text="{x:Static local:MaterialIcons.Keep}"
+                                Rotation="38"
+                                WidthRequest="40" HeightRequest="40"
+                                MinimumWidthRequest="40" MinimumHeightRequest="40"
+                                Padding="0"
+                                FontFamily="MaterialOutlined"
+                                FontSize="22"
+                                VerticalOptions="End"
+                                HorizontalOptions="Start"
+                                BackgroundColor="Transparent"
+                                TextColor="White"
+                                Clicked="OnEditClicked"/>
+                        <Button Text="{Binding AllowExport, Converter={StaticResource ExportToGlyphConverter}}"
+                                WidthRequest="40" HeightRequest="40"
+                                MinimumWidthRequest="40" MinimumHeightRequest="40"
+                                Padding="0"
+                                FontFamily="MaterialOutlined"
+                                FontSize="22"
+                                VerticalOptions="End"
+                                HorizontalOptions="End"
+                                BackgroundColor="Transparent"
+                                TextColor="White"
+                                Clicked="OnAllowExportClicked"/>
+                    </Grid>
+                </Border>
             </DataTemplate>
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Grid RowSpacing="10" Margin="10,10,10,6">
+    <Grid RowSpacing="10" Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <controls:Switch x:DataType="views:FotoGalleryView"
-                         Margin="6,0,0,0"
+
+        <!-- Zeile 0: Anzahl links, Sortierung rechts (wie Pinliste) -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <Label Grid.Column="0"
+                   x:Name="FotoCounterLabel"
+                   FontSize="14"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"/>
+            <Button Grid.Column="1"
+                    x:Name="SortDirection"
+                    CornerRadius="8"
+                    Padding="0"
+                    HeightRequest="38" WidthRequest="38"
+                    MinimumHeightRequest="38" MinimumWidthRequest="38"
+                    VerticalOptions="Center"
+                    BorderColor="{DynamicResource Primary}"
+                    BorderWidth="1"
+                    BackgroundColor="Transparent"
+                    Clicked="OnSortDirectionClicked">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialOutlined"
+                                     Color="{DynamicResource Primary}"
+                                     Glyph="{x:Static local:MaterialIcons.Sort}" />
+                </Button.ImageSource>
+            </Button>
+        </Grid>
+
+        <!-- Zeile 1: Filter -->
+        <controls:Switch Grid.Row="1"
+                         x:DataType="views:FotoGalleryView"
                          LabelText="{x:Static res:AppResources.inaktive_fotos_ausblenden}"
                          TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                          IsToggled="{Binding IsActiveToggle}"
                          HorizontalOptions="Start"
                          VerticalOptions="Center"
-                         BorderColorOff ="Transparent"
+                         BorderColorOff="Transparent"
                          KnobColorOn="White"
                          KnobColorOff="White"
                          SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                          SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
- 
-        <Button x:Name="SortDirection"
-                Margin="0,0,6,0"
-                CornerRadius="4"
-                Padding="0"            
-                HeightRequest="38"
-                WidthRequest="38"
-                MinimumHeightRequest="38"
-                MinimumWidthRequest="38"
-                HorizontalOptions="End"
-                VerticalOptions="Center"
-                BorderColor="{DynamicResource Primary}"
-                BorderWidth="1"
-                BackgroundColor="Transparent"
-                Clicked="OnSortDirectionClicked">
-            <Button.ImageSource>
-                <FontImageSource FontFamily="MaterialOutlined"
-                                 Color="{DynamicResource Primary}"
-                                 Glyph="{x:Static local:MaterialIcons.Sort}" />
-            </Button.ImageSource>
-        </Button>
 
-        <CollectionView Grid.Row="1"
+        <!-- Zeile 2: Galerie -->
+        <CollectionView Grid.Row="2"
                         x:Name="FotoGallery"
                         x:DataType="views:FotoGalleryView"
-                        ItemsSource="{Binding Fotos}"                             
+                        ItemsSource="{Binding Fotos}"
                         ItemTemplate="{StaticResource GalleryGridTemplate}"
                         ItemsUpdatingScrollMode="KeepItemsInView"
                         CanReorderItems="False"
                         SelectionMode="None"
                         RemainingItemsThreshold="5">
-            <CollectionView.ItemsLayout >
+            <CollectionView.ItemsLayout>
                 <GridItemsLayout Orientation="Vertical"
                                  Span="{Binding DynamicSpan}"
-                                 VerticalItemSpacing="6"
-                                 HorizontalItemSpacing="6"/>
+                                 VerticalItemSpacing="8"
+                                 HorizontalItemSpacing="8"/>
             </CollectionView.ItemsLayout>
         </CollectionView>
-
-        <Label Grid.Row="2"
-               x:Name="FotoCounterLabel"
-               FontSize="12"/>
     </Grid>
 </ContentPage>

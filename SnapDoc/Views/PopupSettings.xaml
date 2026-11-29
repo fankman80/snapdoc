@@ -290,12 +290,14 @@
                                Text="{x:Static res:AppResources.app_modus}"/>
                         <controls:CustomRadioPicker Grid.Column="1" Grid.Row="0"
                                                     ItemsSource="{Binding AppThemes}"
+                                                    BackgroundColor="Transparent"
                                                     SelectedItem="{Binding SelectedAppTheme}"/>
                         <Label Grid.Column="0" Grid.Row="1"
                                VerticalTextAlignment="Center"
                                Text="{x:Static res:AppResources.farb_thema}"/>
                         <controls:CustomRadioPicker Grid.Column="1" Grid.Row="1"
                                                     ItemsSource="{Binding ColorThemes}"
+                                                    BackgroundColor="Transparent"
                                                     SelectedItem="{Binding SelectedColorTheme}"/>
                     </Grid>
                 </controls:BorderedExpander>
@@ -320,12 +322,14 @@
                             <Label Grid.Column="0" Grid.Row="0" Text="{x:Static res:AppResources.kamera}" VerticalOptions="Center"/>
                             <controls:CustomRadioPicker Grid.Column="1" Grid.Row="0"
                                                         x:Name="cameraPicker"
+                                                        BackgroundColor="Transparent"
                                                         ItemsSource="{Binding AppCameraTools}"
                                                         SelectedItem="{Binding SelectedCameraTool}"/>
 
                             <Label Grid.Column="0" Grid.Row="1" Text="{x:Static res:AppResources.sprache}" VerticalOptions="Center"/>
                             <controls:CustomRadioPicker Grid.Column="1" Grid.Row="1"
                                                         x:Name="languagePicker"
+                                                        BackgroundColor="Transparent"
                                                         ItemsSource="{Binding AppLanguages}"
                                                         SelectedItem="{Binding SelectedAppLanguage}"/>
                             <Label Grid.Column="0" Grid.Row="2" Grid.ColumnSpan="2" Text="{x:Static res:AppResources.die_sprache_wird_erst_nach_einem_neustart_gewechselt}" FontSize="12"/>
