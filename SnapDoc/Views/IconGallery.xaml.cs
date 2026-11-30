@@ -19,12 +19,8 @@ public partial class IconGallery : ContentPage, IQueryAttributable
     private string PlanId;
     private string PinId;
     private string OrderDirection = "asc";
-
-    public ICommand TapCommand =>
-        new Command<IconItem>(item => SelectIcon(item));
-
-    public ICommand DoubleTapCommand =>
-        new Command<IconItem>(async item => await ShowEditPopup(item));
+    public ICommand TapCommand => new Command<IconItem>(item => SelectIcon(item));
+    public ICommand DoubleTapCommand => new Command<IconItem>(async item => await ShowEditPopup(item));
 
     public IconGallery()
     {

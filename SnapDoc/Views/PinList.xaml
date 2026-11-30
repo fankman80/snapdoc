@@ -60,18 +60,55 @@
         </Border>
 
         <!-- Zeile 1: Anzahl links, Sortierung rechts -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
             <Label Grid.Column="0"
                    x:Name="PinCounterLabel"
                    FontSize="14"
                    FontAttributes="Bold"
                    VerticalTextAlignment="Center"/>
 
-            <controls:CustomRadioPicker Grid.Column="1"
+            <!-- Filter: inaktive Pins ein-/ausblenden -->
+            <Button Grid.Column="1"
+                    x:Name="FilterInactive"
+                    x:DataType="views:PinList"
+                    CornerRadius="8"
+                    Padding="0"
+                    HeightRequest="38"
+                    WidthRequest="38"
+                    MinimumHeightRequest="38"
+                    MinimumWidthRequest="38"
+                    VerticalOptions="Center"
+                    BorderWidth="1"
+                    BorderColor="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                    ToolTipProperties.Text="{x:Static res:AppResources.inaktive_pins_ausblenden}"
+                    Clicked="OnFilterInactiveClicked">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialOutlined" Color="{DynamicResource Primary}" Glyph="{x:Static local:MaterialIcons.Visibility}" />
+                </Button.ImageSource>
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button"
+                                 Binding="{Binding IsActiveToggle}"
+                                 Value="True">
+                        <Setter Property="BackgroundColor"
+                                Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
+                        <Setter Property="BorderColor"
+                                Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
+                        <Setter Property="ImageSource">
+                            <Setter.Value>
+                                <FontImageSource FontFamily="MaterialOutlined" Color="White" Glyph="{x:Static local:MaterialIcons.Visibility_off}" />
+                            </Setter.Value>
+                        </Setter>
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <controls:CustomRadioPicker Grid.Column="2"
                                         x:Name="SortPicker"
                                         x:DataType="services:SettingsService"
                                         BindingContext="{x:Static services:SettingsService.Instance}"
-                                        ControlPadding="8,0,10,0"
+                                        ListTitle="{x:Static res:AppResources.sortieren_nach}"                                        
+                                        ControlPadding="10,0,10,0"
                                         HeightRequest="38"
                                         MinimumHeightRequest="38"
                                         FontSize="12"
@@ -82,7 +119,7 @@
                                         ItemsSource="{Binding PinSortCrits}"
                                         SelectedItem="{Binding PinSortCrit}"/>
 
-            <Button Grid.Column="2"
+            <Button Grid.Column="3"
                     x:Name="SortDirection"
                     CornerRadius="8"
                     Padding="0"

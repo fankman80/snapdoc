@@ -222,15 +222,11 @@
                     BorderColor="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
                     BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
                     ToolTipProperties.Text="{x:Static res:AppResources.inaktive_fotos_ausblenden}"
-                    SemanticProperties.Description="{x:Static res:AppResources.inaktive_fotos_ausblenden}"
                     Clicked="OnFilterInactiveClicked">
                 <Button.ImageSource>
-                    <FontImageSource FontFamily="MaterialOutlined"
-                                 Color="{DynamicResource Primary}"
-                                 Glyph="{x:Static local:MaterialIcons.Visibility}" />
+                    <FontImageSource FontFamily="MaterialOutlined" Color="{DynamicResource Primary}" Glyph="{x:Static local:MaterialIcons.Visibility}" />
                 </Button.ImageSource>
                 <Button.Triggers>
-                    <!-- Aktiv: inaktive Fotos ausgeblendet -> gefüllt + Auge durchgestrichen -->
                     <DataTrigger TargetType="Button"
                                  Binding="{Binding IsActiveToggle}"
                                  Value="True">
@@ -240,9 +236,7 @@
                                 Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                         <Setter Property="ImageSource">
                             <Setter.Value>
-                                <FontImageSource FontFamily="MaterialOutlined"
-                                                 Color="White"
-                                                 Glyph="{x:Static local:MaterialIcons.Visibility_off}" />
+                                <FontImageSource FontFamily="MaterialOutlined" Color="White" Glyph="{x:Static local:MaterialIcons.Visibility_off}" />
                             </Setter.Value>
                         </Setter>
                     </DataTrigger>

@@ -10,10 +10,23 @@ namespace SnapDoc.Views;
 
 public partial class PinList : ContentPage
 {
-    public Command<IconItem> IconTappedCommand { get; }
-    public ObservableCollection<PinItem> DisplayPins { get; } = [];
     private readonly List<PinItem> _allPins = [];
     private string OrderDirection = "asc";
+    private bool _isActiveToggle;
+    public Command<IconItem> IconTappedCommand { get; }
+    public ObservableCollection<PinItem> DisplayPins { get; } = [];
+    public bool IsActiveToggle
+    {
+        get => _isActiveToggle;
+        set
+        {
+            if (_isActiveToggle == value) return;
+
+            _isActiveToggle = value;
+            OnPropertyChanged();
+            ApplyFilterAndSorting();
+        }
+    }
 
     public PinList()
     {
@@ -72,7 +85,7 @@ public partial class PinList : ContentPage
                 _allPins.Add(new PinItem(pin.Value));
         }
 
-        ApplyFilterAndSort();
+        ApplyFilterAndSorting();
     }
 
     private void RemovePin(string pinId)
@@ -82,7 +95,7 @@ public partial class PinList : ContentPage
 
         _allPins.Remove(item);
         item.Dispose();
-        ApplyFilterAndSort();
+        ApplyFilterAndSorting();
     }
 
     private void AddPin(string planId, string pinId)
@@ -94,58 +107,76 @@ public partial class PinList : ContentPage
             return;
 
         _allPins.Add(new PinItem(pinData));
-        ApplyFilterAndSort();
+        ApplyFilterAndSorting();
     }
 
-    private void ApplyFilterAndSort()
+    private void OnFilterInactiveClicked(object sender, EventArgs e)
     {
-        if (SortPicker.SelectedItem == null) return;
+        IsActiveToggle = !IsActiveToggle;
+    }
 
-        var selectedCrit = SortPicker.SelectedItem.ToString();
+    private void ApplyFilterAndSorting()
+    {
+        if (_allPins == null || SortPicker.SelectedItem?.ToString() is not { } selectedCrit) return;
+
         SettingsService.Instance.PinSortCrit = selectedCrit;
 
-        var searchText = SearchEntry.Text?.ToLower() ?? string.Empty;
-        var query = _allPins.Where(pin =>
-            string.IsNullOrWhiteSpace(searchText) ||
-            (pin.OnPlanId?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
-            (pin.PinLocation?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
-            (pin.PinName?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
-            (pin.PinDesc?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false)
-        );
+        // 1. Filtern
+        var searchText = SearchEntry.Text?.Trim() ?? string.Empty;
+        var filtered = _allPins
+            .Where(p => !IsActiveToggle || p.IsAllowExport)
+            .Where(p => MatchesSearch(p, searchText));
 
-        var priorityOrder = PriorityService.PickerKeys();   // "" steht an Position 0
-        int PriorityRank(string key)
+        // 2. Sortieren
+        var keySelector = GetSortKeySelector(selectedCrit);
+        List<PinItem> result = OrderDirection == "asc"
+            ? [.. filtered.OrderBy(keySelector)]
+            : [.. filtered.OrderByDescending(keySelector)];
+
+        // 3. Anzeigen
+        MainThread.BeginInvokeOnMainThread(() =>
         {
-            int i = priorityOrder.FindIndex(k => string.Equals(k, key, StringComparison.OrdinalIgnoreCase));
-            return i < 0 ? int.MaxValue : i;   // unbekannte Keys ans Ende
-        }
-
-        object keySelector(PinItem pin)
-        {
-            var crits = SettingsService.Instance.PinSortCrits;
-            if (selectedCrit == crits[0]) return pin.OnPlanId;
-            if (selectedCrit == crits[1]) return pin.PinIcon;
-            if (selectedCrit == crits[2]) return pin.PinLocation;
-            if (selectedCrit == crits[3]) return pin.PinName;
-            if (selectedCrit == crits[4]) return pin.IsAllowExport;
-            if (selectedCrit == crits[5]) return pin.Time;
-            if (selectedCrit == crits[6]) return PriorityRank(pin.PriorityKey);
-            if (selectedCrit == crits[7]) return pin.CreatedBy;
-            return pin.Time; // Default
-        }
-
-        var sorted = OrderDirection == "asc"
-            ? [.. query.OrderBy(keySelector)]
-            : query.OrderByDescending(keySelector).ToList();
-
-        MainThread.BeginInvokeOnMainThread(() => {
             DisplayPins.Clear();
-            foreach (var item in sorted)
-            {
+            foreach (var item in result)
                 DisplayPins.Add(item);
-            }
+
             PinCounterLabel.Text = PluralHelper.Format(DisplayPins.Count, AppResources.pin_count_one, AppResources.pin_count_other);
         });
+    }
+
+    private static bool MatchesSearch(PinItem pin, string searchText) =>
+        string.IsNullOrEmpty(searchText) ||
+        ContainsIgnoreCase(pin.PlanDisplay, searchText) ||
+        ContainsIgnoreCase(pin.PinLocation, searchText) ||
+        ContainsIgnoreCase(pin.PinName, searchText) ||
+        ContainsIgnoreCase(pin.PinDesc, searchText);
+
+    private static bool ContainsIgnoreCase(string value, string searchText) =>
+        value?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true;
+
+    private static Func<PinItem, object> GetSortKeySelector(string selectedCrit)
+    {
+        var crits = SettingsService.Instance.PinSortCrits;
+        var priorityOrder = PriorityService.PickerKeys(); // "" steht an Position 0
+
+        return crits.IndexOf(selectedCrit) switch
+        {
+            0 => p => p.OnPlanId,
+            1 => p => p.PinIcon,
+            2 => p => p.PinLocation,
+            3 => p => p.PinName,
+            4 => p => p.IsAllowExport,
+            5 => p => p.Time,
+            6 => p => PriorityRank(priorityOrder, p.PriorityKey),
+            7 => p => p.CreatedBy,
+            _ => p => p.Time
+        };
+    }
+
+    private static int PriorityRank(List<string> priorityOrder, string key)
+    {
+        int i = priorityOrder.FindIndex(k => string.Equals(k, key, StringComparison.OrdinalIgnoreCase));
+        return i < 0 ? int.MaxValue : i; // unbekannte Keys ans Ende
     }
 
     private async void OnPinClicked(object sender, EventArgs e)
@@ -186,7 +217,7 @@ public partial class PinList : ContentPage
 
     private void OnSortPickerChanged(object sender, EventArgs e)
     {
-        ApplyFilterAndSort();
+        ApplyFilterAndSorting();
         SettingsService.Instance.SaveSettings();
     }
 
@@ -194,11 +225,11 @@ public partial class PinList : ContentPage
     {
         OrderDirection = (OrderDirection == "asc") ? "desc" : "asc";
         SortDirection.ScaleY *= -1;
-        ApplyFilterAndSort();
+        ApplyFilterAndSorting();
     }
 
     private void SearchEntry_TextChanged(object sender, TextChangedEventArgs e)
     {
-        ApplyFilterAndSort();
+        ApplyFilterAndSorting();
     }
 }

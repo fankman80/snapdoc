@@ -1627,11 +1627,20 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die inaktive Fotos ausblenden ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Inaktive Fotos ausblenden ähnelt.
         /// </summary>
         internal static string inaktive_fotos_ausblenden {
             get {
                 return ResourceManager.GetString("inaktive_fotos_ausblenden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Inaktive Pins ausblenden ähnelt.
+        /// </summary>
+        internal static string inaktive_pins_ausblenden {
+            get {
+                return ResourceManager.GetString("inaktive_pins_ausblenden", resourceCulture);
             }
         }
         
@@ -2140,7 +2149,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die nach aktiv/inaktiv ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Exportstatus ähnelt.
         /// </summary>
         internal static string nach_aktiv_inaktiv {
             get {
@@ -2167,7 +2176,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die nach Ersteller ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Erstellt von ähnelt.
         /// </summary>
         internal static string nach_ersteller {
             get {
@@ -2185,7 +2194,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die nach Name ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Name ähnelt.
         /// </summary>
         internal static string nach_name {
             get {
@@ -2194,7 +2203,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die nach Pin ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Icon ähnelt.
         /// </summary>
         internal static string nach_pin {
             get {
@@ -2203,7 +2212,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die nach Plan ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Plan ähnelt.
         /// </summary>
         internal static string nach_plan {
             get {
@@ -2212,7 +2221,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die nach Priorität ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Priorität ähnelt.
         /// </summary>
         internal static string nach_prioritaet {
             get {
@@ -2221,7 +2230,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die nach Standort ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Standort ähnelt.
         /// </summary>
         internal static string nach_standort {
             get {
@@ -3252,6 +3261,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string seiten_hinzufuegen {
             get {
                 return ResourceManager.GetString("seiten_hinzufuegen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Sortieren nach... ähnelt.
+        /// </summary>
+        internal static string sortieren_nach {
+            get {
+                return ResourceManager.GetString("sortieren_nach", resourceCulture);
             }
         }
         

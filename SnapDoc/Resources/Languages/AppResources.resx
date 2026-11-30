@@ -184,7 +184,7 @@
     <value>Icon auswählen</value>
   </data>
   <data name="inaktive_fotos_ausblenden" xml:space="preserve">
-    <value>inaktive Fotos ausblenden</value>
+    <value>Inaktive Fotos ausblenden</value>
   </data>
   <data name="kml_datei_exportieren" xml:space="preserve">
     <value>KML-Datei exportieren</value>
@@ -526,31 +526,31 @@
     <value>Die Sprache wird erst nach einem Neustart gewechselt.</value>
   </data>
   <data name="nach_name" xml:space="preserve">
-    <value>nach Name</value>
+    <value>Name</value>
   </data>
   <data name="nach_farbe" xml:space="preserve">
     <value>nach Farbe</value>
   </data>
   <data name="nach_plan" xml:space="preserve">
-    <value>nach Plan</value>
+    <value>Plan</value>
   </data>
   <data name="nach_pin" xml:space="preserve">
-    <value>nach Pin</value>
+    <value>Icon</value>
   </data>
   <data name="nach_standort" xml:space="preserve">
-    <value>nach Standort</value>
+    <value>Standort</value>
   </data>
   <data name="nach_bezeichnung" xml:space="preserve">
     <value>nach Bezeichnung</value>
   </data>
   <data name="nach_aktiv_inaktiv" xml:space="preserve">
-    <value>nach aktiv/inaktiv</value>
+    <value>Exportstatus</value>
   </data>
   <data name="nach_aufnahmedatum" xml:space="preserve">
     <value>nach Aufnahmedatum</value>
   </data>
   <data name="nach_prioritaet" xml:space="preserve">
-    <value>nach Priorität</value>
+    <value>Priorität</value>
   </data>
   <data name="empfehlung" xml:space="preserve">
     <value>Empfehlung</value>
@@ -1410,7 +1410,7 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
     <value>Farben invertieren</value>
   </data>
   <data name="nach_ersteller" xml:space="preserve">
-    <value>nach Ersteller</value>
+    <value>Erstellt von</value>
   </data>
   <data name="export_inhalte" xml:space="preserve">
     <value>Export-Inhalte</value>
@@ -1435,5 +1435,11 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   </data>
   <data name="projekt_count_other" xml:space="preserve">
     <value>{0} Projekte</value>
+  </data>
+  <data name="inaktive_pins_ausblenden" xml:space="preserve">
+    <value>Inaktive Pins ausblenden</value>
+  </data>
+  <data name="sortieren_nach" xml:space="preserve">
+    <value>Sortieren nach...</value>
   </data>
 </root>

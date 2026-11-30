@@ -204,17 +204,20 @@ public partial class FotoGalleryView : ContentPage
     {
         if (AllFotos == null) return;
 
+        // 1. Filtern
+        var filtered = AllFotos
+            .Where(p => !IsActiveToggle || p.AllowExport);
+
+        // 2. Sortieren
+        List<FotoItem> result = OrderDirection == "asc"
+            ? [.. filtered.OrderBy(p => p.DateTime)]
+            : [.. filtered.OrderByDescending(p => p.DateTime)];
+
+        // 3. Anzeigen
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            var filtered = AllFotos
-                .Where(p => !IsActiveToggle || p.AllowExport);
-
-            filtered = OrderDirection == "asc"
-                ? filtered.OrderBy(p => p.DateTime)
-                : filtered.OrderByDescending(p => p.DateTime);
-
             Fotos.Clear();
-            foreach (var item in filtered)
+            foreach (var item in result)
                 Fotos.Add(item);
 
             FotoCounterLabel.Text = PluralHelper.Format(Fotos.Count, AppResources.foto_count_one, AppResources.foto_count_other);

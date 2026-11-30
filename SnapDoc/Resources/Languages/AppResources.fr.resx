@@ -526,31 +526,31 @@
     <value>La langue ne sera modifiée qu'après un redémarrage.</value>
   </data>
   <data name="nach_name" xml:space="preserve">
-    <value>par nom</value>
+    <value>Nom</value>
   </data>
   <data name="nach_farbe" xml:space="preserve">
-    <value>par couleur</value>
+    <value>Couleur</value>
   </data>
   <data name="nach_plan" xml:space="preserve">
-    <value>par plan</value>
+    <value>Plan</value>
   </data>
   <data name="nach_pin" xml:space="preserve">
-    <value>par pin</value>
+    <value>Icon</value>
   </data>
   <data name="nach_standort" xml:space="preserve">
-    <value>par emplacement</value>
+    <value>Emplacement</value>
   </data>
   <data name="nach_bezeichnung" xml:space="preserve">
-    <value>par désignation</value>
+    <value>Désignation</value>
   </data>
   <data name="nach_aktiv_inaktiv" xml:space="preserve">
-    <value>par état (actif/inactif)</value>
+    <value>Export</value>
   </data>
   <data name="nach_aufnahmedatum" xml:space="preserve">
-    <value>par date de prise</value>
+    <value>Date</value>
   </data>
   <data name="nach_prioritaet" xml:space="preserve">
-    <value>par priorité</value>
+    <value>Priorité</value>
   </data>
   <data name="empfehlung" xml:space="preserve">
     <value>Recommandation</value>
@@ -1410,7 +1410,7 @@ Voulez-vous remplacer le modèle existant ?</value>
     <value>Inverser les couleurs</value>
   </data>
   <data name="nach_ersteller" xml:space="preserve">
-    <value>par créateur</value>
+    <value>Créé par</value>
   </data>
   <data name="export_inhalte" xml:space="preserve">
     <value>Contenus d'exportation</value>
@@ -1435,5 +1435,11 @@ Voulez-vous remplacer le modèle existant ?</value>
   </data>
   <data name="projekt_count_other" xml:space="preserve">
     <value>{0} projets</value>
+  </data>
+  <data name="inaktive_pins_ausblenden" xml:space="preserve">
+    <value>Masquer les pins inactifs</value>
+  </data>
+  <data name="sortieren_nach" xml:space="preserve">
+    <value>Trier par...</value>
   </data>
 </root>

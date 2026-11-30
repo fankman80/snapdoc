@@ -526,31 +526,31 @@
     <value>The language will only be changed after a restart.</value>
   </data>
   <data name="nach_name" xml:space="preserve">
-    <value>by name</value>
+    <value>Name</value>
   </data>
   <data name="nach_farbe" xml:space="preserve">
-    <value>by color</value>
+    <value>Color</value>
   </data>
   <data name="nach_plan" xml:space="preserve">
-    <value>by plan</value>
+    <value>Plan</value>
   </data>
   <data name="nach_pin" xml:space="preserve">
-    <value>by pin</value>
+    <value>Icon</value>
   </data>
   <data name="nach_standort" xml:space="preserve">
-    <value>by location</value>
+    <value>Location</value>
   </data>
   <data name="nach_bezeichnung" xml:space="preserve">
-    <value>by designation</value>
+    <value>Designation</value>
   </data>
   <data name="nach_aktiv_inaktiv" xml:space="preserve">
-    <value>by status</value>
+    <value>Export</value>
   </data>
   <data name="nach_aufnahmedatum" xml:space="preserve">
-    <value>by date taken</value>
+    <value>Date</value>
   </data>
   <data name="nach_prioritaet" xml:space="preserve">
-    <value>by priority</value>
+    <value>Priority</value>
   </data>
   <data name="empfehlung" xml:space="preserve">
     <value>Recommendation</value>
@@ -1410,7 +1410,7 @@ Do you want to replace the existing template?</value>
     <value>Invert colors</value>
   </data>
   <data name="nach_ersteller" xml:space="preserve">
-    <value>by creator</value>
+    <value>Created by</value>
   </data>
   <data name="export_inhalte" xml:space="preserve">
     <value>Export contents</value>
@@ -1435,5 +1435,11 @@ Do you want to replace the existing template?</value>
   </data>
   <data name="projekt_count_other" xml:space="preserve">
     <value>{0} projects</value>
+  </data>
+  <data name="inaktive_pins_ausblenden" xml:space="preserve">
+    <value>Hide inactive pins</value>
+  </data>
+  <data name="sortieren_nach" xml:space="preserve">
+    <value>Sort by...</value>
   </data>
 </root>

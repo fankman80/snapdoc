@@ -100,8 +100,7 @@
                             StrokeThickness="1.5"
                             Stroke="{AppThemeBinding Light=#40000000, Dark=#55FFFFFF}"
                             BackgroundColor="{AppThemeBinding Light=White, Dark=#14FFFFFF}"
-                            ToolTipProperties.Text="{x:Static res:AppResources.foto_hinzufuegen}"
-                            SemanticProperties.Description="{x:Static res:AppResources.foto_hinzufuegen}">
+                            ToolTipProperties.Text="{x:Static res:AppResources.foto_hinzufuegen}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Tapped="TakeFoto" />
                         </Border.GestureRecognizers>

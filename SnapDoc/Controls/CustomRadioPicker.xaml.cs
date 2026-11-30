@@ -22,7 +22,8 @@ public partial class CustomRadioPicker : ContentView
     public static readonly BindableProperty FontSizeProperty = BindableProperty.Create(nameof(FontSize), typeof(double), typeof(Label), Label.FontSizeProperty.DefaultValue);
     public static readonly BindableProperty CornerRadiusProperty = BindableProperty.Create(nameof(CornerRadius), typeof(CornerRadius), typeof(CustomRadioPicker), new CornerRadius(8.0));
     public static readonly BindableProperty EmptyTextProperty = BindableProperty.Create(nameof(EmptyText), typeof(string), typeof(CustomRadioPicker), null, propertyChanged: OnControlStateChanged);
-  
+    public static readonly BindableProperty ListTitleProperty = BindableProperty.Create(nameof(ListTitle), typeof(string), typeof(CustomRadioPicker), null);
+
     public IEnumerable ItemsSource { get => (IEnumerable)GetValue(ItemsSourceProperty); set => SetValue(ItemsSourceProperty, value); }
     public object SelectedItem { get => GetValue(SelectedItemProperty); set => SetValue(SelectedItemProperty, value); }
     public int SelectedIndex { get => (int)GetValue(SelectedIndexProperty); set => SetValue(SelectedIndexProperty, value); }
@@ -36,6 +37,8 @@ public partial class CustomRadioPicker : ContentView
     public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
     public CornerRadius CornerRadius { get => (CornerRadius)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
     public string EmptyText { get => (string)GetValue(EmptyTextProperty); set => SetValue(EmptyTextProperty, value); }
+    public string ListTitle { get => (string)GetValue(ListTitleProperty); set => SetValue(ListTitleProperty, value); }
+
     public Thickness ControlPadding { get => (Thickness)GetValue(ControlPaddingProperty); set => SetValue(ControlPaddingProperty, value); }
     private bool _isSynchronizing = false;
     public event EventHandler<EventArgs> SelectedIndexChanged;
@@ -218,7 +221,7 @@ public partial class CustomRadioPicker : ContentView
         }
 
         var currentSelection = SelectedItem?.ToString() ?? string.Empty;
-        var popup = new Views.PopupRadioPicker(items, currentSelection);
+        var popup = new Views.PopupRadioPicker(items, currentSelection, ListTitle);
 
         Page mainPage = Shell.Current ?? (Application.Current?.Windows.Count > 0 ? Shell.Current : null);
         if (mainPage is Shell shell) mainPage = shell.CurrentPage;
