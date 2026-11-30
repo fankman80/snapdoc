@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ContentPage xmlns:views="clr-namespace:SnapDoc.Views"
-             xmlns:controls="clr-namespace:SnapDoc.Controls"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
@@ -67,13 +66,13 @@
                         <!-- Text: Plan fett, Metadaten sekundär -->
                         <VerticalStackLayout Grid.Column="1"
                                              Margin="12,0,0,0"
-                                             Spacing="2"
+                                             Spacing="0"
                                              VerticalOptions="Center">
                             <Label Text="{Binding PlanDisplay}"
                                    FontAttributes="Bold"
                                    MaxLines="1"
                                    LineBreakMode="TailTruncation"
-                                   Margin="0,0,0,4"/>
+                                   Margin="0,0,0,2"/>
 
                             <HorizontalStackLayout Spacing="4"
                                                    IsVisible="{Binding CreatedBy, Converter={StaticResource IsStringNotNullOrEmptyConverter}}">
@@ -193,21 +192,65 @@
     <Grid RowSpacing="8" Margin="6,10,6,10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Zeile 0: Anzahl links, Sortierung rechts (wie Pinliste) -->
+        <!-- Zeile 0: Anzahl links, Filter + Sortierung rechts -->
         <Grid Grid.Row="0"
-              ColumnDefinitions="*,Auto"
+              ColumnDefinitions="*,Auto,Auto"
               ColumnSpacing="8"
               Margin="4,0,4,0">
+
             <Label Grid.Column="0"
                    x:Name="FotoCounterLabel"
                    FontSize="14"
                    FontAttributes="Bold"
                    VerticalTextAlignment="Center"/>
+
+            <!-- Filter: inaktive Fotos ein-/ausblenden -->
             <Button Grid.Column="1"
+                    x:Name="FilterInactive"
+                    x:DataType="views:FotoGalleryView"
+                    CornerRadius="8"
+                    Padding="0"
+                    HeightRequest="38"
+                    WidthRequest="38"
+                    MinimumHeightRequest="38"
+                    MinimumWidthRequest="38"
+                    VerticalOptions="Center"
+                    BorderWidth="1"
+                    BorderColor="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                    ToolTipProperties.Text="{x:Static res:AppResources.inaktive_fotos_ausblenden}"
+                    SemanticProperties.Description="{x:Static res:AppResources.inaktive_fotos_ausblenden}"
+                    Clicked="OnFilterInactiveClicked">
+                <Button.ImageSource>
+                    <FontImageSource FontFamily="MaterialOutlined"
+                                 Color="{DynamicResource Primary}"
+                                 Glyph="{x:Static local:MaterialIcons.Visibility}" />
+                </Button.ImageSource>
+                <Button.Triggers>
+                    <!-- Aktiv: inaktive Fotos ausgeblendet -> gefüllt + Auge durchgestrichen -->
+                    <DataTrigger TargetType="Button"
+                                 Binding="{Binding IsActiveToggle}"
+                                 Value="True">
+                        <Setter Property="BackgroundColor"
+                                Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
+                        <Setter Property="BorderColor"
+                                Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
+                        <Setter Property="ImageSource">
+                            <Setter.Value>
+                                <FontImageSource FontFamily="MaterialOutlined"
+                                                 Color="White"
+                                                 Glyph="{x:Static local:MaterialIcons.Visibility_off}" />
+                            </Setter.Value>
+                        </Setter>
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <!-- Sortierung -->
+            <Button Grid.Column="2"
                     x:Name="SortDirection"
                     CornerRadius="8"
                     Padding="0"
@@ -228,23 +271,8 @@
             </Button>
         </Grid>
 
-        <!-- Zeile 1: Filter -->
-        <controls:Switch Grid.Row="1"
-                         x:DataType="views:FotoGalleryView"
-                         Margin="4,0,4,0"
-                         LabelText="{x:Static res:AppResources.inaktive_fotos_ausblenden}"
-                         TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                         IsToggled="{Binding IsActiveToggle}"
-                         HorizontalOptions="Start"
-                         VerticalOptions="Center"
-                         BorderColorOff="Transparent"
-                         KnobColorOn="White"
-                         KnobColorOff="White"
-                         SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                         SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
-
-        <!-- Zeile 2: Galerie -->
-        <CollectionView Grid.Row="2"
+        <!-- Zeile 1: Galerie -->
+        <CollectionView Grid.Row="1"
                         x:Name="FotoGallery"
                         x:DataType="views:FotoGalleryView"
                         ItemsSource="{Binding Fotos}"

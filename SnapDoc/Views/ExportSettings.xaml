@@ -36,14 +36,9 @@
         <ScrollView Grid.Row="0">
             <VerticalStackLayout Padding="0" Spacing="10">
                 <!-- ===================================================== -->
-                <!-- Sektion 1: Export-Vorlage                            -->
+                <!-- Sektion 1: Export-Vorlage                             -->
                 <!-- ===================================================== -->
-                <Border Padding="12,12,12,4"
-                        StrokeThickness="0"
-                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
-                        StrokeShape="RoundRectangle 8">
-
+                <Border Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{x:Static res:AppResources.export_vorlage}"
                                FontAttributes="Bold"/>
@@ -123,14 +118,9 @@
                 </Border>
 
                 <!-- ===================================================== -->
-                <!-- Sektion 2: Export-Inhalte                            -->
+                <!-- Sektion 2: Export-Inhalte                             -->
                 <!-- ===================================================== -->
-                <Border Padding="12"
-                        StrokeThickness="0"
-                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
-                        StrokeShape="RoundRectangle 8">
-
+                <Border Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{x:Static res:AppResources.export_inhalte}"
                                FontAttributes="Bold"/>
@@ -201,11 +191,7 @@
                 <!-- ===================================================== -->
                 <!-- Sektion 3: Darstellung und Abmessungen                -->
                 <!-- ===================================================== -->
-                <Border Padding="12"
-                        StrokeThickness="0"
-                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
-                        StrokeShape="RoundRectangle 8">
+                <Border Style="{StaticResource CardBorder}">
 
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{x:Static res:AppResources.darstellung}"
@@ -289,14 +275,8 @@
                             LowerValue="{Binding PinPosCropExportSize}"
                             MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
                             MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
-
                     </VerticalStackLayout>
                 </Border>
-
-                <!-- Platz am Ende des Scrollbereichs -->
-                <BoxView HeightRequest="2"
-                         Color="Transparent"/>
-
             </VerticalStackLayout>
         </ScrollView>
 

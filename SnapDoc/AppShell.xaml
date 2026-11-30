@@ -265,10 +265,8 @@
                     </Grid>
                     <!-- Trennlinie -->
                     <Grid Margin="0,6,0,0" IsVisible="{Binding IsProjectLoaded}">
-                        <Line X1="0" Y1="0" X2="500" Y2="0" Stroke="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" StrokeThickness="1" />
+                        <Line X1="0" Y1="0" X2="500" Y2="0" Stroke="{AppThemeBinding Light={DynamicResource CardStrokeLight}, Dark={DynamicResource CardStrokeDark}}" StrokeThickness="1" />
                     </Grid>
-                    <!-- "Plan hinzufuegen" sitzt jetzt direkt unter der Planliste -->
-
                 </VerticalStackLayout>
 
                 <!-- Planliste + "Plan hinzufuegen" -->

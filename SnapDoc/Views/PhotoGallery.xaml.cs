@@ -235,6 +235,11 @@ public partial class FotoGalleryView : ContentPage
         ApplyFilterAndSorting();
     }
 
+    private void OnFilterInactiveClicked(object sender, EventArgs e)
+    {
+        IsActiveToggle = !IsActiveToggle;
+    }
+
     private void OnChangeRowsClicked(object sender, EventArgs e)
     {
         SettingsService.Instance.PhotoGalleryGridView = !SettingsService.Instance.PhotoGalleryGridView;
