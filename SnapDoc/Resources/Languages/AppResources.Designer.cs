@@ -637,6 +637,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Darstellung ähnelt.
+        /// </summary>
+        internal static string darstellung {
+            get {
+                return ResourceManager.GetString("darstellung", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Die Datei «{0}» existiert bereits. Möchtest du sie überschreiben? ähnelt.
         /// </summary>
         internal static string datei_existiert_ueberschreiben {
@@ -997,6 +1006,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Export-Inhalte ähnelt.
+        /// </summary>
+        internal static string export_inhalte {
+            get {
+                return ResourceManager.GetString("export_inhalte", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Export-Vorlage ähnelt.
         /// </summary>
         internal static string export_vorlage {
@@ -1263,6 +1281,24 @@ namespace SnapDoc.Resources.Languages {
         internal static string foto_breite {
             get {
                 return ResourceManager.GetString("foto_breite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Foto ähnelt.
+        /// </summary>
+        internal static string foto_count_one {
+            get {
+                return ResourceManager.GetString("foto_count_one", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Fotos ähnelt.
+        /// </summary>
+        internal static string foto_count_other {
+            get {
+                return ResourceManager.GetString("foto_count_other", resourceCulture);
             }
         }
         
@@ -2464,6 +2500,24 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Pin ähnelt.
+        /// </summary>
+        internal static string pin_count_one {
+            get {
+                return ResourceManager.GetString("pin_count_one", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Pins ähnelt.
+        /// </summary>
+        internal static string pin_count_other {
+            get {
+                return ResourceManager.GetString("pin_count_other", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Pin durch Antippen setzen ähnelt.
         /// </summary>
         internal static string pin_durch_antippen_setzen {
@@ -2811,6 +2865,24 @@ namespace SnapDoc.Resources.Languages {
         internal static string programmeinstellungen_zuruecksetzen {
             get {
                 return ResourceManager.GetString("programmeinstellungen_zuruecksetzen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Projekt ähnelt.
+        /// </summary>
+        internal static string projekt_count_one {
+            get {
+                return ResourceManager.GetString("projekt_count_one", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Projekte ähnelt.
+        /// </summary>
+        internal static string projekt_count_other {
+            get {
+                return ResourceManager.GetString("projekt_count_other", resourceCulture);
             }
         }
         

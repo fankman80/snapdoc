@@ -26,15 +26,6 @@
         </HorizontalStackLayout>
     </Shell.TitleView>
 
-    <ContentPage.Resources>
-        <!-- Einheitliche Überschriften der Export-Sektionen -->
-        <Style x:Key="ExportSectionTitleStyle"
-               TargetType="Label">
-            <Setter Property="FontAttributes" Value="Bold"/>
-            <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"/>
-        </Style>
-    </ContentPage.Resources>
-
     <Grid x:DataType="services:SettingsService"
           BindingContext="{x:Static services:SettingsService.Instance}"
           RowDefinitions="*,Auto"
@@ -55,7 +46,7 @@
 
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{x:Static res:AppResources.export_vorlage}"
-                               Style="{StaticResource ExportSectionTitleStyle}"/>
+                               FontAttributes="Bold"/>
 
                         <!-- Template-Auswahl -->
                         <controls:CustomRadioPicker
@@ -141,13 +132,8 @@
                         StrokeShape="RoundRectangle 8">
 
                     <VerticalStackLayout Spacing="8">
-
-                        <!-- Falls noch kein Resource-Text für die Überschrift
-                             existiert, kann dieser feste Text später durch
-                             AppResources ersetzt werden. -->
-                        <Label Text="Export-Inhalte"
-                               Margin="0,0,0,4"
-                               Style="{StaticResource ExportSectionTitleStyle}"/>
+                        <Label Text="{x:Static res:AppResources.export_inhalte}"
+                               FontAttributes="Bold"/>
 
                         <controls:Switch
                             LabelText="{x:Static res:AppResources.exportiere_plaene}"
@@ -222,10 +208,8 @@
                         StrokeShape="RoundRectangle 8">
 
                     <VerticalStackLayout Spacing="8">
-
-                        <Label Text="Darstellung"
-                               Margin="0,0,0,2"
-                               Style="{StaticResource ExportSectionTitleStyle}"/>
+                        <Label Text="{x:Static res:AppResources.darstellung}"
+                               FontAttributes="Bold"/>
 
                         <!-- Pinbeschriftung -->
                         <controls:BorderedEntry

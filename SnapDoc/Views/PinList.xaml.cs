@@ -3,8 +3,8 @@ using CommunityToolkit.Mvvm.Messaging;
 using SnapDoc.Messages;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
-using System.Collections.ObjectModel;
 using SnapDoc.Services.Cloud;
+using System.Collections.ObjectModel;
 
 namespace SnapDoc.Views;
 
@@ -144,7 +144,7 @@ public partial class PinList : ContentPage
             {
                 DisplayPins.Add(item);
             }
-            PinCounterLabel.Text = $"{AppResources.pins}: {DisplayPins.Count}";
+            PinCounterLabel.Text = PluralHelper.Format(DisplayPins.Count, AppResources.pin_count_one, AppResources.pin_count_other);
         });
     }
 

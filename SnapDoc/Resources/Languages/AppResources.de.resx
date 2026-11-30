@@ -1412,4 +1412,28 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   <data name="nach_ersteller" xml:space="preserve">
     <value>nach Ersteller</value>
   </data>
+  <data name="export_inhalte" xml:space="preserve">
+    <value>Export-Inhalte</value>
+  </data>
+  <data name="darstellung" xml:space="preserve">
+    <value>Darstellung</value>
+  </data>
+  <data name="pin_count_one" xml:space="preserve">
+    <value>{0} Pin</value>
+  </data>
+  <data name="pin_count_other" xml:space="preserve">
+    <value>{0} Pins</value>
+  </data>
+  <data name="foto_count_one" xml:space="preserve">
+    <value>{0} Foto</value>
+  </data>
+  <data name="foto_count_other" xml:space="preserve">
+    <value>{0} Fotos</value>
+  </data>
+  <data name="projekt_count_one" xml:space="preserve">
+    <value>{0} Projekt</value>
+  </data>
+  <data name="projekt_count_other" xml:space="preserve">
+    <value>{0} Projekte</value>
+  </data>
 </root>

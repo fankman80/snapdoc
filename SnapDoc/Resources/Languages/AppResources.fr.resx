@@ -1412,4 +1412,28 @@ Voulez-vous remplacer le modèle existant ?</value>
   <data name="nach_ersteller" xml:space="preserve">
     <value>par créateur</value>
   </data>
+  <data name="export_inhalte" xml:space="preserve">
+    <value>Contenus d'exportation</value>
+  </data>
+  <data name="darstellung" xml:space="preserve">
+    <value>Affichage</value>
+  </data>
+  <data name="pin_count_one" xml:space="preserve">
+    <value>{0} pin</value>
+  </data>
+  <data name="pin_count_other" xml:space="preserve">
+    <value>{0} pins</value>
+  </data>
+  <data name="foto_count_one" xml:space="preserve">
+    <value>{0} photo</value>
+  </data>
+  <data name="foto_count_other" xml:space="preserve">
+    <value>{0} photos</value>
+  </data>
+  <data name="projekt_count_one" xml:space="preserve">
+    <value>{0} projet</value>
+  </data>
+  <data name="projekt_count_other" xml:space="preserve">
+    <value>{0} projets</value>
+  </data>
 </root>

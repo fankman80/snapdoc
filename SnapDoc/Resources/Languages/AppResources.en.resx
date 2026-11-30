@@ -1412,4 +1412,28 @@ Do you want to replace the existing template?</value>
   <data name="nach_ersteller" xml:space="preserve">
     <value>by creator</value>
   </data>
+  <data name="export_inhalte" xml:space="preserve">
+    <value>Export contents</value>
+  </data>
+  <data name="darstellung" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="pin_count_one" xml:space="preserve">
+    <value>{0} pin</value>
+  </data>
+  <data name="pin_count_other" xml:space="preserve">
+    <value>{0} pins</value>
+  </data>
+  <data name="foto_count_one" xml:space="preserve">
+    <value>{0} photo</value>
+  </data>
+  <data name="foto_count_other" xml:space="preserve">
+    <value>{0} photos</value>
+  </data>
+  <data name="projekt_count_one" xml:space="preserve">
+    <value>{0} project</value>
+  </data>
+  <data name="projekt_count_other" xml:space="preserve">
+    <value>{0} projects</value>
+  </data>
 </root>

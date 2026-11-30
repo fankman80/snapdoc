@@ -618,3 +618,18 @@ public static class EntryExtensions
 #endif
     }
 }
+
+public static class PluralHelper
+{
+    public static string Format(int count, string one, string other)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+
+        // FR: 0 und 1 sind Singular, DE/EN: nur 1
+        bool singular = culture.TwoLetterISOLanguageName == "fr"
+            ? count is 0 or 1
+            : count == 1;
+
+        return string.Format(culture, singular ? one : other, count);
+    }
+}

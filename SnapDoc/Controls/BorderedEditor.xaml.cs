@@ -6,17 +6,18 @@ namespace SnapDoc.Controls;
 public partial class BorderedEditor : ContentView
 {
     public event EventHandler<TextChangedEventArgs>? TextChanged;
-
     public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string), typeof(BorderedEditor), defaultBindingMode: BindingMode.TwoWay, propertyChanged: OnTextChanged);
     public static readonly BindableProperty PlaceholderProperty = BindableProperty.Create(nameof(Placeholder), typeof(string), typeof(BorderedEditor), string.Empty);
-    public static readonly BindableProperty PlaceholderColorProperty = BindableProperty.Create(nameof(PlaceholderColor), typeof(Color), typeof(BorderedEditor), Colors.Gray);
-    public static readonly BindableProperty BorderColorProperty = BindableProperty.Create(nameof(BorderColor), typeof(Color), typeof(BorderedEditor), Colors.Gray);
-    public static readonly BindableProperty FocusedBorderColorProperty = BindableProperty.Create(nameof(FocusedBorderColor), typeof(Color), typeof(BorderedEditor), Color.FromArgb("#512BD4"));
-    public static readonly BindableProperty BorderThicknessProperty = BindableProperty.Create(nameof(BorderThickness), typeof(double), typeof(BorderedEditor), 1.0);
-    public static readonly BindableProperty FocusedBorderThicknessProperty = BindableProperty.Create(nameof(FocusedBorderThickness), typeof(double), typeof(BorderedEditor), 1.0);
-    public static readonly BindableProperty CornerRadiusProperty = BindableProperty.Create(nameof(CornerRadius), typeof(CornerRadius), typeof(BorderedEditor), new CornerRadius(8));
+
+
+    public static readonly BindableProperty PlaceholderColorProperty = BindableProperty.Create(nameof(PlaceholderColor), typeof(Color), typeof(BorderedEntry), Colors.Gray, propertyChanged: OnVisualPropertyChanged);
+    public static readonly BindableProperty BorderColorProperty = BindableProperty.Create(nameof(BorderColor), typeof(Color), typeof(BorderedEntry), Colors.Gray, propertyChanged: OnVisualPropertyChanged);
+    public static readonly BindableProperty FocusedBorderColorProperty = BindableProperty.Create(nameof(FocusedBorderColor), typeof(Color), typeof(BorderedEntry), Color.FromArgb("#512BD4"), propertyChanged: OnVisualPropertyChanged);
+    public static readonly BindableProperty BorderThicknessProperty = BindableProperty.Create(nameof(BorderThickness), typeof(double), typeof(BorderedEntry), 1.0, propertyChanged: OnVisualPropertyChanged);
+    public static readonly BindableProperty FocusedBorderThicknessProperty = BindableProperty.Create(nameof(FocusedBorderThickness), typeof(double), typeof(BorderedEntry), 1.0, propertyChanged: OnVisualPropertyChanged);
+    public static readonly BindableProperty CornerRadiusProperty = BindableProperty.Create(nameof(CornerRadius), typeof(CornerRadius), typeof(BorderedEntry), new CornerRadius(8), propertyChanged: OnVisualPropertyChanged);
+    public static new readonly BindableProperty BackgroundColorProperty = BindableProperty.Create(nameof(BackgroundColor), typeof(Color), typeof(BorderedEntry), Colors.White, propertyChanged: OnVisualPropertyChanged);
     public static readonly BindableProperty KeyboardProperty = BindableProperty.Create(nameof(Keyboard), typeof(Keyboard), typeof(BorderedEditor), Keyboard.Default);
-    public static new readonly BindableProperty BackgroundColorProperty = BindableProperty.Create(nameof(BackgroundColor), typeof(Color), typeof(BorderedEditor), Colors.White);
     public static readonly BindableProperty TextColorProperty = BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(BorderedEditor), defaultValue: (Color)Editor.TextColorProperty.DefaultValue);
     public static readonly BindableProperty FontSizeProperty = BindableProperty.Create(nameof(FontSize), typeof(double), typeof(BorderedEditor), defaultValue: (double)Editor.FontSizeProperty.DefaultValue);
     public static readonly BindableProperty FontFamilyProperty = BindableProperty.Create(nameof(FontFamily), typeof(string), typeof(BorderedEditor), defaultValue: (string)Editor.FontFamilyProperty.DefaultValue);
@@ -41,12 +42,16 @@ public partial class BorderedEditor : ContentView
 
         this.Loaded += (s, e) =>
         {
+            Application.Current?.RequestedThemeChanged += OnThemeChanged;
+
             UpdateFloatingLabelState(animate: false);
             BorderCanvas?.InvalidateSurface();
         };
 
         this.Unloaded += (s, e) =>
         {
+            Application.Current?.RequestedThemeChanged -= OnThemeChanged;
+
             FloatingLabel.CancelAnimations();
         };
 
@@ -55,6 +60,16 @@ public partial class BorderedEditor : ContentView
             UpdateFloatingLabelState(animate: false);
             BorderCanvas?.InvalidateSurface();
         };
+    }
+
+    private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e)
+    {
+        // Dispatch: AppThemeBindings werden erst nach dem Event aktualisiert
+        Dispatcher.Dispatch(() =>
+        {
+            UpdateFloatingLabelState(animate: false);
+            BorderCanvas?.InvalidateSurface();
+        });
     }
 
     private void InnerEditor_Focused(object? sender, FocusEventArgs e)
@@ -238,6 +253,15 @@ public partial class BorderedEditor : ContentView
             if (control.InnerEditor != null && control.InnerEditor.Text != control.Text)
                 control.InnerEditor.Text = control.Text;
 
+            control.UpdateFloatingLabelState(animate: false);
+            control.BorderCanvas?.InvalidateSurface();
+        }
+    }
+
+    private static void OnVisualPropertyChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is BorderedEditor control)
+        {
             control.UpdateFloatingLabelState(animate: false);
             control.BorderCanvas?.InvalidateSurface();
         }

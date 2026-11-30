@@ -217,7 +217,7 @@ public partial class FotoGalleryView : ContentPage
             foreach (var item in filtered)
                 Fotos.Add(item);
 
-            FotoCounterLabel.Text = $"{AppResources.fotos}: {Fotos.Count}";
+            FotoCounterLabel.Text = PluralHelper.Format(Fotos.Count, AppResources.foto_count_one, AppResources.foto_count_other);
         });
     }
 

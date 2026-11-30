@@ -150,6 +150,7 @@
                                     <Label Text="{Binding PinName}"
                                            IsVisible="{Binding PinName, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
                                            FontSize="12"
+                                           FontAttributes="Italic"
                                            MaxLines="1"
                                            LineBreakMode="TailTruncation"/>
                                 </VerticalStackLayout>

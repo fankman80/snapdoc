@@ -105,12 +105,12 @@
                                                Aspect="AspectFill"/>
                                     </Border>
 
-                                    <!-- Cloud-Marker oben links auf dem Thumbnail (etwas eingerückt wegen Streifen) -->
+                                    <!-- Cloud-Marker dem Thumbnail (etwas eingerückt wegen Streifen) -->
                                     <Border Grid.Column="0"
                                             IsVisible="{Binding HasCloudSync}"
-                                            HorizontalOptions="Start"
-                                            VerticalOptions="Start"
-                                            Margin="8,3,0,0"
+                                            HorizontalOptions="End"
+                                            VerticalOptions="End"
+                                            Margin="0,0,4,4"
                                             WidthRequest="22" HeightRequest="22"
                                             Padding="0"
                                             StrokeThickness="0"

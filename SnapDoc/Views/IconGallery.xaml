@@ -65,7 +65,7 @@
                             SingleTapCommand="{Binding TapCommand, Source={x:Reference ThisPage}}"
                             DoubleTapCommand="{Binding DoubleTapCommand, Source={x:Reference ThisPage}}" />
                     </Grid.Behaviors>
-                    <Border Padding="0,0,10,0"
+                    <Border Padding="0,0,12,0"
                             StrokeThickness="1"
                             StrokeShape="RoundRectangle 8"
                             Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"

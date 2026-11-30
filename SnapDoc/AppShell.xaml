@@ -420,10 +420,9 @@
         <DataTemplate>
             <Grid BackgroundColor="{AppThemeBinding Light={DynamicResource Gray050}, Dark={DynamicResource PrimaryBackgroundDark}}"
                   RowSpacing="0"
-                  ColumnSpacing="6"
+                  ColumnSpacing="12"
                   ColumnDefinitions="*,Auto,Auto,Auto"
                   RowDefinitions="24,Auto">
-
                 <VerticalStackLayout Grid.Column="0" Grid.Row="1" Spacing="2"
                                      VerticalOptions="Center">
                     <Label Text="SnapDoc"

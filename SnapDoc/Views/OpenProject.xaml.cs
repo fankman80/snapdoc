@@ -185,7 +185,7 @@ public partial class OpenProject : ContentPage
         }
 
         FileListView.ItemsSource = foundFiles;
-        ProjectCounterLabel.Text = $"{foundFiles.Count} {AppResources.projekte}";
+        ProjectCounterLabel.Text = PluralHelper.Format(foundFiles.Count, AppResources.projekt_count_one, AppResources.projekt_count_other);
 
         // -----------------------------------------------------------------
         // 3. Cloud-Abgleich im Hintergrund
