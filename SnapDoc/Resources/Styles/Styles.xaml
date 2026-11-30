@@ -9,19 +9,19 @@
     <Style TargetType="controls:BorderedEntry">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Gray300}, Dark={DynamicResource Gray400}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource EntryBackgroundLight}, Dark={DynamicResource EntryBackgroundDark}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource EntryBorderLight}, Dark={DynamicResource EntryBorderDark}}" />
         <Setter Property="FocusedBorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={DynamicResource Gray300}, Dark={DynamicResource Gray400}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={DynamicResource EntryPlaceholderLight}, Dark={DynamicResource EntryPlaceholderDark}}" />
     </Style>
 
     <Style TargetType="controls:BorderedEditor">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
-        <Setter Property="BackgroundColor" Value="Transparent" />
-        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Gray300}, Dark={DynamicResource Gray400}}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource EntryBackgroundLight}, Dark={DynamicResource EntryBackgroundDark}}" />
+        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource EntryBorderLight}, Dark={DynamicResource EntryBorderDark}}" />
         <Setter Property="FocusedBorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
-        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={DynamicResource Gray300}, Dark={DynamicResource Gray400}}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light={DynamicResource EntryPlaceholderLight}, Dark={DynamicResource EntryPlaceholderDark}}" />
     </Style>
 
     <Style TargetType="controls:BorderedExpander">

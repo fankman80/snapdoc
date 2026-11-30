@@ -82,6 +82,7 @@ public partial class BorderedEditor : ContentView
 
         canvas.Clear();
 
+        // Aktuellen Zustand auslesen
         bool isFocused = InnerEditor.IsFocused;
         bool hasText = !string.IsNullOrEmpty(InnerEditor.Text);
         bool shouldFloat = isFocused || hasText;
@@ -97,6 +98,23 @@ public partial class BorderedEditor : ContentView
         float w = info.Width;
         float h = info.Height;
 
+        // Hintergrund NUR innerhalb der Umrandung
+        using (var backgroundPaint = new SKPaint
+        {
+            Style = SKPaintStyle.Fill,
+            Color = BackgroundColor.ToSKColor(),
+            IsAntialias = true
+        })
+        {
+            var backgroundRect = new SKRoundRect(
+                new SKRect(hs, hs, w - hs, h - hs),
+                cornerRadius,
+                cornerRadius);
+
+            canvas.DrawRoundRect(backgroundRect, backgroundPaint);
+        }
+
+        // Umrandung
         using var paint = new SKPaint
         {
             Style = SKPaintStyle.Stroke,

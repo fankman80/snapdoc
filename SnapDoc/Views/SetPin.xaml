@@ -5,7 +5,7 @@
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
-             BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"  
+             BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
              x:DataType="views:SetPin"
              x:Class="SnapDoc.Views.SetPin"
              x:Name="ThisPage"
@@ -52,7 +52,7 @@
         <Style x:Key="CardBorder" TargetType="Border">
             <Setter Property="StrokeThickness" Value="0" />
             <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Gray300}, Dark=#1FFFFFFF}" />
-            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource Gray050}, Dark=#14FFFFFF}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}" />
             <Setter Property="Padding" Value="10" />
             <Setter Property="StrokeShape" Value="RoundRectangle 8" />
         </Style>

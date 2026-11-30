@@ -128,10 +128,8 @@
                         </Border.GestureRecognizers>
 
                         <Grid ColumnDefinitions="6,*" ColumnSpacing="0">
-                            <!-- Prioritätsstreifen: grau als Fallback, Prioritätsfarbe darüber -->
-                            <BoxView Grid.Column="0" Color="{StaticResource NoPriorityStripe}"/>
+                            <!-- Prioritätsstreifen -->
                             <BoxView Grid.Column="0"
-                                     IsVisible="{Binding PriorityKey, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
                                      Color="{Binding PriorityColor}"/>
 
                             <Grid Grid.Column="1"

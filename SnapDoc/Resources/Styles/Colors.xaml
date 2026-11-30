@@ -17,6 +17,13 @@
     <Color x:Key="PopupBackgroundDark">#2A2F36</Color>
     <Color x:Key="NoPriorityStripe">#D1D5DB</Color>
 
+    <Color x:Key="EntryBackgroundLight">#FFFFFF</Color>
+    <Color x:Key="EntryBackgroundDark">#2B2B2B</Color>
+    <Color x:Key="EntryBorderLight">#A6A6A6</Color>
+    <Color x:Key="EntryBorderDark">#626262</Color>
+    <Color x:Key="EntryPlaceholderLight">#929292</Color>
+    <Color x:Key="EntryPlaceholderDark">#AFAFAF</Color>
+
     <Color x:Key="TitleColorLight">#242424</Color>
     <Color x:Key="TitleColorDark">black</Color>
 

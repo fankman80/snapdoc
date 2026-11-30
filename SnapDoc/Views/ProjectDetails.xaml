@@ -5,7 +5,7 @@
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
-             BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
+             BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
              x:Class="SnapDoc.Views.ProjectDetails"
              x:Name="ThisPage"
              Title="{x:Static res:AppResources.projektverwaltung}">
@@ -185,8 +185,8 @@
                     FontSize="{StaticResource AppFontSizeNormal}"
                     HorizontalOptions="Start"
                     VerticalOptions="Center"
-                    BackgroundColor="Transparent"
-                    BorderColor="{AppThemeBinding Light={DynamicResource Gray300}, Dark={DynamicResource Gray400}}"
+                    BackgroundColor="{AppThemeBinding Light={DynamicResource EntryBackgroundLight}, Dark={DynamicResource EntryBackgroundDark}}"
+                    BorderColor="{AppThemeBinding Light={DynamicResource EntryBorderLight}, Dark={DynamicResource EntryBorderDark}}"
                     BorderWidth="1"
                     TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                     Clicked="CalendarClicked">

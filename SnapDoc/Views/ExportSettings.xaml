@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ContentPage xmlns:views="clr-namespace:SnapDoc.Views"
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:views="clr-namespace:SnapDoc.Views"
              xmlns:services="clr-namespace:SnapDoc.Services"
              xmlns:controls="clr-namespace:SnapDoc.Controls"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
-             BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
+             BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
              x:Class="SnapDoc.Views.ExportSettings"
-             x:DataType="views:ExportSettings" 
+             x:DataType="views:ExportSettings"
              x:Name="ThisPage"
              Title="{x:Static res:AppResources.bericht_exportieren}">
 
@@ -17,7 +19,6 @@
             <Label x:DataType="views:ExportSettings"
                    Text="{Binding Title, Source={x:Reference Name=ThisPage}}"
                    TextColor="{DynamicResource PrimaryDark}"
-                   Background="Transparent"
                    BackgroundColor="Transparent"
                    FontSize="18"
                    VerticalOptions="Center"
@@ -25,251 +26,340 @@
         </HorizontalStackLayout>
     </Shell.TitleView>
 
-    <Grid Margin="16"
-          x:DataType="services:SettingsService" BindingContext="{x:Static services:SettingsService.Instance}">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
+    <ContentPage.Resources>
+        <!-- Einheitliche Überschriften der Export-Sektionen -->
+        <Style x:Key="ExportSectionTitleStyle"
+               TargetType="Label">
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"/>
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid x:DataType="services:SettingsService"
+          BindingContext="{x:Static services:SettingsService.Instance}"
+          RowDefinitions="*,Auto"
+          RowSpacing="10"
+          Margin="10">
+
+        <!-- Scrollbarer Inhalt -->
         <ScrollView Grid.Row="0">
-            <VerticalStackLayout>
-                <VerticalStackLayout Spacing="4">
-                    <!-- Template-Auswahl -->
-                    <VerticalStackLayout>
-                        <Label Text="{x:Static res:AppResources.export_vorlage}"/>
-                        <controls:CustomRadioPicker ItemsSource="{Binding Templates}"
-                                                    EmptyText="{x:Static res:AppResources.keine_vorlagen_vorhanden}"
-                                                    SelectedItem="{Binding SelectedTemplate}"
-                                                    BackgroundColor="Transparent"
-                                                    HorizontalOptions="Fill"/>
+            <VerticalStackLayout Padding="0" Spacing="10">
+                <!-- ===================================================== -->
+                <!-- Sektion 1: Export-Vorlage                            -->
+                <!-- ===================================================== -->
+                <Border Padding="12,12,12,4"
+                        StrokeThickness="0"
+                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                        StrokeShape="RoundRectangle 8">
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{x:Static res:AppResources.export_vorlage}"
+                               Style="{StaticResource ExportSectionTitleStyle}"/>
+
+                        <!-- Template-Auswahl -->
+                        <controls:CustomRadioPicker
+                            ItemsSource="{Binding Templates}"
+                            EmptyText="{x:Static res:AppResources.keine_vorlagen_vorhanden}"
+                            SelectedItem="{Binding SelectedTemplate}"
+                            HeightRequest="42"
+                            MinimumHeightRequest="42"
+                            CornerRadius="8"
+                            ControlPadding="10,0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                            HorizontalOptions="Fill"/>
+
+                        <!-- Template-Aktionen -->
+                        <HorizontalStackLayout HorizontalOptions="End" Spacing="0">
+                            <!-- Hilfe -->
+                            <Button Padding="0"
+                                    BackgroundColor="Transparent"
+                                    ToolTipProperties.Text="{x:Static res:AppResources.zeige_platzhalter_definitionen}"
+                                    Clicked="OnHelpClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource
+                                        FontFamily="MaterialOutlined"
+                                        Size="24"
+                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        Glyph="{x:Static local:MaterialIcons.Help}"/>
+                                </Button.ImageSource>
+                            </Button>
+
+                            <!-- Template hinzufügen -->
+                            <Button Padding="0"
+                                    BackgroundColor="Transparent"
+                                    ToolTipProperties.Text="{x:Static res:AppResources.neue_vorlage_hochladen}"
+                                    Clicked="OnAddDocument">
+                                <Button.ImageSource>
+                                    <FontImageSource
+                                        FontFamily="MaterialOutlined"
+                                        Size="24"
+                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        Glyph="{x:Static local:MaterialIcons.Note_add}"/>
+                                </Button.ImageSource>
+                            </Button>
+
+                            <!-- Template lokal speichern -->
+                            <Button Padding="0"
+                                    BackgroundColor="Transparent"
+                                    ToolTipProperties.Text="{x:Static res:AppResources.vorlage_speichern}"
+                                    Clicked="OnSaveTemplateClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource
+                                        FontFamily="MaterialOutlined"
+                                        Size="24"
+                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        Glyph="{x:Static local:MaterialIcons.File_save}"/>
+                                </Button.ImageSource>
+                            </Button>
+
+                            <!-- Template löschen -->
+                            <Button Padding="0"
+                                    BackgroundColor="Transparent"
+                                    ToolTipProperties.Text="{x:Static res:AppResources.vorlage_loeschen}"
+                                    Clicked="OnDeleteDocument">
+                                <Button.ImageSource>
+                                    <FontImageSource
+                                        FontFamily="MaterialOutlined"
+                                        Size="24"
+                                        Color="{AppThemeBinding Light=#B3261E, Dark=#F2B8B5}"
+                                        Glyph="{x:Static local:MaterialIcons.Delete}"/>
+                                </Button.ImageSource>
+                            </Button>
+
+                        </HorizontalStackLayout>
                     </VerticalStackLayout>
-                    <!-- Template-Aktionen -->
-                    <HorizontalStackLayout HorizontalOptions="End" Spacing="0">
-                        <!-- Hilfe -->
-                        <Button Padding="0"
-                                BackgroundColor="Transparent"
-                                ToolTipProperties.Text="{x:Static res:AppResources.zeige_platzhalter_definitionen}"
-                                Clicked="OnHelpClicked">
-                            <Button.ImageSource>
-                                <FontImageSource FontFamily="MaterialOutlined"
-                                                 Color="{AppThemeBinding Light={DynamicResource Primary},
-                                                 Dark={DynamicResource PrimaryDarkAccent}}"
-                                                 Glyph="{x:Static local:MaterialIcons.Help}" />
-                            </Button.ImageSource>
-                        </Button>
+                </Border>
 
-                        <!-- Template hinzufügen -->
-                        <Button Padding="0"
-                                BackgroundColor="Transparent"
-                                ToolTipProperties.Text="{x:Static res:AppResources.neue_vorlage_hochladen}"
-                                Clicked="OnAddDocument">
-                            <Button.ImageSource>
-                                <FontImageSource FontFamily="MaterialOutlined"
-                                                 Color="{AppThemeBinding Light={DynamicResource Primary},
-                                                 Dark={DynamicResource PrimaryDarkAccent}}"
-                                                 Glyph="{x:Static local:MaterialIcons.Note_add}" />
-                            </Button.ImageSource>
-                        </Button>
+                <!-- ===================================================== -->
+                <!-- Sektion 2: Export-Inhalte                            -->
+                <!-- ===================================================== -->
+                <Border Padding="12"
+                        StrokeThickness="0"
+                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                        StrokeShape="RoundRectangle 8">
 
-                        <!-- Template lokal speichern -->
-                        <Button Padding="0"
-                                BackgroundColor="Transparent"
-                                ToolTipProperties.Text="{x:Static res:AppResources.vorlage_speichern}"
-                                Clicked="OnSaveTemplateClicked">
-                            <Button.ImageSource>
-                                <FontImageSource FontFamily="MaterialOutlined"
-                                                 Color="{AppThemeBinding Light={DynamicResource Primary},
-                                                 Dark={DynamicResource PrimaryDarkAccent}}"
-                                                 Glyph="{x:Static local:MaterialIcons.File_save}" />
-                            </Button.ImageSource>
-                        </Button>
-                        
-                        <!-- Template löschen -->
-                        <Button Padding="0"
-                                BackgroundColor="Transparent"
-                                ToolTipProperties.Text="{x:Static res:AppResources.vorlage_loeschen}"
-                                Clicked="OnDeleteDocument">
-                            <Button.ImageSource>
-                                <FontImageSource FontFamily="MaterialOutlined"
-                                                 Color="{AppThemeBinding Light={DynamicResource Primary},
-                                                 Dark={DynamicResource PrimaryDarkAccent}}"
-                                                 Glyph="{x:Static local:MaterialIcons.Delete}" />
-                            </Button.ImageSource>
-                        </Button>
-                    </HorizontalStackLayout>
-                </VerticalStackLayout>
-                <VerticalStackLayout>
-                    <controls:Switch LabelText="{x:Static res:AppResources.exportiere_plaene}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                                    IsToggled="{Binding IsPlanExport}"
-                                    HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff ="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                    <VerticalStackLayout Spacing="8">
 
-                    <controls:Switch LabelText="{x:Static res:AppResources.exportiere_positionsbilder}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                                    IsToggled="{Binding IsPosImageExport}"
-                                    HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff ="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                        <!-- Falls noch kein Resource-Text für die Überschrift
+                             existiert, kann dieser feste Text später durch
+                             AppResources ersetzt werden. -->
+                        <Label Text="Export-Inhalte"
+                               Margin="0,0,0,4"
+                               Style="{StaticResource ExportSectionTitleStyle}"/>
 
-                    <controls:Switch LabelText="{x:Static res:AppResources.exportiere_pin_icons}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                                    IsToggled="{Binding IsPinIconExport}"
-                                    HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff ="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                        <controls:Switch
+                            LabelText="{x:Static res:AppResources.exportiere_plaene}"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            IsToggled="{Binding IsPlanExport}"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Center"
+                            BorderColorOff="Transparent"
+                            KnobColorOn="White"
+                            KnobColorOff="White"
+                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
-                    <controls:Switch LabelText="{x:Static res:AppResources.exportiere_fotos}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                                    IsToggled="{Binding IsImageExport}"
-                                    HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff ="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                        <controls:Switch
+                            LabelText="{x:Static res:AppResources.exportiere_positionsbilder}"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            IsToggled="{Binding IsPosImageExport}"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Center"
+                            BorderColorOff="Transparent"
+                            KnobColorOn="White"
+                            KnobColorOff="White"
+                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
-                    <controls:Switch LabelText="{x:Static res:AppResources.exportiere_foto_overlays}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                                    IsToggled="{Binding IsFotoOverlayExport}"
-                                    HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff ="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
-                </VerticalStackLayout>
+                        <controls:Switch
+                            LabelText="{x:Static res:AppResources.exportiere_pin_icons}"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            IsToggled="{Binding IsPinIconExport}"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Center"
+                            BorderColorOff="Transparent"
+                            KnobColorOn="White"
+                            KnobColorOff="White"
+                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
-                <controls:BorderedEntry
-                    Text="{Binding PinLabelPrefix}"
-                    Placeholder="{x:Static res:AppResources.pinbeschriftung}"/>
+                        <controls:Switch
+                            LabelText="{x:Static res:AppResources.exportiere_fotos}"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            IsToggled="{Binding IsImageExport}"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Center"
+                            BorderColorOff="Transparent"
+                            KnobColorOn="White"
+                            KnobColorOff="White"
+                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
-                <controls:RangeSlider
-                        LabelText="{x:Static res:AppResources.maximale_fotoabmessung}"
-                        IsVisible="{Binding IsImageExport}"
-                        IsRange="False"
-                        Minimum="100"
-                        Maximum="10000"
-                        Step="100"
-                        ValueFontSize="12"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                        MinimumValueDisplayFormat="{}{0} px"
-                        LowerValue="{Binding MaxFotoExportSize}"
-                        MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                        MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                        <controls:Switch
+                            LabelText="{x:Static res:AppResources.exportiere_foto_overlays}"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            IsToggled="{Binding IsFotoOverlayExport}"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Center"
+                            BorderColorOff="Transparent"
+                            KnobColorOn="White"
+                            KnobColorOff="White"
+                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
-                <controls:RangeSlider
-                        LabelText="{x:Static res:AppResources.maximale_planabmessung}"
-                        IsVisible="{Binding IsPlanExport}"
-                        IsRange="False"
-                        Minimum="100"
-                        Maximum="10000"
-                        Step="100"
-                        ValueFontSize="12"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                        MinimumValueDisplayFormat="{}{0} px"
-                        LowerValue="{Binding MaxPlanExportSize}"
-                        MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                        MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                    </VerticalStackLayout>
+                </Border>
 
-                <controls:RangeSlider
-                        LabelText="{x:Static res:AppResources.groesse_pinbeschriftung}"
-                        IsRange="False"
-                        Minimum="1"
-                        Maximum="20"
-                        Step="0.1"
-                        ValueFontSize="12"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                        MinimumValueDisplayFormat="{}{0:0.#} pt"
-                        LowerValue="{Binding PinLabelFontSize}"
-                        MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                        MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                <!-- ===================================================== -->
+                <!-- Sektion 3: Darstellung und Abmessungen                -->
+                <!-- ===================================================== -->
+                <Border Padding="12"
+                        StrokeThickness="0"
+                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                        StrokeShape="RoundRectangle 8">
 
-                <controls:RangeSlider
-                        LabelText="{x:Static res:AppResources.pin_icon_breite_hoehe}"
-                        IsVisible="{Binding IsPinIconExport}"
-                        IsRange="False"
-                        Minimum="1"
-                        Maximum="20"
-                        Step="0.1"
-                        ValueFontSize="12"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                        MinimumValueDisplayFormat="{}{0:0.#} mm"
-                        LowerValue="{Binding PinExportSize}"
-                        MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                        MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                    <VerticalStackLayout Spacing="8">
 
-                <controls:RangeSlider
-                        LabelText="{x:Static res:AppResources.positionsbilder_zuschnitt}"
-                        IsVisible="{Binding IsPosImageExport}"
-                        IsRange="False"
-                        Minimum="1"
-                        Maximum="100"
-                        Step="1"
-                        ValueFontSize="12"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                        MinimumValueDisplayFormat="{}{0:0} pt"
-                        LowerValue="{Binding PinPosCropExportSize}"
-                        MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
-                        MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                        <Label Text="Darstellung"
+                               Margin="0,0,0,2"
+                               Style="{StaticResource ExportSectionTitleStyle}"/>
+
+                        <!-- Pinbeschriftung -->
+                        <controls:BorderedEntry
+                            Text="{Binding PinLabelPrefix}"
+                            Placeholder="{x:Static res:AppResources.pinbeschriftung}"/>
+
+                        <!-- Maximale Fotoabmessung -->
+                        <controls:RangeSlider
+                            LabelText="{x:Static res:AppResources.maximale_fotoabmessung}"
+                            IsVisible="{Binding IsImageExport}"
+                            IsRange="False"
+                            Minimum="100"
+                            Maximum="10000"
+                            Step="100"
+                            ValueFontSize="12"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            MinimumValueDisplayFormat="{}{0} px"
+                            LowerValue="{Binding MaxFotoExportSize}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+
+                        <!-- Maximale Planabmessung -->
+                        <controls:RangeSlider
+                            LabelText="{x:Static res:AppResources.maximale_planabmessung}"
+                            IsVisible="{Binding IsPlanExport}"
+                            IsRange="False"
+                            Minimum="100"
+                            Maximum="10000"
+                            Step="100"
+                            ValueFontSize="12"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            MinimumValueDisplayFormat="{}{0} px"
+                            LowerValue="{Binding MaxPlanExportSize}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+
+                        <!-- Größe der Pinbeschriftung -->
+                        <controls:RangeSlider
+                            LabelText="{x:Static res:AppResources.groesse_pinbeschriftung}"
+                            IsRange="False"
+                            Minimum="1"
+                            Maximum="20"
+                            Step="0.1"
+                            ValueFontSize="12"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            MinimumValueDisplayFormat="{}{0:0.#} pt"
+                            LowerValue="{Binding PinLabelFontSize}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+
+                        <!-- Größe des Pin-Icons -->
+                        <controls:RangeSlider
+                            LabelText="{x:Static res:AppResources.pin_icon_breite_hoehe}"
+                            IsVisible="{Binding IsPinIconExport}"
+                            IsRange="False"
+                            Minimum="1"
+                            Maximum="20"
+                            Step="0.1"
+                            ValueFontSize="12"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            MinimumValueDisplayFormat="{}{0:0.#} mm"
+                            LowerValue="{Binding PinExportSize}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+
+                        <!-- Zuschnitt der Positionsbilder -->
+                        <controls:RangeSlider
+                            LabelText="{x:Static res:AppResources.positionsbilder_zuschnitt}"
+                            IsVisible="{Binding IsPosImageExport}"
+                            IsRange="False"
+                            Minimum="1"
+                            Maximum="100"
+                            Step="1"
+                            ValueFontSize="12"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            MinimumValueDisplayFormat="{}{0:0} pt"
+                            LowerValue="{Binding PinPosCropExportSize}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Platz am Ende des Scrollbereichs -->
+                <BoxView HeightRequest="2"
+                         Color="Transparent"/>
+
             </VerticalStackLayout>
         </ScrollView>
 
+        <!-- ========================================================= -->
+        <!-- Untere Aktionsleiste                                     -->
+        <!-- ========================================================= -->
+
         <Grid Grid.Row="1"
-                ColumnDefinitions="*,Auto,Auto,Auto">
+              ColumnDefinitions="*,Auto,Auto,Auto">
             <Button Grid.Column="1"
-                    IsVisible="{Binding Source={x:Static services:SettingsService.Instance}, Path=IsCloudLoggedIn, x:DataType=services:SettingsService}"
-                    MinimumWidthRequest="100"
-                    Padding="0"
-                    BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    TextColor="{DynamicResource PrimaryDarkText}"
-                    ToolTipProperties.Text="{x:Static res:AppResources.bericht_in_cloud_hochladen}"
-                    Clicked="OnCloudUploadClicked">
+                   IsVisible="{Binding Source={x:Static services:SettingsService.Instance}, Path=IsCloudLoggedIn, x:DataType=services:SettingsService}"
+                   MinimumWidthRequest="100"
+                   Padding="0"
+                   BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                   TextColor="{DynamicResource PrimaryDarkText}"
+                   ToolTipProperties.Text="{x:Static res:AppResources.bericht_in_cloud_hochladen}"
+                   Clicked="OnCloudUploadClicked">
                 <Button.ImageSource>
                     <FontImageSource FontFamily="MaterialOutlined"
-                                     Color="{DynamicResource PrimaryDarkText}"
-                                     Glyph="{x:Static local:MaterialIcons.Cloud_upload}" />
+                                    Color="{DynamicResource PrimaryDarkText}"
+                                    Glyph="{x:Static local:MaterialIcons.Cloud_upload}" />
                 </Button.ImageSource>
             </Button>
             <Button Grid.Column="2"
-                    MinimumWidthRequest="100"
-                    Padding="0"
-                    BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    TextColor="{DynamicResource PrimaryDarkText}"
-                    ToolTipProperties.Text="{x:Static res:AppResources.bericht_teilen}"
-                    Clicked="OnShareClicked">
+                   MinimumWidthRequest="100"
+                   Padding="0"
+                   BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                   TextColor="{DynamicResource PrimaryDarkText}"
+                   ToolTipProperties.Text="{x:Static res:AppResources.bericht_teilen}"
+                   Clicked="OnShareClicked">
                 <Button.ImageSource>
                     <FontImageSource FontFamily="MaterialOutlined"
-                                     Color="{DynamicResource PrimaryDarkText}"
-                                     Glyph="{x:Static local:MaterialIcons.Share}" />
+                                    Color="{DynamicResource PrimaryDarkText}"
+                                    Glyph="{x:Static local:MaterialIcons.Share}" />
                 </Button.ImageSource>
             </Button>
             <Button Grid.Column="3"
-                    MinimumWidthRequest="100"
-                    Padding="0"
-                    BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    TextColor="{DynamicResource PrimaryDarkText}"
-                    ToolTipProperties.Text="{x:Static res:AppResources.bericht_lokal_speichern}"
-                    Clicked="OnSaveClicked">
+                   MinimumWidthRequest="100"
+                   Padding="0"
+                   BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                   TextColor="{DynamicResource PrimaryDarkText}"
+                   ToolTipProperties.Text="{x:Static res:AppResources.bericht_lokal_speichern}"
+                   Clicked="OnSaveClicked">
                 <Button.ImageSource>
                     <FontImageSource FontFamily="MaterialOutlined"
-                                     Color="{DynamicResource PrimaryDarkText}"
-                                     Glyph="{x:Static local:MaterialIcons.Save}" />
+                                    Color="{DynamicResource PrimaryDarkText}"
+                                    Glyph="{x:Static local:MaterialIcons.Save}" />
                 </Button.ImageSource>
             </Button>
         </Grid>

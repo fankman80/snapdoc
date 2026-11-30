@@ -257,8 +257,6 @@ public partial class PinItem : ModelItem<Pin>
         get => Model.PriorityKey ?? string.Empty;
         set
         {
-            // null kommt vom Picker, wenn sich die ItemsSource ändert -> ignorieren.
-            // Bewusst "keine Priorität" ist der leere Eintrag "" in der Liste.
             if (value == null)
                 return;
 

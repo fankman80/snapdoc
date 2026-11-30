@@ -98,22 +98,38 @@ public partial class BorderedEntry : ContentView
         Color currentBorderColor = isFocused ? FocusedBorderColor : BorderColor;
         double currentThickness = isFocused ? FocusedBorderThickness : BorderThickness;
 
-        // Skalierungsfaktor für scharfe Darstellung (DIPs zu Pixeln)
         float scale = (float)DeviceDisplay.MainDisplayInfo.Density;
         float strokeWidth = (float)currentThickness * scale;
         float cornerRadius = (float)CornerRadius.TopLeft * scale;
-        float hs = strokeWidth / 2f; // Halbe Strichdicke für saubere Ränder
+        float hs = strokeWidth / 2f;
         float r = cornerRadius;
         float w = info.Width;
         float h = info.Height;
 
+        // Hintergrund NUR innerhalb der Umrandung
+        using (var backgroundPaint = new SKPaint
+        {
+            Style = SKPaintStyle.Fill,
+            Color = BackgroundColor.ToSKColor(),
+            IsAntialias = true
+        })
+        {
+            var backgroundRect = new SKRoundRect(
+                new SKRect(hs, hs, w - hs, h - hs),
+                cornerRadius,
+                cornerRadius);
+
+            canvas.DrawRoundRect(backgroundRect, backgroundPaint);
+        }
+
+        // Umrandung
         using var paint = new SKPaint
         {
             Style = SKPaintStyle.Stroke,
             Color = currentBorderColor.ToSKColor(),
             StrokeWidth = strokeWidth,
             IsAntialias = true,
-            StrokeCap = SKStrokeCap.Round // Runde Enden an der Unterbrechung
+            StrokeCap = SKStrokeCap.Round
         };
 
         using var pathBuilder = new SKPathBuilder();
