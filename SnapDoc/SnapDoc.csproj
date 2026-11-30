@@ -6,7 +6,7 @@
 		<ApplicationId>com.ebbe.snapdoc</ApplicationId>
 		<ApplicationDisplayVersion>2.8.4</ApplicationDisplayVersion>
 		<Version>2.8.4</Version>
-		<ApplicationVersion>1057</ApplicationVersion>
+		<ApplicationVersion>1058</ApplicationVersion>
 		<UseMaui>true</UseMaui>
 		<MauiEnableTizenTargeting>false</MauiEnableTizenTargeting>
 		<SingleProject>true</SingleProject>
