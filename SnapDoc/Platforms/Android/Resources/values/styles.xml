@@ -2,8 +2,8 @@
 <resources>
 	<style name="Maui.MainTheme.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar">
 		<item name="colorControlActivated">#000000</item>
-		<item name="colorPrimary">#333333</item>
-
+		<item name="colorPrimary">#242424</item>
+		
 		<!-- Edge-to-Edge (für Android < 15, ab 15 erzwungen) -->
 		<item name="android:statusBarColor">@android:color/transparent</item>
 		<item name="android:navigationBarColor">@android:color/transparent</item>
