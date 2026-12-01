@@ -44,7 +44,7 @@ namespace SnapDoc.Platforms.Android
         }
 
         /// <summary>
-        /// Statusleiste: Farbe kommt aus colorPrimary (styles.xml, values / values-night).
+        /// Statusleiste: Farbe kommt aus colorPrimary (colors.xml, values / values-night).
         /// Navigationsleiste: Seitenhintergrund (PageBackgroundLight/Dark aus Colors.xaml).
         /// </summary>
         private void UpdateSystemBars()
