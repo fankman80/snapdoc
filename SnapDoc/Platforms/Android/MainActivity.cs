@@ -2,6 +2,7 @@
 using Android.Content;
 using Android.Content.PM;
 using Android.Content.Res;
+using Android.Graphics.Drawables;
 using Android.OS;
 using Android.Views;
 using AndroidX.Activity;
@@ -25,27 +26,65 @@ namespace SnapDoc.Platforms.Android
 
             base.OnCreate(savedInstanceState);
 
-            UpdateSystemBarIcons();
+            ScheduleSystemBarUpdate();
         }
 
         public override void OnConfigurationChanged(Configuration newConfig)
         {
             base.OnConfigurationChanged(newConfig);
-            UpdateSystemBarIcons();
+            ScheduleSystemBarUpdate();
+        }
+
+        public override void OnAttachedToWindow()
+        {
+            base.OnAttachedToWindow();
+            ScheduleSystemBarUpdate();
         }
 
         /// <summary>
-        /// Statusleiste: immer helle Symbole (farbige Shell-Topbar).
-        /// Navigationsleiste: dunkle Symbole im Light Theme, helle im Dark Theme.
+        /// Wartet bis zum nächsten Layout-Durchlauf, damit die Insets
+        /// (Höhe der Statusleiste) korrekt verfügbar sind.
         /// </summary>
-        private void UpdateSystemBarIcons()
+        private void ScheduleSystemBarUpdate()
         {
-            var window = Window;
+            this.Window?.DecorView?.Post(UpdateSystemBars);
+        }
+
+        /// <summary>
+        /// Statusleiste: Farbe der Shell-Topbar (Ressource "Primary").
+        /// Gestenbereich: Seitenhintergrund (PageBackgroundLight/Dark).
+        /// Alle Werte kommen ausschliesslich aus Colors.xaml.
+        /// </summary>
+        private void UpdateSystemBars()
+        {
+            var window = this.Window;
             var decorView = window?.DecorView;
             if (window is null || decorView is null)
                 return;
 
-            bool isDark = (Resources?.Configuration?.UiMode & UiMode.NightMask) == UiMode.NightYes;
+            bool isDark = (this.Resources?.Configuration?.UiMode & UiMode.NightMask) == UiMode.NightYes;
+
+            var pageColor = GetResourceColor(isDark ? "PageBackgroundDark" : "PageBackgroundLight");
+            var topBarColor = GetResourceColor("Primary");
+
+            int statusBarHeight = ViewCompat.GetRootWindowInsets(decorView)
+                ?.GetInsets(WindowInsetsCompat.Type.StatusBars())
+                ?.Top ?? 0;
+
+            if (pageColor is { } page)
+            {
+                if (topBarColor is { } top && statusBarHeight > 0 && OperatingSystem.IsAndroidVersionAtLeast(23))
+                {
+                    var layer = new LayerDrawable([new ColorDrawable(page), new ColorDrawable(top)]);
+                    layer.SetLayerGravity(1, GravityFlags.Top | GravityFlags.FillHorizontal);
+                    layer.SetLayerHeight(1, statusBarHeight);
+                    decorView.Background = layer;
+                }
+                else
+                {
+                    decorView.SetBackgroundColor(page);
+                }
+            }
 
             var controller = WindowCompat.GetInsetsController(window, decorView);
             if (controller is null)
@@ -53,6 +92,17 @@ namespace SnapDoc.Platforms.Android
 
             controller.AppearanceLightStatusBars = false;
             controller.AppearanceLightNavigationBars = !isDark;
+        }
+
+        private static global::Android.Graphics.Color? GetResourceColor(string key)
+        {
+            if (Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue(key, out var value) == true &&
+                value is Microsoft.Maui.Graphics.Color color)
+            {
+                return Microsoft.Maui.Platform.ColorExtensions.ToPlatform(color);
+            }
+
+            return null;
         }
 
         protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
