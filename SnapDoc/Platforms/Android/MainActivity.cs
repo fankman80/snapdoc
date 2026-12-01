@@ -1,8 +1,7 @@
-﻿using Android.App;
+using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.Content.Res;
-using Android.Graphics.Drawables;
 using Android.OS;
 using Android.Views;
 using AndroidX.Activity;
@@ -35,15 +34,9 @@ namespace SnapDoc.Platforms.Android
             ScheduleSystemBarUpdate();
         }
 
-        public override void OnAttachedToWindow()
-        {
-            base.OnAttachedToWindow();
-            ScheduleSystemBarUpdate();
-        }
-
         /// <summary>
-        /// Wartet bis zum nächsten Layout-Durchlauf, damit die Insets
-        /// (Höhe der Statusleiste) korrekt verfügbar sind.
+        /// Führt das Update nach dem nächsten Layout-Durchlauf aus,
+        /// damit MAUI die Einstellungen nicht wieder überschreibt.
         /// </summary>
         private void ScheduleSystemBarUpdate()
         {
@@ -51,9 +44,8 @@ namespace SnapDoc.Platforms.Android
         }
 
         /// <summary>
-        /// Statusleiste: Farbe der Shell-Topbar (TitleColorLight/Dark).
-        /// Gestenbereich: Seitenhintergrund (PageBackgroundLight/Dark).
-        /// Alle Werte kommen ausschliesslich aus Colors.xaml.
+        /// Statusleiste: Farbe kommt aus colorPrimary (styles.xml, values / values-night).
+        /// Navigationsleiste: Seitenhintergrund (PageBackgroundLight/Dark aus Colors.xaml).
         /// </summary>
         private void UpdateSystemBars()
         {
@@ -64,27 +56,9 @@ namespace SnapDoc.Platforms.Android
 
             bool isDark = (this.Resources?.Configuration?.UiMode & UiMode.NightMask) == UiMode.NightYes;
 
-            var pageColor = GetResourceColor(isDark ? "PageBackgroundDark" : "PageBackgroundLight");
-            var topBarColor = GetResourceColor(isDark ? "TitleColorDark" : "TitleColorLight");
-
-            int statusBarHeight = ViewCompat.GetRootWindowInsets(decorView)
-                ?.GetInsets(WindowInsetsCompat.Type.StatusBars())
-                ?.Top ?? 0;
-
-            if (pageColor is { } page)
-            {
-                if (topBarColor is { } top && statusBarHeight > 0 && OperatingSystem.IsAndroidVersionAtLeast(23))
-                {
-                    var layer = new LayerDrawable([new ColorDrawable(page), new ColorDrawable(top)]);
-                    layer.SetLayerGravity(1, GravityFlags.Top | GravityFlags.FillHorizontal);
-                    layer.SetLayerHeight(1, statusBarHeight);
-                    decorView.Background = layer;
-                }
-                else
-                {
-                    decorView.SetBackgroundColor(page);
-                }
-            }
+            // Fensterhintergrund = Seitenhintergrund, sichtbar hinter der Navigationsleiste
+            if (GetResourceColor(isDark ? "PageBackgroundDark" : "PageBackgroundLight") is { } pageColor)
+                decorView.SetBackgroundColor(pageColor);
 
             // Kein grauer Kontrast-Balken hinter der 3-Tasten-Navigation
             if (OperatingSystem.IsAndroidVersionAtLeast(29))
@@ -94,7 +68,7 @@ namespace SnapDoc.Platforms.Android
             if (controller is null)
                 return;
 
-            controller.AppearanceLightStatusBars = false;
+            controller.AppearanceLightStatusBars = false;       // Topbar ist immer dunkel
             controller.AppearanceLightNavigationBars = !isDark;
         }
 
