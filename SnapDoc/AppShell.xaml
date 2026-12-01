@@ -157,7 +157,7 @@
         <DataTemplate>
             <Grid x:DataType="local:ProjectItem"
                   BindingContext="{x:Static local:ProjectItem.Current}"
-                  HeightRequest="80"
+                  HeightRequest="100"
                   IsClippedToBounds="True"
                   BackgroundColor="{AppThemeBinding Light={DynamicResource SecondaryBackgroundDark}, Dark={DynamicResource PrimaryBackgroundDark}}">
                 <!-- Ebene 1: Titelbild vollflächig -->
@@ -213,19 +213,18 @@
                         StrokeThickness="1"
                         Stroke="#80FFFFFF"
                         StrokeShape="RoundRectangle 18"
-                        BackgroundColor="#66000000">
+                        BackgroundColor="#66000000"
+                        ToolTipProperties.Text="{x:Static res:AppResources.einstellungen}">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Tapped="OnSettingsClicked"/>
                     </Border.GestureRecognizers>
-                    <Label Padding="0"
+                    <Label InputTransparent="True"
                            HorizontalTextAlignment="Center"
                            VerticalTextAlignment="Center"
                            Text="{x:Static local:MaterialIcons.Settings}"
                            FontFamily="MaterialOutlined"
                            FontSize="20"
-                           TextColor="White"
-                           BackgroundColor="Transparent"
-                           ToolTipProperties.Text="{x:Static res:AppResources.einstellungen}"/>
+                           TextColor="White"/>
                 </Border>
             </Grid>
         </DataTemplate>
@@ -458,11 +457,34 @@
     <!-- Footer -->
     <Shell.FlyoutFooterTemplate>
         <DataTemplate>
-            <Grid BackgroundColor="{AppThemeBinding Light={DynamicResource Gray050}, Dark={DynamicResource PrimaryBackgroundDark}}"
+            <Grid BackgroundColor="{AppThemeBinding Light={DynamicResource Gray050}, Dark={DynamicResource PrimaryBackgroundDark}}"                  
                   RowSpacing="0"
-                  ColumnSpacing="12"
+                  ColumnSpacing="0"
                   ColumnDefinitions="Auto,*,Auto"
                   RowDefinitions="24,Auto">
+
+                <Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="3"
+                       x:DataType="local:ProjectItem"
+                       BindingContext="{x:Static local:ProjectItem.Current}"
+                       BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource SecondaryBackgroundDark}}"
+                       Text="{Binding InfoText}" 
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                       FontSize="11"
+                       HorizontalTextAlignment="Center"
+                       VerticalTextAlignment="Center"/>
+                
+                <Button Grid.Column="0" Grid.Row="1" 
+                        x:DataType="model:GeolocationViewModel"
+                        BindingContext="{x:Static model:GeolocationViewModel.Instance}"
+                        Padding="0"
+                        Margin="8,0,0,0"
+                        Text="{Binding GPSButtonIcon}"
+                        FontFamily="MaterialOutlined"
+                        FontSize="26"                               
+                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                        BackgroundColor="Transparent"
+                        Command="{Binding ToggleGPSCommand}"/>
+
                 <VerticalStackLayout Grid.Column="1" Grid.Row="1" Spacing="2"
                                      VerticalOptions="Center">
                     <Label Text="SnapDoc"
@@ -476,35 +498,13 @@
                            FontSize="10"
                            HorizontalTextAlignment="Center"/>
                 </VerticalStackLayout>
-                
-                <Label Grid.Column="0" Grid.Row="0" Grid.ColumnSpan="4"
-                       x:DataType="local:ProjectItem"
-                       BindingContext="{x:Static local:ProjectItem.Current}"
-                       BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource SecondaryBackgroundDark}}"
-                       Text="{Binding InfoText}" 
-                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                       FontSize="11"
-                       HorizontalTextAlignment="Center"
-                       VerticalTextAlignment="Center"/>
 
-                <Button Grid.Column="0" Grid.Row="1" 
-                        x:DataType="model:GeolocationViewModel"
-                        BindingContext="{x:Static model:GeolocationViewModel.Instance}"
-                        Padding="0"
-                        Text="{Binding GPSButtonIcon}"
-                        FontFamily="MaterialOutlined"
-                        FontSize="26"                               
-                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                        BackgroundColor="Transparent"
-                        Command="{Binding ToggleGPSCommand}"/>
-
-                <!-- Cloud-Button mit Busy-Indikator -->
-                <Grid Grid.Column="2" Grid.Row="1" 
+                <Grid Grid.Column="2" Grid.Row="1"
+                      Margin="0,0,8,0"
                       VerticalOptions="Center" 
                       HorizontalOptions="Center"
                       x:DataType="services:SettingsService"
                       BindingContext="{x:Static services:SettingsService.Instance}">
-                    <!-- Cloud-Button wird während des Ladens abgeblendet und verkleinert -->
                     <Button Padding="0"
                             Text="{Binding GlobalCloudIcon}"
                             FontFamily="MaterialOutlined"
@@ -513,7 +513,6 @@
                             BackgroundColor="Transparent"
                             Opacity="{Binding IsCloudLoading, Converter={StaticResource MathExpressionConverter}, ConverterParameter='x==true?0.3:1'}"
                             Clicked="OnGlobalCloudClicked"/>
-                    <!-- Der Ladeindikator liegt exakt zentriert im Vordergrund -->
                     <ActivityIndicator IsRunning="{Binding IsCloudLoading}"
                                        IsVisible="{Binding IsCloudLoading}"
                                        HeightRequest="28"
