@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <resources>
 	<style name="Maui.MainTheme.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-		<item name="colorControlActivated">#000000</item>
-		<!-- Statusleiste = Shell-Topbar, muss TitleColorLight in Colors.xaml entsprechen -->
-		<item name="colorPrimary">#242424</item>
+		<item name="colorPrimary">@color/colorPrimary</item>
+		<item name="colorAccent">@color/colorAccent</item>
+		<item name="colorControlActivated">@color/colorControlActivated</item>
 	</style>
 </resources>
