@@ -457,7 +457,8 @@
     <!-- Footer -->
     <Shell.FlyoutFooterTemplate>
         <DataTemplate>
-            <Grid BackgroundColor="{AppThemeBinding Light={DynamicResource Gray050}, Dark={DynamicResource PrimaryBackgroundDark}}"                  
+            <Grid SafeAreaEdges="Container"
+                  BackgroundColor="{AppThemeBinding Light={DynamicResource Gray050}, Dark={DynamicResource PrimaryBackgroundDark}}"                  
                   RowSpacing="0"
                   ColumnSpacing="0"
                   ColumnDefinitions="Auto,*,Auto"

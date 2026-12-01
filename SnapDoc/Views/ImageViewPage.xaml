@@ -8,6 +8,7 @@
              BackgroundColor="DimGrey"
              Shell.TitleColor="{DynamicResource Primary}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
+             SafeAreaEdges="None"
              x:Class="SnapDoc.Views.ImageViewPage"
              x:DataType="views:ImageViewPage"
              x:Name="ThisPage">
@@ -81,7 +82,7 @@
     </Shell.TitleView>
 
     <!-- ===================== CONTENT ===================== -->
-    <Grid>
+    <Grid SafeAreaEdges="Container">
         <!-- Bild + Zeichenfläche (Margin unten = Höhe der Leisten im Zeichenmodus) -->
         <AbsoluteLayout x:Name="GestureContainer"
                         x:DataType="pc:TransformViewModel"

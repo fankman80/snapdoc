@@ -7,6 +7,7 @@
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+             SafeAreaEdges="None"
              x:Name="ThisPage"
              x:Class="SnapDoc.Views.PinList"             
              Title="{x:Static res:AppResources.pins}">
@@ -23,7 +24,9 @@
         </HorizontalStackLayout>
     </Shell.TitleView>
 
-    <Grid RowSpacing="8" Margin="10">
+    <Grid RowSpacing="8"
+          Margin="10"
+          SafeAreaEdges="Container">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

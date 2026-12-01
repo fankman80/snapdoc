@@ -8,10 +8,11 @@
              x:DataType="views:HomeScreen"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="#5c5c5c"
-             BackgroundColor="#5c5c5c">
+             BackgroundColor="#5c5c5c"
+             SafeAreaEdges="None">
 
     <ContentPage.Content>
-        <Grid>
+        <Grid SafeAreaEdges="Container">
             <controls:SvgView
                 Margin="50"
                 HeightRequest="{OnPlatform WinUI=300, Default=-1}"

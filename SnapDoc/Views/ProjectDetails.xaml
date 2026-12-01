@@ -6,6 +6,7 @@
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+             SafeAreaEdges="None"
              x:Class="SnapDoc.Views.ProjectDetails"
              x:Name="ThisPage"
              Title="{x:Static res:AppResources.projektverwaltung}">
@@ -25,7 +26,8 @@
     <Grid x:DataType="local:ProjectItem"
           BindingContext="{x:Static local:ProjectItem.Current}"
           RowDefinitions="Auto,*"
-          RowSpacing="0">
+          RowSpacing="0"
+          SafeAreaEdges="Container">
 
         <Grid Grid.Row="0"
               HeightRequest="100">

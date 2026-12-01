@@ -9,6 +9,7 @@
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+             SafeAreaEdges="None"
              x:Class="SnapDoc.Views.ExportSettings"
              x:DataType="views:ExportSettings"
              x:Name="ThisPage"
@@ -30,7 +31,8 @@
           BindingContext="{x:Static services:SettingsService.Instance}"
           RowDefinitions="*,Auto"
           RowSpacing="10"
-          Margin="10">
+          Margin="10"
+          SafeAreaEdges="Container">
 
         <!-- Scrollbarer Inhalt -->
         <ScrollView Grid.Row="0">

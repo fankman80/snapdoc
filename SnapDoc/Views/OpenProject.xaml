@@ -6,6 +6,7 @@
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+             SafeAreaEdges="None"
              x:Name="ThisPage"
              x:Class="SnapDoc.Views.OpenProject"
              Title="{x:Static res:AppResources.projektliste}"
@@ -54,7 +55,8 @@
     <Grid x:Name="RootGrid"
           RowDefinitions="Auto,*"
           RowSpacing="4"
-          Margin="10">
+          Margin="10"
+          SafeAreaEdges="Container">
 
         <!-- Zeile 0: Anzahl -->
         <Label Grid.Row="0"

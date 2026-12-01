@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionName="2.8.5" android:versionCode="663">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:versionName="2.8.5" android:versionCode="664">
 	<!-- Berechtigungen -->
 	<!-- Package Visibility für Kamera -->
 	<queries>

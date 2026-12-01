@@ -6,6 +6,7 @@
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+             SafeAreaEdges="None"
              x:DataType="views:SetPin"
              x:Class="SnapDoc.Views.SetPin"
              x:Name="ThisPage"
@@ -47,7 +48,8 @@
         </Grid>
     </Shell.TitleView>
 
-    <Grid Margin="10">
+    <Grid Margin="10"
+          SafeAreaEdges="Container">
         <ScrollView>
             <VerticalStackLayout Spacing="10">
                 <!-- ═══ Kopfzeile: Icon | Name | Auf Plan zeigen ═══ -->

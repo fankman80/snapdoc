@@ -1,8 +1,10 @@
 ﻿using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Content.Res;
 using Android.OS;
 using Android.Views;
+using AndroidX.Activity;
 using AndroidX.Core.View;
 using Microsoft.Identity.Client;
 
@@ -17,24 +19,40 @@ namespace SnapDoc.Platforms.Android
     {
         protected override void OnCreate(Bundle? savedInstanceState)
         {
+            // Edge-to-Edge für alle Android-Versionen (ab API 35 ohnehin erzwungen).
+            // Muss vor base.OnCreate aufgerufen werden.
+            EdgeToEdge.Enable(this);
+
             base.OnCreate(savedInstanceState);
 
-            if (Window is null)
+            UpdateSystemBarIcons();
+        }
+
+        public override void OnConfigurationChanged(Configuration newConfig)
+        {
+            base.OnConfigurationChanged(newConfig);
+            UpdateSystemBarIcons();
+        }
+
+        /// <summary>
+        /// Statusleiste: immer helle Symbole (farbige Shell-Topbar).
+        /// Navigationsleiste: dunkle Symbole im Light Theme, helle im Dark Theme.
+        /// </summary>
+        private void UpdateSystemBarIcons()
+        {
+            var window = Window;
+            var decorView = window?.DecorView;
+            if (window is null || decorView is null)
                 return;
 
-            // Ab Android 15 (API 35) ist Edge-to-Edge erzwungen – die alten APIs nur noch darunter verwenden
-            if (!OperatingSystem.IsAndroidVersionAtLeast(35))
-            {
-                WindowCompat.SetDecorFitsSystemWindows(Window, false);
-                Window.SetStatusBarColor(global::Android.Graphics.Color.Transparent);
-            }
+            bool isDark = (Resources?.Configuration?.UiMode & UiMode.NightMask) == UiMode.NightYes;
 
-            // Helle Icons in Status- und Navigationsleiste (gilt für alle Versionen)
-            _ = new WindowInsetsControllerCompat(Window, Window.DecorView)
-            {
-                AppearanceLightStatusBars = false,
-                AppearanceLightNavigationBars = false
-            };
+            var controller = WindowCompat.GetInsetsController(window, decorView);
+            if (controller is null)
+                return;
+
+            controller.AppearanceLightStatusBars = false;
+            controller.AppearanceLightNavigationBars = !isDark;
         }
 
         protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)

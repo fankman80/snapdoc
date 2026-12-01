@@ -4,6 +4,7 @@
              xmlns:local="clr-namespace:SnapDoc"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
+             SafeAreaEdges="None"
              Shell.NavBarIsVisible="False"
              x:Class="SnapDoc.Views.EditorView"
              x:Name="ThisPage"
@@ -22,7 +23,7 @@
         </HorizontalStackLayout>
     </Shell.TitleView>
 
-    <Grid>
+    <Grid SafeAreaEdges="Container">
         <AbsoluteLayout>
             <controls:CustomWebView x:Name="EditorWebView"
                                     AbsoluteLayout.LayoutBounds="0,0,1,1"

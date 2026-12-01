@@ -10,6 +10,7 @@
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+             SafeAreaEdges="None"
              Title="{x:Static res:AppResources.icon_auswählen}">
 
     <Shell.TitleView>
@@ -133,7 +134,9 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Grid RowSpacing="4" Margin="6,10,6,10">
+    <Grid RowSpacing="4"
+          Margin="6,10,6,10"
+          SafeAreaEdges="Container">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

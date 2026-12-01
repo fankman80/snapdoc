@@ -5,6 +5,7 @@
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+             SafeAreaEdges="None"
              x:Name="ThisPage"            
              x:Class="SnapDoc.Views.FotoGalleryView"
              Title="{x:Static res:AppResources.fotos}">
@@ -189,7 +190,9 @@
         </ResourceDictionary>
     </ContentPage.Resources>
 
-    <Grid RowSpacing="8" Margin="6,10,6,10">
+    <Grid RowSpacing="8"
+          Margin="6,10,6,10"
+          SafeAreaEdges="Container">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

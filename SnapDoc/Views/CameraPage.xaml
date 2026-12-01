@@ -6,14 +6,16 @@
              x:Class="SnapDoc.Views.CameraPage"
              x:DataType="views:CameraPage"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="Black">
+             BackgroundColor="Black"
+             SafeAreaEdges="None">
 
     <Grid RowDefinitions="56,*" BackgroundColor="Black">
 
         <!-- Top-Bar: bleibt immer oben (Hochformat gesperrt), Icons drehen sich -->
         <Grid Grid.Row="0"
               Padding="8,0"
-              ZIndex="10">
+              ZIndex="10"
+              SafeAreaEdges="Container">
 
             <Button x:Name="closeButton"
                     Text="{x:Static local:MaterialIcons.Close}"

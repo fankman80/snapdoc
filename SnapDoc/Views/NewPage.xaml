@@ -7,6 +7,7 @@
              BackgroundColor="DimGrey"
              Shell.TitleColor="{DynamicResource PrimaryDark}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
+             SafeAreaEdges="None"
              x:Class="SnapDoc.Views.NewPage"
              x:DataType="views:NewPage"
              x:Name="ThisPage"
@@ -125,7 +126,7 @@
     </Shell.TitleView>
 
     <!-- ===================== CONTENT ===================== -->
-    <Grid>
+    <Grid SafeAreaEdges="Container">
         <AbsoluteLayout x:Name="PlanView" IsClippedToBounds="True">
             <controls:TileImageView x:Name="PlanImage"
                                     ShowFpsCounter="{Binding ShowFpsCounter, Source={x:Static services:SettingsService.Instance}, x:DataType=services:SettingsService}"
