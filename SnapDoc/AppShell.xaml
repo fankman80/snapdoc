@@ -157,34 +157,76 @@
         <DataTemplate>
             <Grid x:DataType="local:ProjectItem"
                   BindingContext="{x:Static local:ProjectItem.Current}"
-                  ColumnDefinitions="Auto,*"
-                  RowDefinitions="Auto,Auto,Auto"
-                  Padding="0,0,6,0"
-                  RowSpacing="0"
+                  HeightRequest="80"
+                  IsClippedToBounds="True"
                   BackgroundColor="{AppThemeBinding Light={DynamicResource SecondaryBackgroundDark}, Dark={DynamicResource PrimaryBackgroundDark}}">
-                <Image Grid.Column="0" Grid.RowSpan="2"
-                       HeightRequest="100"
-                       WidthRequest="100"
+                <!-- Ebene 1: Titelbild vollflächig -->
+                <Image Source="{Binding TitleImageFullSource}"
                        Aspect="AspectFill"
-                       BackgroundColor="Transparent"
-                       Source="{Binding TitleImageSource}"/>
-                <Label Grid.Column="1" Grid.Row="0"
-                       Text="{Binding FlyoutHeaderTitle}"
-                       LineBreakMode="TailTruncation"
-                       MaxLines="2"                       
-                       FontSize="16"
-                       TextColor="{DynamicResource PrimaryDark}"
-                       FontAttributes="Bold"
-                       VerticalTextAlignment="Center"
-                       HorizontalTextAlignment="Start"/>
-                <Label Grid.Column="1" Grid.Row="1"
-                       Text="{Binding FlyoutHeaderDesc}"
-                       LineBreakMode="TailTruncation"
-                       MaxLines="2"
-                       FontSize="14"
-                       TextColor="{DynamicResource PrimaryDark}"
-                       VerticalTextAlignment="Center"
-                       HorizontalTextAlignment="Start"/>
+                       HorizontalOptions="Fill"
+                       VerticalOptions="Fill">
+                    <Image.Triggers>
+                        <DataTrigger TargetType="Image"
+                                 Binding="{Binding HasTitleImage}"
+                                 Value="False">
+                            <Setter Property="Source" Value="banner.jpg" />
+                        </DataTrigger>
+                    </Image.Triggers>
+                </Image>
+                <!-- Ebene 2: Verlauf für Lesbarkeit -->
+                <BoxView InputTransparent="True"
+                         HorizontalOptions="Fill"
+                         VerticalOptions="Fill">
+                    <BoxView.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00000000" Offset="0.0" />
+                            <GradientStop Color="#66000000" Offset="0.45" />
+                            <GradientStop Color="#CC000000" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </BoxView.Background>
+                </BoxView>
+                <!-- Ebene 3: Text unten links -->
+                <VerticalStackLayout VerticalOptions="End"
+                                 Padding="10,0,10,6"
+                                 Spacing="0">
+                    <Label Text="{Binding FlyoutHeaderTitle}"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           MaxLines="2"
+                           LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding FlyoutHeaderDesc}"
+                           IsVisible="{Binding FlyoutHeaderDesc, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                           FontSize="12"
+                           TextColor="White"
+                           Opacity="0.85"
+                           MaxLines="1"
+                           LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+                <!-- Ebene 4: Einstellungen oben rechts -->
+                <Border HorizontalOptions="End"
+                        VerticalOptions="Start"
+                        Margin="0,10,10,0"
+                        WidthRequest="36"
+                        HeightRequest="36"
+                        Padding="0"
+                        StrokeThickness="1"
+                        Stroke="#80FFFFFF"
+                        StrokeShape="RoundRectangle 18"
+                        BackgroundColor="#66000000">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSettingsClicked"/>
+                    </Border.GestureRecognizers>
+                    <Label Padding="0"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center"
+                           Text="{x:Static local:MaterialIcons.Settings}"
+                           FontFamily="MaterialOutlined"
+                           FontSize="20"
+                           TextColor="White"
+                           BackgroundColor="Transparent"
+                           ToolTipProperties.Text="{x:Static res:AppResources.einstellungen}"/>
+                </Border>
             </Grid>
         </DataTemplate>
     </Shell.FlyoutHeaderTemplate>
@@ -419,9 +461,9 @@
             <Grid BackgroundColor="{AppThemeBinding Light={DynamicResource Gray050}, Dark={DynamicResource PrimaryBackgroundDark}}"
                   RowSpacing="0"
                   ColumnSpacing="12"
-                  ColumnDefinitions="*,Auto,Auto,Auto"
+                  ColumnDefinitions="Auto,*,Auto"
                   RowDefinitions="24,Auto">
-                <VerticalStackLayout Grid.Column="0" Grid.Row="1" Spacing="2"
+                <VerticalStackLayout Grid.Column="1" Grid.Row="1" Spacing="2"
                                      VerticalOptions="Center">
                     <Label Text="SnapDoc"
                            TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
@@ -445,7 +487,7 @@
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"/>
 
-                <Button Grid.Column="1" Grid.Row="1" 
+                <Button Grid.Column="0" Grid.Row="1" 
                         x:DataType="model:GeolocationViewModel"
                         BindingContext="{x:Static model:GeolocationViewModel.Instance}"
                         Padding="0"
@@ -480,15 +522,6 @@
                                        HorizontalOptions="Center"
                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
                 </Grid>
-                
-                <Button Grid.Column="3" Grid.Row="1" 
-                        Padding="0"
-                        Text="{x:Static local:MaterialIcons.Settings}"
-                        FontFamily="MaterialOutlined"
-                        FontSize="26"                               
-                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                        BackgroundColor="Transparent"
-                        Clicked="OnSettingsClicked"/>
             </Grid>
         </DataTemplate>
     </Shell.FlyoutFooterTemplate>

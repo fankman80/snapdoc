@@ -518,7 +518,7 @@ public class Helper
                 newFileName,
                 StringComparison.OrdinalIgnoreCase) &&
             !oldFileName.Equals(
-                "banner_thumbnail.png",
+                SettingsService.FlyoutHeaderImageThumb,
                 StringComparison.OrdinalIgnoreCase))
         {
             string oldThumbPath = Path.Combine(projectDir, thumbnailFolder, oldFileName);

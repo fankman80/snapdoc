@@ -403,7 +403,7 @@ public partial class ImageViewPage : IQueryAttributable
         if (ImgSource == "showTitle")
         {
             string oldTitleImage = GlobalJson.Data.TitleImage;
-            if (!string.IsNullOrEmpty(oldTitleImage) && oldTitleImage != "banner_thumbnail.png")
+            if (!string.IsNullOrEmpty(oldTitleImage) && oldTitleImage != SettingsService.FlyoutHeaderImageThumb)
             {
                 string file1 = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath, GlobalJson.Data.ThumbnailPath, oldTitleImage);
                 if (File.Exists(file1)) File.Delete(file1);
@@ -415,7 +415,7 @@ public partial class ImageViewPage : IQueryAttributable
                 _ = SaveManager.DeleteCloudFileAsync($"{GlobalJson.Data.ThumbnailPath}/{oldTitleImage}");
                 _ = SaveManager.DeleteCloudFileAsync($"{GlobalJson.Data.ImagePath}/{oldTitleImage}");
             }
-            ProjectItem.Current.TitleImage = "banner_thumbnail.png";
+            ProjectItem.Current.TitleImage = SettingsService.FlyoutHeaderImageThumb;
         }
         else
         {

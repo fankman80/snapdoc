@@ -12,7 +12,6 @@ namespace SnapDoc.Views;
 public partial class ProjectDetails : ContentPage
 {
     public bool BackToHome { get; set; }
-    private const string DefaultTitleImage = "banner_thumbnail.png";
     private const uint MenuAnimationMs = 150;
     private const double MenuSlideOffset = 24;
     private bool _isTitleMenuOpen;
@@ -283,7 +282,7 @@ public partial class ProjectDetails : ContentPage
         {
             DeleteTitleImageFiles(GlobalJson.Data.TitleImage);
 
-            ProjectItem.Current.TitleImage = DefaultTitleImage;
+            ProjectItem.Current.TitleImage = SettingsService.FlyoutHeaderImageThumb;
             GlobalJson.Data.TitleImageSize = new Size(0, 0);
             GlobalJson.SaveToFile();
 
@@ -305,7 +304,7 @@ public partial class ProjectDetails : ContentPage
 
     private static void DeleteTitleImageFiles(string fileName)
     {
-        if (string.IsNullOrEmpty(fileName) || fileName == DefaultTitleImage) return;
+        if (string.IsNullOrEmpty(fileName) || fileName == SettingsService.FlyoutHeaderImageThumb) return;
 
         var (imagePath, thumbPath) = GetTitleImagePaths(fileName);
         if (File.Exists(thumbPath)) File.Delete(thumbPath);

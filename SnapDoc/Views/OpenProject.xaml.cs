@@ -101,7 +101,7 @@ public partial class OpenProject : ContentPage
 
                     string currentFilePath = file;
                     string projectDir = Path.GetDirectoryName(currentFilePath);
-                    string thumbPath = "banner_thumbnail.png";
+                    string thumbPath = SettingsService.FlyoutHeaderImageThumb;
                     string projectName = Path.GetFileNameWithoutExtension(currentFilePath); // Fallback
                     var cachedData = GlobalJson.ReadFromFile(currentFilePath);
 
@@ -132,7 +132,7 @@ public partial class OpenProject : ContentPage
                                 projectName = Path.GetFileName(projectDir); // Zweiter Fallback
 
                             string titleImageName = !string.IsNullOrWhiteSpace(projectData.TitleImage)
-                                ? projectData.TitleImage : "banner_thumbnail.png";
+                                ? projectData.TitleImage : SettingsService.FlyoutHeaderImageThumb;
 
                             string thumbnailFolder = !string.IsNullOrWhiteSpace(projectData.ThumbnailPath)
                                 ? projectData.ThumbnailPath : "thumbnails";
@@ -365,11 +365,11 @@ public partial class OpenProject : ContentPage
 
                         string localTitleImage = !string.IsNullOrWhiteSpace(localData.TitleImage)
                                 ? localData.TitleImage
-                                : "banner_thumbnail.png";
+                                : SettingsService.FlyoutHeaderImageThumb;
 
                         string remoteTitleImage = !string.IsNullOrWhiteSpace(remoteData.TitleImage)
                                 ? remoteData.TitleImage
-                                : "banner_thumbnail.png";
+                                : SettingsService.FlyoutHeaderImageThumb;
 
                         // Titelbild geaendert?
                         bool titleImageChanged = !localTitleImage.Equals(
@@ -538,7 +538,7 @@ public partial class OpenProject : ContentPage
         GlobalJson.Data.ImagePath = "images";
         GlobalJson.Data.ThumbnailPath = "thumbnails";
         GlobalJson.Data.CustomPinsPath = "custompins";
-        GlobalJson.Data.TitleImage = "banner_thumbnail.png";
+        GlobalJson.Data.TitleImage = SettingsService.FlyoutHeaderImageThumb;
 
         SettingsService.Instance.IsProjectLoaded = true;
         SettingsService.Instance.ProjectPath = _result; 
