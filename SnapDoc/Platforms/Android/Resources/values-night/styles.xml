@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <resources>
 	<style name="Maui.MainTheme.NoActionBar" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-		<item name="colorControlActivated">#ffffff</item>
+		<item name="colorControlActivated">#000000</item>
+		<!-- Statusleiste = Shell-Topbar, muss TitleColorDark in Colors.xaml entsprechen -->
 		<item name="colorPrimary">#000000</item>
-		<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
 	</style>
 </resources>
