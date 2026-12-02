@@ -109,8 +109,8 @@
 
     <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
         <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
-        <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" />
-        <PackageReference Include="Microsoft.Identity.Client.Broker" Version="4.92.0" />
+        <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+        <PackageReference Include="Microsoft.Identity.Client.Broker" Version="4.93.0" />
     </ItemGroup>
 
 	<ItemGroup>
@@ -124,7 +124,7 @@
 		<PackageReference Include="Mapsui.Maui" Version="5.2.0" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.0" />
 		<PackageReference Include="Microsoft.Graph" Version="6.11.1" />
-		<PackageReference Include="Microsoft.Identity.Client" Version="4.92.0" />
+		<PackageReference Include="Microsoft.Identity.Client" Version="4.93.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
 		<PackageReference Include="Sentry.Maui" Version="7.1.0" />

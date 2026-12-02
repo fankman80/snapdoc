@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage BackgroundColor="Transparent"
              NavigationPage.HasNavigationBar="False"
+             SafeAreaEdges="None"
              x:Class="SnapDoc.Controls.BusyOverlayPage">
 
-    <Grid>
+    <Grid SafeAreaEdges="None">
         <!-- Abdunklung der gesamten aktuellen Seite -->
         <BoxView
             BackgroundColor="Black"
