@@ -193,7 +193,7 @@
                            FontSize="16"
                            FontAttributes="Bold"
                            TextColor="White"
-                           MaxLines="2"
+                           MaxLines="1"
                            LineBreakMode="TailTruncation" />
                     <Label Text="{Binding FlyoutHeaderDesc}"
                            IsVisible="{Binding FlyoutHeaderDesc, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"

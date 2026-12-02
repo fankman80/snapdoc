@@ -45,7 +45,8 @@ namespace SnapDoc.Platforms.Android
 
         /// <summary>
         /// Statusleiste: Farbe kommt aus colorPrimary (colors.xml, values / values-night).
-        /// Navigationsleiste: Seitenhintergrund (PageBackgroundLight/Dark aus Colors.xaml).
+        /// Fensterhintergrund: PageBackgroundLight/Dark aus Colors.xaml.
+        /// Farbe der Navigationstasten: AppShell (Helper.UpdateNavigationBarIcons).
         /// </summary>
         private void UpdateSystemBars()
         {
@@ -69,7 +70,6 @@ namespace SnapDoc.Platforms.Android
                 return;
 
             controller.AppearanceLightStatusBars = false;       // Topbar ist immer dunkel
-            controller.AppearanceLightNavigationBars = !isDark;
         }
 
         private static global::Android.Graphics.Color? GetResourceColor(string key)

@@ -14,6 +14,44 @@ namespace SnapDoc;
 
 public class Helper
 {
+#if ANDROID
+    /// <summary>
+    /// Setzt die Farbe der Tasten in der Navigationsleiste.
+    /// light = true → dunkle Tasten (für hellen Hintergrund),
+    /// light = false → helle Tasten (für dunklen Hintergrund).
+    /// </summary>
+    public static void SetLightNavigationBarIcons(bool light)
+    {
+        var window = Platform.CurrentActivity?.Window;
+        var decorView = window?.DecorView;
+        if (window is null || decorView is null)
+            return;
+
+        var controller = AndroidX.Core.View.WindowCompat.GetInsetsController(window, decorView);
+        if (controller is null)
+            return;
+
+        controller.AppearanceLightNavigationBars = light;
+    }
+
+    /// <summary>
+    /// Tastenfarbe der Navigationsleiste passend zum Seitenhintergrund:
+    /// dunkler Hintergrund → helle Tasten, heller Hintergrund → dunkle Tasten.
+    /// Ohne eigenen Hintergrund entscheidet das Theme.
+    /// </summary>
+    public static void UpdateNavigationBarIcons(Page page)
+    {
+        bool isDarkTheme = Application.Current?.RequestedTheme == AppTheme.Dark;
+        var background = page?.BackgroundColor;
+
+        bool isDarkBackground = background is null || background.Alpha < 0.5f
+            ? isDarkTheme
+            : background.GetLuminosity() < 0.5f;
+
+        SetLightNavigationBarIcons(!isDarkBackground);
+    }
+#endif
+
     public static void PackDirectory(string sourceDirectory, string destinationZipFile)
     {
         if (!Directory.Exists(sourceDirectory))

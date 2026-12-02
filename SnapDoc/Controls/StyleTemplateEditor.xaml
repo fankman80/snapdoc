@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
-<ContentView
-    xmlns:controls="clr-namespace:SnapDoc.Controls"
-    xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
-    xmlns:local="clr-namespace:SnapDoc"
-    x:Class="SnapDoc.Controls.StyleTemplateEditor"
-    x:DataType="controls:StyleTemplateEditor">
+<ContentView xmlns:controls="clr-namespace:SnapDoc.Controls"
+             xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
+             xmlns:local="clr-namespace:SnapDoc"
+             x:Class="SnapDoc.Controls.StyleTemplateEditor"
+             x:DataType="controls:StyleTemplateEditor">
 
     <ContentView.Resources>
-
         <Style x:Key="SectionLabel"
                TargetType="Label">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="TextColor" Value="#9E9E9E" />
         </Style>
-
     </ContentView.Resources>
 
     <VerticalStackLayout Spacing="6">

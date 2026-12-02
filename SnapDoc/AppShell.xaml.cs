@@ -68,6 +68,22 @@ public partial class AppShell : Shell
 
         ApplyPlanTemplate();
         Project.ReloadPlansFromData();
+
+#if ANDROID
+        Application.Current.RequestedThemeChanged += (_, _) =>
+            Dispatcher.Dispatch(() => Helper.UpdateNavigationBarIcons(CurrentPage));
+#endif
+    }
+
+    // ---------------------------------------------------------------
+    // Setzt die NavigationBar-Icons auf Android passend zur aktuellen Seite
+    // ---------------------------------------------------------------
+    protected override void OnNavigated(ShellNavigatedEventArgs args)
+    {
+        base.OnNavigated(args);
+#if ANDROID
+        Helper.UpdateNavigationBarIcons(CurrentPage);
+#endif
     }
 
     // ---------------------------------------------------------------
