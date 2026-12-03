@@ -269,33 +269,7 @@ public partial class AppShell : Shell
         }
 
         CloseFlyoutOnMobile();
-
-        var picked = await CloudPickerPage.PickPlanFilesAsync();
-        if (picked == null || picked.Count == 0)
-            return;
-
-        List<FileResult> files;
-        try
-        {
-            await BusyService.ShowAsync(AppResources.dateien_werden_heruntergeladen);
-            files = await CloudFileDownloader.DownloadAsync(
-                picked,
-                Path.Combine(Settings.CacheDirectory, "cloud_import"),
-                (current, total) => BusyService.SetMessageAsync(
-                    string.Format(AppResources.datei_x_von_y_wird_heruntergeladen, current, total)));
-        }
-        catch (Exception ex)
-        {
-            await BusyService.HideAsync();
-            await this.ShowPopupAsync(new PopupAlert(ex.Message, AppResources.fehler), Settings.PopupOptions);
-            return;
-        }
-        await BusyService.HideAsync();
-
-        await Shell.Current.GoToAsync("loadPdfImages", new ShellNavigationQueryParameters
-        {
-            { "files", files }
-        });
+        await Shell.Current.GoToAsync($"cloudPickerPage?mode={CloudPickerMode.SelectPlanFiles}");
     }
 
     /// <summary>
