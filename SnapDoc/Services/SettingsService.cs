@@ -166,9 +166,13 @@ public partial class SettingsService : ObservableObject
     [ObservableProperty, Persist] public partial int MaxPlanExportSize { get; set; } = 6000;
     [ObservableProperty, Persist] public partial double PinExportSize { get; set; } = 4.0;
     [ObservableProperty, Persist] public partial int PinPosCropExportSize { get; set; } = 30;
-    [ObservableProperty, Persist] public partial double GpsResponseTimeOut { get; set; } = 10;
-    [ObservableProperty, Persist] public partial float GpsMinTimeUpdate { get; set; } = 2.0f;
     [ObservableProperty, Persist] public partial bool IsGpsActive { get; set; } = false;
+    [ObservableProperty, Persist] public partial double GpsMaxAcceptAccuracy { get; set; } = 100; // m: schlechtere Positionen ignorieren
+    [ObservableProperty, Persist] public partial double GpsResponseTimeOut { get; set; } = 10;     // s: Zeitfenster für Sofortwert
+    [ObservableProperty, Persist] public partial double GpsRefineWindow { get; set; } = 20;        // s: Dauer der Nachführung pro Pin
+    [ObservableProperty, Persist] public partial float GpsMinTimeUpdate { get; set; } = 1.0f;      // s: minimale Zeit zwischen zwei Updates
+    [ObservableProperty, Persist] public partial double GpsTargetAccuracy { get; set; } = 10;      // m: ab hier Nachführung beenden
+    [ObservableProperty, Persist] public partial double GpsMaxCacheAge { get; set; } = 15;        // s: so alt darf ein Sofortwert sein
     [ObservableProperty, Persist] public partial string EditorTheme { get; set; } = "3024-night";
     [ObservableProperty, Persist] public partial float PolyLineHandleRadius { get; set; } = 10f;
     [ObservableProperty, Persist] public partial float PolyLineHandleTouchRadius { get; set; } = 20f;

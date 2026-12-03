@@ -1,6 +1,5 @@
 #nullable disable
 using SnapDoc.Services;
-using SnapDoc.ViewModels;
 using System.Xml.Linq;
 
 #if ANDROID
@@ -76,13 +75,6 @@ public partial class App : Application
 
         // lade Einstellungen
         SettingsService.Instance.LoadSettings();
-
-        // prüfe GPS-Verfügbarkeit
-        var location = await GeolocationViewModel.Instance.TryGetLocationAsync();
-        if (location == null)
-            SettingsService.Instance.IsGpsActive = false;
-        else
-            SettingsService.Instance.IsGpsActive = true;
 
         // ermittle die Höhe der Navigationsleiste (für CustomPinOffset)
         double bottomInset = 0;

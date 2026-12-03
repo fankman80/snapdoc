@@ -2,10 +2,10 @@
 using BruTile.Predefined;
 using BruTile.Web;
 using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Storage;
 using CommunityToolkit.Mvvm.Messaging;
-using CommunityToolkit.Maui.Alerts;
 using Mapsui;
 using Mapsui.Extensions;
 using Mapsui.Layers;
@@ -22,6 +22,7 @@ using SnapDoc.Messages;
 using SnapDoc.Models;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
+using SnapDoc.Services.Cloud;
 using SnapDoc.ViewModels;
 using System.Diagnostics;
 using System.Globalization;
@@ -30,7 +31,6 @@ using Font = Mapsui.Styles.Font;
 using Map = Mapsui.Map;
 using Point = NetTopologySuite.Geometries.Point;
 using Size = Microsoft.Maui.Graphics.Size;
-using SnapDoc.Services.Cloud;
 
 namespace SnapDoc.Views;
 
@@ -250,19 +250,13 @@ public partial class MapView : IQueryAttributable
 
     private async Task UpdateUiFromQueryAsync()
     {
-        async static Task ShowBusyIfNeeded()
-        {
-            // Ladeanzeige aktivieren
-            await BusyService.ShowAsync(AppResources.suche_standort);
-        }
-
         try
         {
             SetPosBtn.IsVisible = false;
-
             double targetLon = 8.226692;
             double targetLat = 46.80121;
             int targetZoom = 8;
+            bool useGps = false;
 
             if (!string.IsNullOrEmpty(planId) && !string.IsNullOrEmpty(pinId))
             {
@@ -278,53 +272,31 @@ public partial class MapView : IQueryAttributable
                         targetLat = pinData.GeoLocation.WGS84.Latitude;
                         targetZoom = 18;
                     }
-                    else if (SettingsService.Instance.IsGpsActive)
-                    {
-                        // GPS benoetigt -> Ladeanzeige aktivieren
-                        await ShowBusyIfNeeded();
-
-                        var location = await geoViewModel.TryGetLocationAsync();
-                        if (location != null)
-                        {
-                            targetLon = location.Longitude;
-                            targetLat = location.Latitude;
-                            targetZoom = 18;
-                        }
-                    }
+                    else
+                        useGps = true;
                 }
             }
-            else if (SettingsService.Instance.IsGpsActive)
-            {
-                // GPS benoetigt -> Ladeanzeige aktivieren
-                await ShowBusyIfNeeded();
+            else
+                useGps = true;
 
-                var location = await geoViewModel.TryGetLocationAsync();
+            if (useGps && await geoViewModel.EnsureReadyAsync())
+            {
+                var location = await geoViewModel.GetQuickLocationAsync();
                 if (location != null)
                 {
                     targetLon = location.Longitude;
                     targetLat = location.Latitude;
                     targetZoom = 18;
                 }
+                else
+                    _ = CenterOnFirstFixAsync(); // nicht blockieren
             }
 
-            if (map?.Navigator != null)
-            {
-                var sphericalMercatorCoordinate = SphericalMercator.FromLonLat(targetLon, targetLat).ToMPoint();
-                map.Navigator.CenterOnAndZoomTo(sphericalMercatorCoordinate, map.Navigator.Resolutions[targetZoom]);
-                MapControl.RefreshGraphics();
-            }
-
-            // Ladeanzeige schliessen
-            await BusyService.HideAsync();
+            CenterMap(targetLon, targetLat, targetZoom);
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Fehler bei SetPos: {ex.Message}");
-        }
-        finally
-        {
-            // Ladeanzeige schliessen
-            await BusyService.HideAsync();
+            Debug.WriteLine($"Fehler bei UpdateUi: {ex.Message}");
         }
     }
 
@@ -338,49 +310,103 @@ public partial class MapView : IQueryAttributable
 
         try
         {
-            // Ladeanzeige aktivieren
-            await BusyService.ShowAsync(AppResources.suche_standort);
+            if (!await geoViewModel.EnsureReadyAsync()) return;
 
-            // Suche starten (hier wartet der Code)
-            var location = await geoViewModel.TryGetLocationAsync();
-            if (location == null) return;
-
-            // Karten-Logik ausfuehren
-            await UpdateAndSavePinLocationAsync(planId, pinId, location.Longitude, location.Latitude);
-
-            var pinLayer = map.Layers.OfType<MemoryLayer>().FirstOrDefault(l => l.Name == "Pins");
-            if (pinLayer != null)
+            var location = await GetLocationOrWaitAsync();
+            if (location == null)
             {
-                var feature = pinLayer.Features
-                                      .OfType<GeometryFeature>()
-                                      .FirstOrDefault(f => f["PinId"]?.ToString() == pinId &&
-                                                           f["PlanId"]?.ToString() == planId);
-
-                if (feature != null)
-                {
-                    var (x, y) = SphericalMercator.FromLonLat(location.Longitude, location.Latitude);
-                    feature.Geometry = new Point(x, y);
-                    pinLayer.FeaturesWereModified();
-                    pinLayer.DataHasChanged();
-                }
-                else
-                    AddPin(map, new Point(location.Longitude, location.Latitude), planId, pinId);
+                _ = Snackbar.Make(AppResources.fehler_standortabfrage).Show();
+                return;
             }
 
-            var newCenter = SphericalMercator.FromLonLat(location.Longitude, location.Latitude).ToMPoint();
-            map.Navigator.CenterOnAndZoomTo(newCenter, map.Navigator.Resolutions[18]);
+            string pinPlanId = planId;
+            string pinKey = pinId;
 
-            // Ladeanzeige schliessen
-            await BusyService.HideAsync();
+            if (GeolocationViewModel.ApplyToPin(pinPlanId, pinKey, location, force: true) != PinGeoUpdate.Applied)
+                return;
+
+            MovePinFeature(pinPlanId, pinKey, location);
+            CenterMap(location.Longitude, location.Latitude, 18);
+
+            geoViewModel.StartRefinement(l => OnPinLocationImproved(pinPlanId, pinKey, l), location.Accuracy);
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"Fehler bei SetPos: {ex.Message}");
         }
-        finally
+    }
+
+    private async void SetPinClicked(object sender, EventArgs e)
+    {
+        if (!SettingsService.Instance.IsGpsActive)
         {
-            // Ladeanzeige schliessen
-            await BusyService.HideAsync();
+            await ShowGpsDisabledMessageAsync();
+            return;
+        }
+
+        try
+        {
+            if (!await geoViewModel.EnsureReadyAsync()) return;
+
+            var location = await GetLocationOrWaitAsync();
+            if (location == null)
+            {
+                _ = Snackbar.Make(AppResources.fehler_standortabfrage).Show();
+                return;
+            }
+
+            var newPinId = SyncClock.NewId();
+            string pinPlanId = planId;
+            var geo = new GeoLocData(location);
+
+            // CH1903-Umrechnung durchführen
+            try { await geo.UpdateCH1903Async(); }
+            catch (Exception ex) { Debug.WriteLine($"LV95-Umrechnung fehlgeschlagen: {ex.Message}"); }
+
+            Models.Pin newPinData = new()
+            {
+                Pos = new Microsoft.Maui.Graphics.Point(0, 0),
+                Anchor = new Microsoft.Maui.Graphics.Point(0, 0),
+                Size = new Microsoft.Maui.Graphics.Size(0, 0),
+                IsLockPosition = false,
+                IsLockRotate = true,
+                IsLockAutoScale = true,
+                IsCustomPin = false,
+                IsCustomIcon = false,
+                IsWebMapPin = true,
+                PinName = "",
+                PinDesc = "",
+                PriorityKey = string.Empty,
+                PinLocation = "",
+                CreatedBy = SettingsService.Instance.CurrentUserName,
+                PinIcon = SettingsService.Instance.DefaultPinIcon,
+                Fotos = [],
+                OnPlanId = pinPlanId,
+                SelfId = newPinId,
+                DateTime = DateTime.Now,
+                PinColor = SKColors.Red,
+                PinScale = 1,
+                PinRotation = 0,
+                GeoLocation = geo,
+                IsAllowExport = true,
+            };
+
+            if (!GlobalJson.Data.Plans.TryGetValue(pinPlanId, out Plan plan)) return;
+
+            plan.Pins ??= [];
+            newPinData.Touch();
+            plan.Pins[newPinId] = newPinData;
+            plan.PinCount = SyncOps.LivePinCount(plan);
+            SaveManager.NotifyDataChanged();
+
+            AddPin(map, new Point(location.Longitude, location.Latitude), pinPlanId, newPinId);
+            CenterMap(location.Longitude, location.Latitude, 18);
+
+            geoViewModel.StartRefinement(l => OnPinLocationImproved(pinPlanId, newPinId, l), location.Accuracy);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Fehler bei SetPin: {ex.Message}");
         }
     }
 
@@ -729,81 +755,6 @@ public partial class MapView : IQueryAttributable
         MapControl.RefreshGraphics();
     }
 
-    private async void SetPinClicked(object sender, EventArgs e)
-    {
-        if (!SettingsService.Instance.IsGpsActive)
-        {
-            await ShowGpsDisabledMessageAsync();
-            return;
-        }
-
-        try
-        {
-            // Ladeanzeige aktivieren
-            await BusyService.ShowAsync(AppResources.suche_standort);
-
-            var location = await geoViewModel.TryGetLocationAsync();
-            if (location == null) return;
-
-            var newCenter = SphericalMercator.FromLonLat(location.Longitude, location.Latitude).ToMPoint();
-            map.Navigator.CenterOnAndZoomTo(newCenter, map.Navigator.Resolutions[18]);
-
-            var currentDateTime = SyncClock.NewId();
-
-            Models.Pin newPinData = new()
-            {
-                Pos = new Microsoft.Maui.Graphics.Point(0, 0),
-                Anchor = new Microsoft.Maui.Graphics.Point(0, 0),
-                Size = new Microsoft.Maui.Graphics.Size(0, 0),
-                IsLockPosition = false,
-                IsLockRotate = true,
-                IsLockAutoScale = true,
-                IsCustomPin = false,
-                IsCustomIcon = false,
-                IsWebMapPin = true,
-                PinName = "",
-                PinDesc = "",
-                PriorityKey = string.Empty,
-                PinLocation = "",
-                CreatedBy = SettingsService.Instance.CurrentUserName,
-                PinIcon = SettingsService.Instance.DefaultPinIcon,
-                Fotos = [],
-                OnPlanId = planId,
-                SelfId = currentDateTime,
-                DateTime = DateTime.Now,
-                PinColor = SKColors.Red,
-                PinScale = 1,
-                PinRotation = 0,
-                GeoLocation = new GeoLocData(location),
-                IsAllowExport = true,
-            };
-
-            if (GlobalJson.Data.Plans.TryGetValue(planId, out Plan plan))
-            {
-                plan.Pins ??= [];
-                newPinData.Touch();
-                plan.Pins[currentDateTime] = newPinData;
-                plan.PinCount = SyncOps.LivePinCount(plan);
-
-                SaveManager.NotifyDataChanged();
-
-                AddPin(map, new Point(location.Longitude, location.Latitude), planId, currentDateTime);
-            }
-
-            // Ladeanzeige schliessen
-            await BusyService.HideAsync();
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Fehler bei SetPos: {ex.Message}");
-        }
-        finally
-        {
-            // Ladeanzeige schliessen
-            await BusyService.HideAsync();
-        }
-    }
-
     private static TextBoxWidget CreateInstructionTextBox(string text) => new()
     {
         Text = text,
@@ -1029,6 +980,7 @@ public partial class MapView : IQueryAttributable
             pin.GeoLocation.Accuracy = 0;
 
             await pin.GeoLocation.UpdateCH1903Async();
+            pin.Touch();
 
             // save data to file
             SaveManager.NotifyDataChanged();
@@ -1175,5 +1127,66 @@ public partial class MapView : IQueryAttributable
 #else
         return false;
 #endif
+    }
+
+    // ---------------------------------------------------------------
+    // Hilfsmethoden Standort
+    // ---------------------------------------------------------------
+    private async Task<Location> GetLocationOrWaitAsync()
+    {
+        var location = await geoViewModel.GetQuickLocationAsync();
+        if (location != null) return location;
+
+        // Nur wenn kein frischer Wert existiert: bis zur ersten Position warten
+        await BusyService.ShowAsync(AppResources.suche_standort);
+        try { return await geoViewModel.WaitForFixAsync(); }
+        finally { await BusyService.HideAsync(); }
+    }
+
+    private async Task CenterOnFirstFixAsync()
+    {
+        var location = await geoViewModel.WaitForFixAsync();
+        if (location != null)
+            CenterMap(location.Longitude, location.Latitude, 18);
+    }
+
+    private bool OnPinLocationImproved(string pinPlanId, string pinKey, Location loc)
+    {
+        var result = GeolocationViewModel.ApplyToPin(pinPlanId, pinKey, loc);
+        if (result == PinGeoUpdate.Applied)
+            MovePinFeature(pinPlanId, pinKey, loc);
+        return result != PinGeoUpdate.Abort;
+    }
+
+    private void MovePinFeature(string pinPlanId, string pinKey, Location loc)
+    {
+        var pinLayer = map.Layers.OfType<MemoryLayer>().FirstOrDefault(l => l.Name == "Pins");
+        if (pinLayer == null) return;
+
+        var feature = _features.FirstOrDefault(f =>
+            f["PinId"]?.ToString() == pinKey && f["PlanId"]?.ToString() == pinPlanId);
+
+        if (feature == null)
+        {
+            AddPin(map, new Point(loc.Longitude, loc.Latitude), pinPlanId, pinKey);
+            return;
+        }
+
+        // Nicht unter dem Finger wegziehen
+        if (_isDraggingPin && ReferenceEquals(_draggedPin, feature)) return;
+
+        var (x, y) = SphericalMercator.FromLonLat(loc.Longitude, loc.Latitude);
+        feature.Geometry = new Point(x, y);
+        pinLayer.FeaturesWereModified();
+        pinLayer.DataHasChanged();
+        MapControl.RefreshGraphics();
+    }
+
+    private void CenterMap(double lon, double lat, int zoom)
+    {
+        if (map?.Navigator == null) return;
+        var center = SphericalMercator.FromLonLat(lon, lat).ToMPoint();
+        map.Navigator.CenterOnAndZoomTo(center, map.Navigator.Resolutions[zoom]);
+        MapControl.RefreshGraphics();
     }
 }

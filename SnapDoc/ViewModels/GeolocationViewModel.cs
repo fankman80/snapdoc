@@ -1,108 +1,98 @@
 ﻿#nullable disable
 using CommunityToolkit.Maui.Extensions;
+using SnapDoc.Models;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
+using SnapDoc.Services.Cloud;
 using SnapDoc.Views;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows.Input;
 
 namespace SnapDoc.ViewModels;
 
+public enum PinGeoUpdate { Applied, NotBetter, Abort }
+
+/// <summary>
+/// Standorterfassung bei Bedarf: kein Dauer-Tracking.
+/// Beim Setzen eines Pins wird ein Sofortwert geliefert (falls frisch vorhanden)
+/// und anschliessend eine kurze Messphase gestartet, die den Pin nachführt,
+/// bis die Zielgenauigkeit erreicht oder das Zeitfenster abgelaufen ist.
+/// </summary>
 public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel.ObservableObject
 {
-    public static GeolocationViewModel Instance { get; } = new GeolocationViewModel();
-    private readonly string notAvailable = "not available";
-    private CancellationTokenSource cts;
+    public static GeolocationViewModel Instance { get; } = new();
+
+    private sealed class Refinement(Func<Location, bool> onImproved, double bestAccuracy, DateTime untilUtc)
+    {
+        public Func<Location, bool> OnImproved { get; } = onImproved;
+        public double BestAccuracy { get; set; } = bestAccuracy;
+        public DateTime UntilUtc { get; } = untilUtc;
+    }
+
+    private readonly Lock _sync = new();
+    private readonly List<Refinement> _refinements = [];
+    private bool _burstRunning;
     private string _gpsButtonIcon;
     private Location _lastKnownLocation;
 
     public GeolocationViewModel()
     {
         ToggleGPSCommand = new Command(async () => await OnToggleGPSAsync());
-
         SettingsService.Instance.PropertyChanged += Settings_PropertyChanged;
-
         UpdateGPSButtonIcon();
     }
 
+    // ----------------------------------------------------------------------
+    // Schalter: Standort bei Pins erfassen ja/nein
+    // ----------------------------------------------------------------------
     public bool IsGpsActive
     {
         get => SettingsService.Instance.IsGpsActive;
         set
         {
-            if (SettingsService.Instance.IsGpsActive != value)
-            {
-                SettingsService.Instance.IsGpsActive = value;
-                OnPropertyChanged();
-                UpdateGPSButtonIcon();
-
-                // Einstellungen speichern
-                SettingsService.Instance.SaveSettings();
-            }
+            if (SettingsService.Instance.IsGpsActive == value) return;
+            SettingsService.Instance.IsGpsActive = value;
+            OnPropertyChanged();
+            UpdateGPSButtonIcon();
+            SettingsService.Instance.SaveSettings();
+            if (!value) StopRefinements();
         }
     }
 
-    public static bool IsListening => Geolocation.IsListeningForeground;
-    public static bool IsNotListening => !IsListening;
-
-    public String GPSButtonIcon
+    public string GPSButtonIcon
     {
         get => _gpsButtonIcon;
         set => SetProperty(ref _gpsButtonIcon, value);
     }
 
+    /// <summary>Letzte während einer Messphase empfangene Position.</summary>
     public Location LastKnownLocation
     {
         get => _lastKnownLocation;
         private set => SetProperty(ref _lastKnownLocation, value);
     }
 
-    private string _listeningLocationStatus;
-    public string ListeningLocationStatus
-    {
-        get => _listeningLocationStatus;
-        set => SetProperty(ref _listeningLocationStatus, value);
-    }
-
-    private string _listeningLocation;
-    public string ListeningLocation
-    {
-        get => _listeningLocation;
-        set => SetProperty(ref _listeningLocation, value);
-    }
-
     public ICommand ToggleGPSCommand { get; }
 
-    // ----------------------------------------------------------------------
-    // Ein/Aus-Logik für GPS
-    // ----------------------------------------------------------------------
     public async Task OnToggleGPSAsync()
     {
         if (IsGpsActive)
         {
             IsGpsActive = false;
-            StopListening();
             return;
         }
 
-        // Berechtigung prüfen
-        var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-        if (status != PermissionStatus.Granted)
+        if (!await EnsurePermissionAsync())
         {
-            status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-            if (status != PermissionStatus.Granted)
-            {
-                await Shell.Current.CurrentPage.ShowPopupAsync(new PopupAlert(AppResources.standort_berechtigung_fehlt, AppResources.gps_deaktiviert), Settings.PopupOptions);
-                return;
-            }
+            await Shell.Current.CurrentPage.ShowPopupAsync(new PopupAlert(AppResources.standort_berechtigung_fehlt, AppResources.gps_deaktiviert), Settings.PopupOptions);
+            return;
         }
 
-        // System-GPS prüfen
-        if (!await GeolocationViewModel.IsSystemGpsEnabledAsync())
+        if (!await IsSystemGpsEnabledAsync())
         {
             var popup = new PopupDualResponse(AppResources.gps_system_einschalten_aufforderung, AppResources.gps_deaktiviert, AppResources.einstellungen_oeffnen, AppResources.abbrechen);
             var result = await Shell.Current.CurrentPage.ShowPopupAsync<DualPopupResult>(popup, Settings.PopupOptions);
-
             if (result?.Result is DualPopupResult.Ok)
             {
 #if ANDROID
@@ -110,22 +100,13 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
                 intent.AddFlags(Android.Content.ActivityFlags.NewTask);
                 Android.App.Application.Context.StartActivity(intent);
 #elif IOS
-        AppInfo.Current.ShowSettingsUI();
+                AppInfo.Current.ShowSettingsUI();
 #endif
             }
             return;
         }
 
-        // jetzt erst aktivieren
         IsGpsActive = true;
-        await StartListeningAsync();
-
-        if (LastKnownLocation == null)
-        {
-            var location = await GetCurrentLocationAsync();
-            if (location != null)
-                LastKnownLocation = location;
-        }
     }
 
     private void Settings_PropertyChanged(object sender, PropertyChangedEventArgs e)
@@ -137,9 +118,39 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
         }
     }
 
-    private void UpdateGPSButtonIcon()
-    {
+    private void UpdateGPSButtonIcon() =>
         GPSButtonIcon = IsGpsActive ? Settings.GPSButtonOnIcon : Settings.GPSButtonOffIcon;
+
+    // ----------------------------------------------------------------------
+    // Voraussetzungen
+    // ----------------------------------------------------------------------
+    private static async Task<bool> EnsurePermissionAsync()
+    {
+        var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+        if (status == PermissionStatus.Granted) return true;
+        status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+        return status == PermissionStatus.Granted;
+    }
+
+    /// <summary>True, wenn Erfassung aktiv, Berechtigung vorhanden und System-Ortung an.</summary>
+    public async Task<bool> EnsureReadyAsync()
+    {
+        if (!IsGpsActive) return false;
+        try
+        {
+            if (!await EnsurePermissionAsync()) return false;
+            if (!await IsSystemGpsEnabledAsync())
+            {
+                HandleSystemGpsDisabled();
+                return false;
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Standort nicht bereit: {ex.Message}");
+            return false;
+        }
     }
 
     public static async Task<bool> IsSystemGpsEnabledAsync()
@@ -157,116 +168,17 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
             return false;
         }
 #elif IOS
-    return CoreLocation.CLLocationManager.LocationServicesEnabled;
+        return CoreLocation.CLLocationManager.LocationServicesEnabled;
 #else
-    await Task.CompletedTask;
-    return true; 
+        await Task.CompletedTask;
+        return true;
 #endif
     }
 
-    // ----------------------------------------------------------------------
-    // Aktuelle Position einmalig abfragen, nur wenn GPS aktiv ist
-    // ----------------------------------------------------------------------
-    public async Task<Location> GetCurrentLocationAsync()
-    {
-        if (!SettingsService.Instance.IsGpsActive)
-            return null;
-
-        if (!await IsSystemGpsEnabledAsync())
-        {
-            HandleSystemGpsDisabled();
-            return null;
-        }
-
-        try
-        {
-            var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
-            if (status != PermissionStatus.Granted)
-            {
-                status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
-                if (status != PermissionStatus.Granted)
-                    return null;
-            }
-
-            var request = new GeolocationRequest(GeolocationAccuracy.Best, TimeSpan.FromSeconds(SettingsService.Instance.GpsResponseTimeOut));
-            cts = new CancellationTokenSource();
-            var location = await Geolocation.Default.GetLocationAsync(request, cts.Token);
-
-            if (location != null)
-                LastKnownLocation = location;
-
-            return location;
-        }
-        catch (Exception ex)
-        {
-            ListeningLocationStatus = $"{AppResources.fehler_standortabfrage}: {ex.Message}";
-            return null;
-        }
-        finally
-        {
-            cts?.Dispose();
-            cts = null;
-        }
-    }
-
-    // ----------------------------------------------------------------------
-    // Kontinuierliches Tracking starten
-    // ----------------------------------------------------------------------
-    public async Task StartListeningAsync()
-    {
-        try
-        {
-            if (IsListening) return;
-
-            Geolocation.LocationChanged += Geolocation_LocationChanged;
-
-            var request = new GeolocationListeningRequest(GeolocationAccuracy.Best)
-            {
-                MinimumTime = TimeSpan.FromSeconds(SettingsService.Instance.GpsMinTimeUpdate)
-            };
-
-            var success = await Geolocation.StartListeningForegroundAsync(request);
-            ListeningLocationStatus = success ? AppResources.gps_aktiv : AppResources.gps_start_fehler;
-
-            OnPropertyChanged(nameof(IsListening));
-            OnPropertyChanged(nameof(IsNotListening));
-        }
-        catch (Exception ex)
-        {
-            ListeningLocationStatus = $"{AppResources.fehler_beim_starten}: {ex.Message}";
-        }
-    }
-
-    // ----------------------------------------------------------------------
-    // Tracking stoppen
-    // ----------------------------------------------------------------------
-    public void StopListening()
-    {
-        try
-        {
-            Geolocation.LocationChanged -= Geolocation_LocationChanged;
-            Geolocation.StopListeningForeground();
-            ListeningLocationStatus = AppResources.gps_gestoppt;
-        }
-        catch (Exception ex)
-        {
-            ListeningLocationStatus = $"{AppResources.fehler_beim_stoppen}: {ex.Message}";
-        }
-
-        OnPropertyChanged(nameof(IsListening));
-        OnPropertyChanged(nameof(IsNotListening));
-    }
-
-    // ----------------------------------------------------------------------
-    // Überprüfen ob System-GPS deaktiviert wurde
-    // ----------------------------------------------------------------------
     public void HandleSystemGpsDisabled()
     {
         if (!IsGpsActive) return;
-
-        IsGpsActive = false;
-        StopListening();
-
+        IsGpsActive = false; // stoppt auch laufende Nachführungen
         MainThread.BeginInvokeOnMainThread(async () =>
         {
             await Shell.Current.CurrentPage.ShowPopupAsync(new PopupAlert(AppResources.gps_system_einschalten_aufforderung, AppResources.gps_deaktiviert), Settings.PopupOptions);
@@ -274,38 +186,252 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
     }
 
     // ----------------------------------------------------------------------
-    // Bei jeder Standortänderung automatisch aktualisieren
+    // Öffentliche API
     // ----------------------------------------------------------------------
-    private void Geolocation_LocationChanged(object sender, GeolocationLocationChangedEventArgs e)
-    {
-        if (LastKnownLocation != null && e.Location.Accuracy > LastKnownLocation.Accuracy) return;
 
-        LastKnownLocation = e.Location;
-        ListeningLocation = FormatLocation(e.Location);
+    /// <summary>Sofortwert ohne Warten: frische, ausreichend genaue Position oder null.</summary>
+    public async Task<Location> GetQuickLocationAsync()
+    {
+        var maxAge = TimeSpan.FromSeconds(SettingsService.Instance.GpsMaxCacheAge);
+
+        if (IsUsable(LastKnownLocation, maxAge))
+            return LastKnownLocation;
+
+        try
+        {
+            var os = await Geolocation.Default.GetLastKnownLocationAsync();
+            if (IsUsable(os, maxAge))
+                return os;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"GetLastKnownLocation: {ex.Message}");
+        }
+        return null;
     }
 
-    private string FormatLocation(Location location)
+    /// <summary>Wartet auf die erste brauchbare Position (max. GpsResponseTimeOut).</summary>
+    public async Task<Location> WaitForFixAsync(CancellationToken ct = default)
     {
-        if (location == null)
-            return notAvailable;
+#if WINDOWS
+    try
+    {
+        var request = new GeolocationRequest(
+            GeolocationAccuracy.Medium,
+            TimeSpan.FromSeconds(SettingsService.Instance.GpsResponseTimeOut));
 
-        return
-            $"Latitude: {location.Latitude:F6}\n" +
-            $"Longitude: {location.Longitude:F6}\n" +
-            $"Accuracy: {location.Accuracy:F1} m\n" +
-            $"Altitude: {(location.Altitude?.ToString("F1") ?? notAvailable)} m\n" +
-            $"Speed: {(location.Speed?.ToString("F1") ?? notAvailable)} m/s\n" +
-            $"Time: {location.Timestamp:T}";
+        var location = await Geolocation.Default.GetLocationAsync(request, ct);
+
+        Debug.WriteLine(
+            $"Windows-Standort: {location?.Latitude}, {location?.Longitude}, Genauigkeit: {location?.Accuracy} m");
+
+        return location;
+    }
+    catch (Exception ex)
+    {
+        Debug.WriteLine($"Windows-Standortfehler: {ex}");
+        return null;
+    }
+#else
+        var tcs = new TaskCompletionSource<Location>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+
+        AddRefinement(loc =>
+        {
+            tcs.TrySetResult(loc);
+            return false;
+        }, double.MaxValue);
+
+        try
+        {
+            var timeout = TimeSpan.FromSeconds(
+                SettingsService.Instance.GpsResponseTimeOut);
+
+            return await tcs.Task.WaitAsync(timeout, ct);
+        }
+        catch (TimeoutException) { return null; }
+        catch (OperationCanceledException) { return null; }
+#endif
     }
 
-    public void OnDisappearing()
+    /// <summary>
+    /// Startet die Nachführung. Der Callback wird auf dem MainThread bei jeder
+    /// genaueren Position aufgerufen; Rückgabe false = Nachführung abbrechen.
+    /// </summary>
+    public void StartRefinement(Func<Location, bool> onImproved, double? currentAccuracy)
     {
-        cts?.Cancel();
+#if WINDOWS
+    return;
+#else
+        if (!IsGpsActive || onImproved == null) return;
+        if (currentAccuracy is double acc &&
+            acc <= SettingsService.Instance.GpsTargetAccuracy)
+            return;
+
+        AddRefinement(onImproved, currentAccuracy ?? double.MaxValue);
+#endif
     }
 
-    public async Task<Location> TryGetLocationAsync()
+    /// <summary>
+    /// Schreibt eine Position in einen Pin.
+    /// force = true: immer übernehmen (z. B. "Position aus GPS setzen").
+    /// Sonst nur, wenn genauer und nicht manuell gesetzt (Accuracy == 0).
+    /// </summary>
+    public static PinGeoUpdate ApplyToPin(string planId, string pinId, Location loc, bool force = false)
     {
-        return await GetCurrentLocationAsync()
-            ?? LastKnownLocation;
+        if (loc?.Accuracy is not double acc || acc <= 0)
+            return PinGeoUpdate.NotBetter;
+
+        if (!SyncOps.TryGetLivePlan(planId, out var plan) ||
+            !SyncOps.TryGetLivePin(plan, pinId, out var pin))
+            return PinGeoUpdate.Abort;
+
+        var current = pin.GeoLocation;
+        if (!force && current?.WGS84 != null)
+        {
+            if (current.IsManual) return PinGeoUpdate.Abort;
+            if (current.Accuracy <= acc) return PinGeoUpdate.NotBetter;
+        }
+
+        var geo = new GeoLocData(loc);
+        pin.GeoLocation = geo;   // löst via SyncModel.OnPropertyChanged bereits Touch() aus
+
+        _ = CompleteAndSaveAsync(geo);
+        return PinGeoUpdate.Applied;
     }
+
+    private static async Task CompleteAndSaveAsync(GeoLocData geo)
+    {
+        try
+        {
+            await geo.UpdateCH1903Async();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Geo] LV95-Umrechnung fehlgeschlagen: {ex}");
+        }
+
+        SaveManager.NotifyDataChanged();
+    }
+
+    // ----------------------------------------------------------------------
+    // Kurze Messphase
+    // ----------------------------------------------------------------------
+    private void AddRefinement(Func<Location, bool> onImproved, double bestAccuracy)
+    {
+        bool start;
+        lock (_sync)
+        {
+            var until = DateTime.UtcNow.AddSeconds(SettingsService.Instance.GpsRefineWindow);
+            _refinements.Add(new Refinement(onImproved, bestAccuracy, until));
+            start = !_burstRunning;
+            _burstRunning = true;
+        }
+        if (start)
+            MainThread.BeginInvokeOnMainThread(async () => await RunBurstAsync());
+    }
+
+    private void StopRefinements()
+    {
+        lock (_sync) _refinements.Clear(); // Messphase endet beim nächsten Tick
+    }
+
+    private async Task RunBurstAsync()
+    {
+        Geolocation.LocationChanged += OnLocationChanged;
+        try
+        {
+            if (!Geolocation.IsListeningForeground)
+            {
+                var request = new GeolocationListeningRequest(
+                    GeolocationAccuracy.Best,
+                    TimeSpan.FromSeconds(SettingsService.Instance.GpsMinTimeUpdate));
+
+                if (!await Geolocation.StartListeningForegroundAsync(request))
+                {
+                    lock (_sync) { _refinements.Clear(); _burstRunning = false; }
+                    return;
+                }
+            }
+
+            while (true)
+            {
+                await Task.Delay(500);
+                lock (_sync)
+                {
+                    var now = DateTime.UtcNow;
+                    _refinements.RemoveAll(r => r.UntilUtc <= now);
+                    if (_refinements.Count == 0)
+                    {
+                        _burstRunning = false;
+                        break;
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"GPS-Messphase: {ex.Message}");
+            lock (_sync) { _refinements.Clear(); _burstRunning = false; }
+        }
+        finally
+        {
+            Geolocation.LocationChanged -= OnLocationChanged;
+            try
+            {
+                if (Geolocation.IsListeningForeground)
+                    Geolocation.StopListeningForeground();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"GPS stoppen: {ex.Message}");
+            }
+        }
+    }
+
+    private void OnLocationChanged(object sender, GeolocationLocationChangedEventArgs e)
+    {
+        if (!MainThread.IsMainThread)
+        {
+            MainThread.BeginInvokeOnMainThread(() => OnLocationChanged(sender, e));
+            return;
+        }
+
+        var loc = e.Location;
+        if (loc?.Accuracy is not double acc || !double.IsFinite(acc) || acc <= 0)
+            return;
+
+        LastKnownLocation = loc; // immer die neueste, nicht die "beste" (Bewegung!)
+
+        if (acc > SettingsService.Instance.GpsMaxAcceptAccuracy) return;
+        double target = SettingsService.Instance.GpsTargetAccuracy;
+
+        List<Refinement> due;
+        lock (_sync) due = [.. _refinements.Where(r => acc < r.BestAccuracy)];
+
+        foreach (var r in due)
+        {
+            bool keep;
+            try { keep = r.OnImproved(loc); }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Pin-Nachführung: {ex.Message}");
+                keep = false;
+            }
+
+            lock (_sync)
+            {
+                r.BestAccuracy = acc;
+                if (!keep || acc <= target)
+                    _refinements.Remove(r);
+            }
+        }
+    }
+
+    private static bool IsUsable(Location l, TimeSpan maxAge) =>
+        l?.Accuracy is double acc
+        && double.IsFinite(acc)
+        && acc > 0
+        && acc <= SettingsService.Instance.GpsMaxAcceptAccuracy
+        && DateTimeOffset.UtcNow - l.Timestamp <= maxAge;
 }

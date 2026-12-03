@@ -123,44 +123,34 @@ public partial class Foto : SyncModel
 }
 
 // =====================================================================
-//  Geodaten (nicht synchronisiert - haengen immer am Pin)
+//  Geodaten
 // =====================================================================
 public class GeoLocData
 {
-    private readonly Location _wsg84;
     public GeoLocData() { }
-    public GeoLocData(Location wsg84)
+    public GeoLocData(Location wgs84)
     {
-        _wsg84 = wsg84;
-        Initialize();
+        ArgumentNullException.ThrowIfNull(wgs84);
+
+        Timestamp = wgs84.Timestamp;
+        Accuracy = wgs84.Accuracy ?? 0;
+        WGS84 = new LocationWGS84(wgs84.Latitude, wgs84.Longitude);
     }
 
     public DateTimeOffset Timestamp { get; set; }
-    public GeolocationAccuracy Accuracy { get; set; }
+    public double Accuracy { get; set; }
     public LocationWGS84 WGS84 { get; set; }
     public LocationCH1903 CH1903 { get; set; }
 
-    private async void Initialize()
-    {
-        if (_wsg84 != null)
-        {
-            Timestamp = _wsg84.Timestamp;
-            Accuracy = _wsg84.Accuracy.HasValue
-                        ? (GeolocationAccuracy)_wsg84.Accuracy.Value
-                        : GeolocationAccuracy.Default;
-            WGS84 = new LocationWGS84(_wsg84.Latitude, _wsg84.Longitude);
-            (double swissEasting, double swissNorthing) = await Helper.Wgs84ToLv95Async(_wsg84.Latitude, _wsg84.Longitude);
-            CH1903 = new LocationCH1903(swissEasting, swissNorthing);
-        }
-    }
+    [JsonIgnore]
+    public bool IsManual => WGS84 != null && Accuracy <= 0;
 
     public async Task UpdateCH1903Async()
     {
-        if (WGS84 != null)
-        {
-            (double e, double n) = await Helper.Wgs84ToLv95Async(WGS84.Latitude, WGS84.Longitude);
-            CH1903 = new LocationCH1903(e, n);
-        }
+        if (WGS84 == null) return;
+
+        (double e, double n) = await Helper.Wgs84ToLv95Async(WGS84.Latitude, WGS84.Longitude);
+        CH1903 = new LocationCH1903(e, n);
     }
 }
 

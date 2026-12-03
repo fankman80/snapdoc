@@ -68,7 +68,7 @@ public sealed record ExportPin(
     double? Longitude,
     double? Ch1903X,
     double? Ch1903Y,
-    GeolocationAccuracy? GeoAccuracy,
+    double? GeoAccuracy,
     DateTimeOffset? GeoTimestamp,
     DateTime CapturedAt,
     string IconFile,
