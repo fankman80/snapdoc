@@ -18,11 +18,11 @@ public partial class AppShell : Shell
 {
     private const uint AddPlanAnimationMs = 120;
     private const double AddPlanRowHeight = 44;
+    private const double AddPlanOptionsHeight = 3 * AddPlanRowHeight;
     private readonly AuthService _authService = new();
     private static ProjectItem Project => ProjectItem.Current;
     private bool _isAddPlanMenuOpen;
     private INotifyCollectionChanged _observedPlanItems;
-
     private PlanItem _selectedPlanItem;
     public PlanItem SelectedPlanItem
     {
@@ -160,9 +160,11 @@ public partial class AppShell : Shell
     {
         if (PlanArea == null || PlanCollectionView == null || PlanArea.Height <= 0) return;
 
-        double addRow = AddPlanRow.IsVisible ? AddPlanRowHeight : 0;
-        double available = PlanArea.Height - PlanArea.Padding.VerticalThickness - addRow;
+        double addRow = !AddPlanRow.IsVisible ? 0
+                      : _isAddPlanMenuOpen ? AddPlanOptionsHeight
+                      : AddPlanRowHeight;
 
+        double available = PlanArea.Height - PlanArea.Padding.VerticalThickness - addRow;
         PlanCollectionView.MaximumHeightRequest = Math.Max(0, available);
     }
 
@@ -256,27 +258,68 @@ public partial class AppShell : Shell
         await AddWebMapPlanAsync();
     }
 
+    private async void OnAddCloudPdfTapped(object sender, TappedEventArgs e)
+    {
+        SetAddPlanMenuImmediately(false);
+
+        if (SaveManager.CurrentAuth?.IsLoggedIn != true)
+        {
+            await this.ShowPopupAsync(new PopupAlert(AppResources.bitte_zuerst_bei_cloud_anmelden, AppResources.hinweis), Settings.PopupOptions);
+            return;
+        }
+
+        CloseFlyoutOnMobile();
+
+        var picked = await CloudPickerPage.PickPlanFilesAsync();
+        if (picked == null || picked.Count == 0)
+            return;
+
+        List<FileResult> files;
+        try
+        {
+            await BusyService.ShowAsync(AppResources.dateien_werden_heruntergeladen);
+            files = await CloudFileDownloader.DownloadAsync(
+                picked,
+                Path.Combine(Settings.CacheDirectory, "cloud_import"),
+                (current, total) => BusyService.SetMessageAsync(
+                    string.Format(AppResources.datei_x_von_y_wird_heruntergeladen, current, total)));
+        }
+        catch (Exception ex)
+        {
+            await BusyService.HideAsync();
+            await this.ShowPopupAsync(new PopupAlert(ex.Message, AppResources.fehler), Settings.PopupOptions);
+            return;
+        }
+        await BusyService.HideAsync();
+
+        await Shell.Current.GoToAsync("loadPdfImages", new ShellNavigationQueryParameters
+        {
+            { "files", files }
+        });
+    }
+
     /// <summary>
-    /// Wechselt animiert zwischen "+ Plan hinzufuegen" und den beiden Planquellen.
-    /// Die Zeilenhoehe bleibt konstant (44).
+    /// Wechselt animiert zwischen "+ Plan hinzufuegen" und den Planquellen.
     /// </summary>
     private async Task SetAddPlanMenuAsync(bool open)
     {
         if (_isAddPlanMenuOpen == open) return;
         _isAddPlanMenuOpen = open;
 
-        var show = open ? AddPlanOptions : AddPlanCollapsed;
-        var hide = open ? AddPlanCollapsed : AddPlanOptions;
+        View show = open ? AddPlanOptions : AddPlanCollapsed;
+        View hide = open ? AddPlanCollapsed : AddPlanOptions;
 
         show.CancelAnimations();
         hide.CancelAnimations();
 
         await hide.FadeToAsync(0, AddPlanAnimationMs);
-        if (_isAddPlanMenuOpen != open) return; // inzwischen erneut umgeschaltet
-        hide.IsVisible = false;
+        if (_isAddPlanMenuOpen != open) return;
 
+        hide.IsVisible = false;
         show.Opacity = 0;
         show.IsVisible = true;
+        RefreshPlanListHeight();
+
         await show.FadeToAsync(1, AddPlanAnimationMs);
     }
 
@@ -293,6 +336,7 @@ public partial class AppShell : Shell
         AddPlanOptions.Opacity = open ? 1 : 0;
         AddPlanCollapsed.IsVisible = !open;
         AddPlanCollapsed.Opacity = open ? 0 : 1;
+        RefreshPlanListHeight();
     }
 
     private async Task AddWebMapPlanAsync()

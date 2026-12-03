@@ -13,6 +13,9 @@ public partial class CloudItem : ObservableObject
     public bool ShowChevron => IsFolder && !IsBackNavigation;
     public DateTimeOffset? LastModified { get; set; }
     public RemoteProjectDto? RemoteProject { get; set; }
+    public bool IsCheckable { get; set; }
+
+    [ObservableProperty] public partial bool? IsChecked { get; set; }
 
     [ObservableProperty] public partial string? ObjectName { get; set; }
 

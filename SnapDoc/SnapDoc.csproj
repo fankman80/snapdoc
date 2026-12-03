@@ -4,9 +4,9 @@
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.26100.0</TargetFrameworks>
 		<ApplicationTitle>SnapDoc</ApplicationTitle>
 		<ApplicationId>com.ebbe.snapdoc</ApplicationId>
-		<ApplicationDisplayVersion>2.8.5</ApplicationDisplayVersion>
-		<Version>2.8.5</Version>
-		<ApplicationVersion>1058</ApplicationVersion>
+		<ApplicationDisplayVersion>2.8.6</ApplicationDisplayVersion>
+		<Version>2.8.6</Version>
+		<ApplicationVersion>1059</ApplicationVersion>
 		<UseMaui>true</UseMaui>
 		<MauiEnableTizenTargeting>false</MauiEnableTizenTargeting>
 		<SingleProject>true</SingleProject>
@@ -123,13 +123,13 @@
 		<PackageReference Include="Mapsui" Version="5.2.0" />
 		<PackageReference Include="Mapsui.Maui" Version="5.2.0" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Graph" Version="6.11.1" />
+		<PackageReference Include="Microsoft.Graph" Version="6.12.0" />
 		<PackageReference Include="Microsoft.Identity.Client" Version="4.93.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.10" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
 		<PackageReference Include="Sentry.Maui" Version="7.1.0" />
 		<PackageReference Include="SharpKml.Core" Version="6.1.0" />
-		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.159.0-rc.2.26576.7" />
+		<PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="4.159.0" />
 	</ItemGroup>
 
 	<ItemGroup>

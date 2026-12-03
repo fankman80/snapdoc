@@ -36,7 +36,8 @@ namespace SnapDoc
     {
         SelectFolder,
         SelectJsonFile,
-        SelectExportFolder
+        SelectExportFolder,
+        SelectPlanFiles
     }
 
     public enum RemoteChangeType

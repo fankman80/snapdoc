@@ -16,13 +16,25 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
     private CloudPickerMode _mode = CloudPickerMode.SelectFolder;
     private bool _isInitialized;
     private bool _isNavigating;
-    private static TaskCompletionSource<CloudFolderSelection?>? _folderPickTcs;
+    private bool _filesConfirmed;
     private CloudFolderSelection? _pickedFolder;
+    private static TaskCompletionSource<CloudFolderSelection?>? _folderPickTcs;
+    private static TaskCompletionSource<List<CloudFileSelection>?>? _filePickTcs;
+    private readonly Dictionary<string, CloudFileSelection> _pickedFiles = [];
     private static readonly SemaphoreSlim _objectNameLookupGate = new(4);
-    public bool ShowEmptyState => IsJsonMode && IsListEmpty;
-
+    private static string FileKey(string driveId, string itemId) => $"{driveId}|{itemId}";
     private static string _pendingExportFileName = string.Empty;
     private string _exportFileName = string.Empty;
+    public bool ShowActionBar => IsFolderSelection || IsPlanMode;
+    public bool IsPlanMode => _mode == CloudPickerMode.SelectPlanFiles;
+    public bool HasSelectedFiles => _pickedFiles.Count > 0;
+    public string PlanActionText => string.Format(AppResources.x_dateien_uebernehmen, _pickedFiles.Count);
+    private static bool IsPlanFileName(string? name) =>
+        name != null && (name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)
+                      || name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+                      || name.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+                      || name.EndsWith(".png", StringComparison.OrdinalIgnoreCase));
+    public bool ShowEmptyState => (IsJsonMode || IsPlanMode) && IsListEmpty;
 
     /// <summary>
     /// Drive des aktuell angezeigten Ordners. Kann das eigene OneDrive sein oder –
@@ -55,9 +67,14 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
                 OnPropertyChanged(nameof(IsJsonMode));
                 OnPropertyChanged(nameof(IsExportMode));
                 OnPropertyChanged(nameof(IsFolderSelection));
+                OnPropertyChanged(nameof(IsPlanMode));
                 OnPropertyChanged(nameof(HeaderSubtitle));
                 OnPropertyChanged(nameof(ActionButtonText));
                 OnPropertyChanged(nameof(ShowEmptyState));
+                OnPropertyChanged(nameof(HasSelectedFiles));
+                OnPropertyChanged(nameof(PlanActionText));
+                OnPropertyChanged(nameof(ShowActionBar));
+                OnPropertyChanged(nameof(EmptyStateText));
             }
         }
     }
@@ -69,22 +86,21 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
     public bool IsJsonMode => _mode == CloudPickerMode.SelectJsonFile;
     public bool IsExportMode => _mode == CloudPickerMode.SelectExportFolder;
     public bool IsFolderSelection => IsFolderMode || IsExportMode;
-
     public string HeaderSubtitle => _mode switch
     {
         CloudPickerMode.SelectExportFolder => AppResources.ordner_auswaehlen_bericht_speichern,
         CloudPickerMode.SelectFolder => AppResources.ordner_auswaehlen_projekt_speichern,
+        CloudPickerMode.SelectPlanFiles => AppResources.pdf_oder_bild_auswaehlen,
         _ => AppResources.projektdatei_auswaehlen_zum_synchronisieren
     };
-
-    public string ActionButtonText => IsExportMode
-        ? AppResources.bericht_hier_speichern
-        : AppResources.projekt_hier_speichern;
+    public string EmptyStateText => IsPlanMode ? AppResources.keine_plandateien_gefunden : AppResources.keine_projekte_gefunden;
+    public string ActionButtonText => IsExportMode ? AppResources.bericht_hier_speichern : AppResources.projekt_hier_speichern;
 
     private string GetTitle() => _mode switch
     {
         CloudPickerMode.SelectExportFolder => AppResources.bericht_in_cloud_hochladen,
         CloudPickerMode.SelectFolder => AppResources.projekt_upload,
+        CloudPickerMode.SelectPlanFiles => AppResources.plaene_aus_cloud,
         _ => AppResources.projekt_download
     };
 
@@ -164,9 +180,10 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
                     bool isFolder = item.Folder != null || isShortcut;
                     bool isFile = item.File != null;
                     bool isJson = isFile && item.Name?.EndsWith(".json", StringComparison.OrdinalIgnoreCase) == true;
+                    bool isPlanFile = isFile && IsPlanFileName(item.Name);
 
-                    // Ordner immer, JSON nur im Download-Modus, alle Dateien im Export-Modus
-                    if (!(isFolder || (IsJsonMode && isJson) || (IsExportMode && isFile)))
+                    // Ordner immer, JSON im Download-Modus, alle Dateien im Export-Modus, PDF/Bild im Plan-Modus
+                    if (!(isFolder || (IsJsonMode && isJson) || (IsExportMode && isFile) || (IsPlanMode && isPlanFile)))
                         continue;
 
                     var cloudItem = new CloudItem
@@ -175,8 +192,13 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
                         DriveId = isShortcut ? remote!.ParentReference!.DriveId! : driveId,
                         Name = item.Name ?? "Unbekannt",
                         IsFolder = isFolder,
-                        LastModified = item.LastModifiedDateTime
+                        LastModified = item.LastModifiedDateTime,
+                        IsCheckable = IsPlanMode && isPlanFile
                     };
+
+                    // Auswahl beim Zurücknavigieren wiederherstellen
+                    if (cloudItem.IsCheckable)
+                        cloudItem.IsChecked = _pickedFiles.ContainsKey(FileKey(cloudItem.DriveId, cloudItem.Id));
 
                     // Projektinfos nur im Download-Modus
                     if (isJson && IsJsonMode)
@@ -291,6 +313,26 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
             return;
         }
 
+        // Plan-Modus: Datei an-/abwählen
+        if (IsPlanMode)
+        {
+            if (!selectedItem.IsCheckable)
+                return;
+
+            string key = FileKey(selectedItem.DriveId, selectedItem.Id);
+            if (_pickedFiles.Remove(key))
+                selectedItem.IsChecked = false;
+            else
+            {
+                _pickedFiles[key] = new CloudFileSelection(selectedItem.DriveId, selectedItem.Id, selectedItem.Name);
+                selectedItem.IsChecked = true;
+            }
+
+            OnPropertyChanged(nameof(HasSelectedFiles));
+            OnPropertyChanged(nameof(PlanActionText));
+            return;
+        }
+
         // Export-Modus: Dateiname übernehmen (zum Überschreiben)
         if (IsExportMode)
         {
@@ -368,6 +410,49 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private async void OnConfirmFilesClicked(object? sender, EventArgs e)
+    {
+        if (!IsPlanMode || _pickedFiles.Count == 0)
+            return;
+
+        _filesConfirmed = true;
+        await Navigation.PopAsync();
+        CompleteFilePick();
+    }
+
+    private void CompleteFilePick()
+    {
+        if (!IsPlanMode)
+            return;
+
+        var tcs = _filePickTcs;
+        _filePickTcs = null;
+        tcs?.TrySetResult(_filesConfirmed ? [.. _pickedFiles.Values] : null);
+    }
+
+    /// <summary>
+    /// Öffnet den Picker zur Auswahl von PDF/Bild-Dateien (Mehrfachauswahl).
+    /// null = abgebrochen.
+    /// </summary>
+    public static async Task<List<CloudFileSelection>?> PickPlanFilesAsync()
+    {
+        _filePickTcs?.TrySetResult(null);
+        var tcs = new TaskCompletionSource<List<CloudFileSelection>?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _filePickTcs = tcs;
+
+        try
+        {
+            await Shell.Current.GoToAsync($"cloudPickerPage?mode={CloudPickerMode.SelectPlanFiles}");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"CloudPicker konnte nicht geöffnet werden: {ex}");
+            _filePickTcs = null;
+            return null;
+        }
+
+        return await tcs.Task;
+    }
 
     private async void OnSelectFolderClicked(object? sender, EventArgs e)
     {
@@ -498,7 +583,10 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
     {
         base.OnNavigatedFrom(args);
         if (!Navigation.NavigationStack.Contains(this))
+        {
             CompleteFolderPick();
+            CompleteFilePick();
+        }
     }
 
     public new event PropertyChangedEventHandler? PropertyChanged;
@@ -530,3 +618,5 @@ public partial class BreadcrumbItem : INotifyPropertyChanged
 }
 
 public sealed record CloudFolderSelection(string DriveId, string FolderId, string FolderName, string FileName);
+
+public sealed record CloudFileSelection(string DriveId, string ItemId, string FileName);

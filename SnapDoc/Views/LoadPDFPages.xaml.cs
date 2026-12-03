@@ -8,8 +8,10 @@ using SnapDoc.Services.Cloud;
 
 namespace SnapDoc.Views;
 
-public partial class LoadPDFPages : ContentPage
+public partial class LoadPDFPages : ContentPage, IQueryAttributable
 {
+    private List<FileResult> _preselectedFiles;
+    private bool _isLoaded;
     IEnumerable<FileResult> resultList;
     private bool _isProcessing = false;
     private bool _isListView;
@@ -43,10 +45,19 @@ public partial class LoadPDFPages : ContentPage
         fileListView.Scrolled += (_, e) => _firstVisibleIndex = e.FirstVisibleItemIndex;
     }
 
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("files", out var value) && value is List<FileResult> files)
+            _preselectedFiles = files;
+    }
+
     protected override void OnAppearing()
     {
         base.OnAppearing();
         fileListView.SizeChanged += OnListSizeChanged;
+
+        if (_isLoaded) return;
+        _isLoaded = true;
         LoadPreviewPDFImages();
     }
 
@@ -66,9 +77,11 @@ public partial class LoadPDFPages : ContentPage
         {
             ClearCache();
 
-            resultList = await PickMediaFileAsync();
+            resultList = _preselectedFiles ?? await PickMediaFileAsync();
+
             if (resultList == null || !resultList.Any())
             {
+                ClearCloudImport();
                 await Shell.Current.GoToAsync("..");
                 return;
             }
@@ -240,6 +253,7 @@ public partial class LoadPDFPages : ContentPage
     private async void OnCancelClicked(object sender, EventArgs e)
     {
         ClearCache();
+        ClearCloudImport();
         await Shell.Current.GoToAsync("..");
     }
 
@@ -388,6 +402,7 @@ public partial class LoadPDFPages : ContentPage
             });
 
             ClearCache();
+            ClearCloudImport();
         });
 
         return [.. uploads];
@@ -400,6 +415,12 @@ public partial class LoadPDFPages : ContentPage
         {
             try { File.Delete(file); } catch { }
         }
+    }
+
+    private static void ClearCloudImport()
+    {
+        string dir = Path.Combine(Settings.CacheDirectory, "cloud_import");
+        try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { }
     }
 
     private void OnListSizeChanged(object sender, EventArgs e)

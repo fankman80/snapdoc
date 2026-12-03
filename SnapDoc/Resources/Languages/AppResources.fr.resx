@@ -1162,7 +1162,7 @@
     <value>Carte en ligne</value>
   </data>
   <data name="pdf_bild" xml:space="preserve">
-    <value>PDF / Image</value>
+    <value>Depuis l'appareil</value>
   </data>
   <data name="plaene_hinzufuegen" xml:space="preserve">
     <value>Ajouter des plans</value>
@@ -1441,5 +1441,29 @@ Voulez-vous remplacer le modèle existant ?</value>
   </data>
   <data name="sortieren_nach" xml:space="preserve">
     <value>Trier par...</value>
+  </data>
+  <data name="plaene_aus_cloud" xml:space="preserve">
+    <value>Plans depuis OneDrive</value>
+  </data>
+  <data name="pdf_oder_bild_auswaehlen" xml:space="preserve">
+    <value>Sélectionner des fichiers PDF ou image</value>
+  </data>
+  <data name="x_dateien_uebernehmen" xml:space="preserve">
+    <value>Utiliser {0} fichier(s)</value>
+  </data>
+  <data name="dateien_werden_heruntergeladen" xml:space="preserve">
+    <value>Téléchargement des fichiers …</value>
+  </data>
+  <data name="datei_x_von_y_wird_heruntergeladen" xml:space="preserve">
+    <value>Téléchargement du fichier {0} sur {1} …</value>
+  </data>
+  <data name="bitte_zuerst_bei_cloud_anmelden" xml:space="preserve">
+    <value>Veuillez d'abord vous connecter à OneDrive.</value>
+  </data>
+  <data name="keine_plandateien_gefunden" xml:space="preserve">
+    <value>Aucun fichier PDF ou image trouvé</value>
+  </data>
+  <data name="onedrive" xml:space="preserve">
+    <value>OneDrive</value>
   </data>
 </root>

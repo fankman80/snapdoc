@@ -1162,7 +1162,7 @@
     <value>Onlinekarte</value>
   </data>
   <data name="pdf_bild" xml:space="preserve">
-    <value>PDF / Bild</value>
+    <value>Vom Gerät</value>
   </data>
   <data name="plaene_hinzufuegen" xml:space="preserve">
     <value>Pläne hinzufügen</value>
@@ -1441,5 +1441,29 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   </data>
   <data name="sortieren_nach" xml:space="preserve">
     <value>Sortieren nach...</value>
+  </data>
+  <data name="plaene_aus_cloud" xml:space="preserve">
+    <value>Pläne aus OneDrive</value>
+  </data>
+  <data name="pdf_oder_bild_auswaehlen" xml:space="preserve">
+    <value>PDF- oder Bilddateien auswählen</value>
+  </data>
+  <data name="x_dateien_uebernehmen" xml:space="preserve">
+    <value>{0} Datei(en) übernehmen</value>
+  </data>
+  <data name="dateien_werden_heruntergeladen" xml:space="preserve">
+    <value>Dateien werden heruntergeladen …</value>
+  </data>
+  <data name="datei_x_von_y_wird_heruntergeladen" xml:space="preserve">
+    <value>Datei {0} von {1} wird heruntergeladen …</value>
+  </data>
+  <data name="bitte_zuerst_bei_cloud_anmelden" xml:space="preserve">
+    <value>Bitte zuerst bei OneDrive anmelden.</value>
+  </data>
+  <data name="keine_plandateien_gefunden" xml:space="preserve">
+    <value>Keine PDF- oder Bilddateien gefunden</value>
+  </data>
+  <data name="onedrive" xml:space="preserve">
+    <value>OneDrive</value>
   </data>
 </root>

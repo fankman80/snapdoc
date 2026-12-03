@@ -619,6 +619,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Bitte zuerst bei OneDrive anmelden. ähnelt.
+        /// </summary>
+        internal static string bitte_zuerst_bei_cloud_anmelden {
+            get {
+                return ResourceManager.GetString("bitte_zuerst_bei_cloud_anmelden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Bitte zuerst eine bekannte Distanz auf dem Plan messen. ähnelt.
         /// </summary>
         internal static string bitte_zuerst_distanz_messen {
@@ -664,11 +673,29 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Datei {0} von {1} wird heruntergeladen … ähnelt.
+        /// </summary>
+        internal static string datei_x_von_y_wird_heruntergeladen {
+            get {
+                return ResourceManager.GetString("datei_x_von_y_wird_heruntergeladen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die {0} von {1} Dateien ({2:P0}) ähnelt.
         /// </summary>
         internal static string dateien_fortschritt {
             get {
                 return ResourceManager.GetString("dateien_fortschritt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Dateien werden heruntergeladen … ähnelt.
+        /// </summary>
+        internal static string dateien_werden_heruntergeladen {
+            get {
+                return ResourceManager.GetString("dateien_werden_heruntergeladen", resourceCulture);
             }
         }
         
@@ -1816,6 +1843,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Keine PDF- oder Bilddateien gefunden ähnelt.
+        /// </summary>
+        internal static string keine_plandateien_gefunden {
+            get {
+                return ResourceManager.GetString("keine_plandateien_gefunden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Keine Projekte gefunden. ähnelt.
         /// </summary>
         internal static string keine_projekte_gefunden {
@@ -2338,6 +2374,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die OneDrive ähnelt.
+        /// </summary>
+        internal static string onedrive {
+            get {
+                return ResourceManager.GetString("onedrive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die (Diese Funktion erfordert eine schnelle Internetverbindung und aktivierte Standortdienste) ähnelt.
         /// </summary>
         internal static string online_map_requirement_hint {
@@ -2401,7 +2446,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die PDF / Bild ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Vom Gerät ähnelt.
         /// </summary>
         internal static string pdf_bild {
             get {
@@ -2415,6 +2460,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string pdf_dateien_auswaehlen {
             get {
                 return ResourceManager.GetString("pdf_dateien_auswaehlen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die PDF- oder Bilddateien auswählen ähnelt.
+        /// </summary>
+        internal static string pdf_oder_bild_auswaehlen {
+            get {
+                return ResourceManager.GetString("pdf_oder_bild_auswaehlen", resourceCulture);
             }
         }
         
@@ -2667,6 +2721,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string pins {
             get {
                 return ResourceManager.GetString("pins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Pläne aus OneDrive ähnelt.
+        /// </summary>
+        internal static string plaene_aus_cloud {
+            get {
+                return ResourceManager.GetString("plaene_aus_cloud", resourceCulture);
             }
         }
         
@@ -3929,6 +3992,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string wollen_sie_projekt_als_zip_exportieren {
             get {
                 return ResourceManager.GetString("wollen_sie_projekt_als_zip_exportieren", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Datei(en) übernehmen ähnelt.
+        /// </summary>
+        internal static string x_dateien_uebernehmen {
+            get {
+                return ResourceManager.GetString("x_dateien_uebernehmen", resourceCulture);
             }
         }
         

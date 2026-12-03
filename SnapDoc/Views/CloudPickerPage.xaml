@@ -138,7 +138,13 @@
                                        TextColor="{AppThemeBinding Light=LightSlateGray, Dark=LightGray}"
                                        FontSize="12" />
                             </VerticalStackLayout>
-
+                            <!-- Auswahl-Checkbox-->
+                            <controls:CustomCheckBox Grid.Column="2"
+                                                     IsChecked="{Binding IsChecked}"
+                                                     IsVisible="{Binding IsCheckable}"
+                                                     InputTransparent="True"
+                                                     VerticalOptions="Center"
+                                                     CheckedBackgroundColor="{DynamicResource Primary}"/>
                             <!-- Chevron indicator for Folders -->
                             <Label Grid.Column="2"
                                    FontFamily="MaterialOutlined"
@@ -165,32 +171,42 @@
                    FontSize="60" 
                    TextColor="LightSlateGray" 
                    HorizontalOptions="Center" />
-            <Label Text="{x:Static res:AppResources.keine_projekte_gefunden}"
-                   TextColor="LightSlateGray" 
-                   FontSize="16" 
-                   HorizontalOptions="Center" />
+            <Label Text="{Binding EmptyStateText, Source={x:Reference Name=ThisPage}}"
+                   TextColor="LightSlateGray"
+                   FontSize="16"
+                   HorizontalOptions="Center"
+                   HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
-
+        
         <!-- Bottom Action Bar -->
         <Grid Grid.Row="3"
-              x:DataType="views:CloudPickerPage"
-              IsVisible="{Binding IsFolderSelection, Source={x:Reference Name=ThisPage}}"
-              RowDefinitions="Auto,Auto"
-              ColumnDefinitions="*"
-              RowSpacing="8"
-              ColumnSpacing="10">
+             x:DataType="views:CloudPickerPage"
+             IsVisible="{Binding ShowActionBar, Source={x:Reference Name=ThisPage}}"
+             RowDefinitions="Auto,Auto"
+             ColumnDefinitions="*"
+             RowSpacing="8">
 
             <!-- Dateiname (nur im Export-Modus) -->
             <controls:BorderedEntry Grid.Row="0"
-                                    Grid.Column="0"
                                     IsVisible="{Binding IsExportMode, Source={x:Reference Name=ThisPage}}"
                                     Text="{Binding ExportFileName, Source={x:Reference Name=ThisPage}, Mode=TwoWay}"
                                     Placeholder="{x:Static res:AppResources.dateiname}"/>
 
+            <!-- Plan-Modus: Dateien übernehmen -->
             <Button Grid.Row="1"
-                    Grid.Column="0"
+                    HorizontalOptions="{OnIdiom Phone=Fill, Default=End}"
+                    Text="{Binding PlanActionText, Source={x:Reference Name=ThisPage}}"
+                    IsVisible="{Binding IsPlanMode, Source={x:Reference Name=ThisPage}}"
+                    IsEnabled="{Binding HasSelectedFiles, Source={x:Reference Name=ThisPage}}"
+                    BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                    TextColor="{DynamicResource PrimaryDarkText}"
+                    Clicked="OnConfirmFilesClicked"/>
+
+            <!-- Ordner-/Export-Modus -->
+            <Button Grid.Row="1"
                     HorizontalOptions="{OnIdiom Phone=Fill, Default=End}"
                     Text="{Binding ActionButtonText, Source={x:Reference Name=ThisPage}}"
+                    IsVisible="{Binding IsFolderSelection, Source={x:Reference Name=ThisPage}}"
                     BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     TextColor="{DynamicResource PrimaryDarkText}"
                     Clicked="OnSelectFolderClicked"/>
