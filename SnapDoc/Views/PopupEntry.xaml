@@ -16,8 +16,7 @@
             <Label x:Name="titleText"
                    HorizontalOptions="Start"
                    Text=""/>
-            <controls:BorderedEntry
-                        x:Name="textEntry"/>
+            <controls:BorderedEntry x:Name="textEntry"/>
             <Grid ColumnDefinitions="*,*">
                 <Button Grid.Column="0"
                         x:Name="cancelButtonText"

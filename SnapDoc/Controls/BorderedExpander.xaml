@@ -45,7 +45,6 @@
                                    FontFamily="MaterialOutlined"
                                    Text="{x:Static local:MaterialIcons.Stat_minus_1}"
                                    FontSize="24"
-                                   TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                    VerticalTextAlignment="Center"
                                    VerticalOptions="Center"
                                    HorizontalOptions="Center">

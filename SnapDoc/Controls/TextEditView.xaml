@@ -7,7 +7,6 @@
     <!-- Editor-Farben: immer dunkel, passend zu den Bearbeitungsleisten -->
     <ContentView.Resources>
         <Color x:Key="EdText">#E6E6E6</Color>
-        <Color x:Key="EdTrack">#555555</Color>
         <Color x:Key="EdDivider">#444444</Color>
         <Color x:Key="EdActiveBg">#1F4A52</Color>
 
@@ -16,7 +15,6 @@
             <Setter Property="TextColor" Value="#9E9E9E" />
         </Style>
 
-        <!-- Wie die Werkzeug-Buttons der Bottombar: aktiv = dunkles Türkis + Rahmen -->
         <Style x:Key="FormatButton" TargetType="Button">
             <Setter Property="WidthRequest" Value="44" />
             <Setter Property="HeightRequest" Value="40" />
@@ -26,17 +24,6 @@
             <Setter Property="BorderColor" Value="Transparent" />
             <Setter Property="Shadow" Value="{x:Null}" />
             <Setter Property="BackgroundColor" Value="Transparent" />
-        </Style>
-
-        <!-- Gemeinsame Slider-Optik -->
-        <Style TargetType="controls:RangeSlider">
-            <Setter Property="IsRealtime" Value="True" />
-            <Setter Property="IsRange" Value="False" />
-            <Setter Property="TextColor" Value="#9E9E9E" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="ValueFontSize" Value="12" />
-            <Setter Property="MinimumTrackColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
-            <Setter Property="MaximumTrackColor" Value="{StaticResource EdTrack}" />
         </Style>
     </ContentView.Resources>
 
@@ -130,27 +117,37 @@
 
         <!-- Automatische Schriftgrösse -->
         <controls:Switch LabelText="{x:Static res:AppResources.automatische_schriftgroesse}"
-                         TextColor="{StaticResource EdText}"
+                         TextColor="White"
                          HeightRequest="40"
                          IsToggled="{Binding AutoSize}"
-                         HorizontalOptions="Start" VerticalOptions="Center"
-                         BorderColorOff="Transparent"
-                         KnobColorOn="White" KnobColorOff="White"
-                         SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                         SwitchColorOff="{StaticResource EdTrack}" />
+                         HorizontalOptions="Start" VerticalOptions="Center" />
 
         <!-- Randabstand (nur bei Auto) -->
         <controls:RangeSlider IsVisible="{Binding AutoSize}"
                               LabelText="{x:Static res:AppResources.randabstand}"
                               Minimum="0" Maximum="100" Step="1"
                               MinimumValueDisplayFormat="{}{0} %"
-                              LowerValue="{Binding TextPadding}" />
+                              LowerValue="{Binding TextPadding}"
+                              IsRealtime="True"
+                              IsRange="False"
+                              TextColor="#9E9E9E"
+                              FontSize="12"
+                              ValueFontSize="12"
+                              MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                              MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
         <!-- Schriftgrösse (nur ohne Auto) -->
         <controls:RangeSlider IsVisible="{Binding AutoSize, Converter={StaticResource InvertedBoolConverter}}"
                               LabelText="{x:Static res:AppResources.schriftgroesse}"
                               Minimum="6" Maximum="250" Step="1"
                               MinimumValueDisplayFormat="{}{0} pt"
-                              LowerValue="{Binding FontSize}" />
+                              LowerValue="{Binding FontSize}"
+                              IsRealtime="True"
+                              IsRange="False"
+                              TextColor="#9E9E9E"
+                              FontSize="12"
+                              ValueFontSize="12"
+                              MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                              MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
     </VerticalStackLayout>
 </ContentView>

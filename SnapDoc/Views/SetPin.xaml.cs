@@ -525,7 +525,6 @@ public partial class SetPin : ContentPage, IQueryAttributable
     // =================================================================
     // Prioritäten
     // =================================================================
-
     private void ApplyPriorityChange(string selectKey)
     {
         SettingsService.Instance.SaveSettings();   // lokale Liste
@@ -610,7 +609,6 @@ public partial class SetPin : ContentPage, IQueryAttributable
     // =================================================================
     // Mehr-Menü
     // =================================================================
-
     private async void OnMoreClicked(object sender, EventArgs e)
     {
         if (MoreMenuOverlay.IsVisible)

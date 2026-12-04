@@ -6,6 +6,22 @@
     <x:String x:Key="AppFontFamily">OpenSansRegular</x:String>
     <x:Double x:Key="AppFontSizeNormal">14</x:Double>
 
+    <Style TargetType="controls:Switch">
+        <Setter Property="BorderColorOff" Value="Transparent" />
+        <Setter Property="KnobColorOn" Value="White" />
+        <Setter Property="KnobColorOff" Value="White" />
+        <Setter Property="SwitchColorOn" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
+        <Setter Property="SwitchColorOff" Value="{AppThemeBinding Light=LightGray, Dark=Gray}" />
+    </Style>
+
+    <Style TargetType="controls:RangeSlider">
+        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
+        <Setter Property="ValueFontSize" Value="12" />
+        <Setter Property="MinimumTrackColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
+        <Setter Property="MaximumTrackColor" Value="{AppThemeBinding Light=LightGray, Dark=Gray}" />
+    </Style>
+    
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}" />
@@ -42,11 +58,6 @@
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Gray300}, Dark={DynamicResource Gray400}}" />
-    </Style>
-
-    <Style TargetType="controls:RangeSlider">
-        <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
-        <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
     </Style>
 
     <Style x:Key="ToolButtonStyle" TargetType="Button">

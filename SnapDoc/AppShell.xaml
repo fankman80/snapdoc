@@ -7,7 +7,10 @@
        Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
        Shell.ForegroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
        Shell.FlyoutBehavior="{OnIdiom Desktop=Locked, Default=Flyout}"
-       FlyoutBackgroundColor="{OnIdiom Desktop=White, Default={AppThemeBinding Light={DynamicResource SecondaryBackgroundDark}, Dark={DynamicResource PrimaryBackgroundDark}}}"       
+       FlyoutBackgroundColor="{OnIdiom Desktop={AppThemeBinding Light=White,
+                                                                Dark=Black}, 
+                                       Default={AppThemeBinding Light={DynamicResource SecondaryBackgroundDark},
+                                                                Dark={DynamicResource PrimaryBackgroundDark}}}"       
        x:Class="SnapDoc.AppShell"
        x:Name="AppShellRoot">
 
@@ -251,10 +254,8 @@
                         </Grid.GestureRecognizers>
                         <Label Grid.Column="0"
                                Text="{x:Static local:MaterialIcons.Folder_open}"
-                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
-                        <Label Grid.Column="1" Text="{x:Static res:AppResources.projektliste}" FontSize="14" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"/>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.projektliste}" FontSize="14" VerticalOptions="Center"/>
                     </Grid>
                     <!-- Details -->
                     <Grid ColumnDefinitions="Auto,Auto" HeightRequest="44" IsVisible="{Binding IsProjectLoaded}">
@@ -263,10 +264,8 @@
                         </Grid.GestureRecognizers>
                         <Label Grid.Column="0"
                                Text="{x:Static local:MaterialIcons.Home_work}"
-                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
-                        <Label Grid.Column="1" Text="{x:Static res:AppResources.projektverwaltung}" FontSize="14" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"/>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.projektverwaltung}" FontSize="14" VerticalOptions="Center"/>
                     </Grid>
                     <!-- Pins -->
                     <Grid ColumnDefinitions="Auto,Auto" HeightRequest="44" IsVisible="{Binding IsProjectLoaded}">
@@ -275,10 +274,8 @@
                         </Grid.GestureRecognizers>
                         <Label Grid.Column="0"
                                Text="{x:Static local:MaterialIcons.Format_list_numbered}"
-                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
-                        <Label Grid.Column="1" Text="{x:Static res:AppResources.pins}" FontSize="14" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"/>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.pins}" FontSize="14" VerticalOptions="Center"/>
                     </Grid>
                     <!-- Foto Galerie -->
                     <Grid ColumnDefinitions="Auto,Auto" HeightRequest="44" IsVisible="{Binding IsProjectLoaded}">
@@ -287,10 +284,8 @@
                         </Grid.GestureRecognizers>
                         <Label Grid.Column="0"
                                Text="{x:Static local:MaterialIcons.Photo_library}"
-                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
-                        <Label Grid.Column="1" Text="{x:Static res:AppResources.fotos}" FontSize="14" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"/>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.fotos}" FontSize="14" VerticalOptions="Center"/>
                     </Grid>
                     <!-- Bericht exportieren -->
                     <Grid ColumnDefinitions="Auto,Auto" HeightRequest="44" IsVisible="{Binding IsProjectLoaded}">
@@ -299,17 +294,14 @@
                         </Grid.GestureRecognizers>
                         <Label Grid.Column="0"
                                Text="{x:Static local:MaterialIcons.Convert_to_text}"
-                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
-                        <Label Grid.Column="1" Text="{x:Static res:AppResources.bericht_exportieren}" FontSize="14" VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+                               FontFamily="MaterialOutlined" FontSize="22" VerticalOptions="Center"/>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.bericht_exportieren}" FontSize="14" VerticalOptions="Center"/>
                     </Grid>
                     <!-- Trennlinie -->
-
                     <BoxView IsVisible="{Binding IsProjectLoaded}"
                              HeightRequest="1"
                              Margin="0,6,0,0"
-                             Color="{AppThemeBinding Light={DynamicResource CardStrokeLight}, Dark={DynamicResource CardStrokeDark}}"/>
+                             Color="{AppThemeBinding Light={DynamicResource DividerLight}, Dark={DynamicResource DividerDark}}"/>
                 </VerticalStackLayout>
 
                 <!-- Planliste + "Plan hinzufuegen" -->

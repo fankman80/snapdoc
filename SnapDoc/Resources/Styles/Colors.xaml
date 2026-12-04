@@ -9,12 +9,14 @@
     <Color x:Key="CardBackgroundDark">#333333</Color>
     <Color x:Key="CardStrokeLight">#D1D5DB</Color>
     <Color x:Key="CardStrokeDark">#3A4048</Color>
+    <Color x:Key="DividerLight">#1F000000</Color>
+    <Color x:Key="DividerDark">#33FFFFFF</Color>
     <Color x:Key="SecondaryTextLight">#6B7280</Color>
     <Color x:Key="SecondaryTextDark">#9CA3AF</Color>
     <Color x:Key="ThumbBackgroundLight">#F3F4F6</Color>
     <Color x:Key="ThumbBackgroundDark">#2A2F36</Color>
     <Color x:Key="PopupBackgroundLight">#FFFFFF</Color>
-    <Color x:Key="PopupBackgroundDark">#2A2F36</Color>
+    <Color x:Key="PopupBackgroundDark">#2B2D31</Color>
     <Color x:Key="NoPriorityStripe">#D1D5DB</Color>
 
     <Color x:Key="EntryBackgroundLight">#FFFFFF</Color>
@@ -27,6 +29,9 @@
     <Color x:Key="TitleColorLight">#242424</Color>
     <Color x:Key="TitleColorDark">black</Color>
 
+    <Color x:Key="DeleteTextLight">#B3261E</Color>
+    <Color x:Key="DeleteTextDark">#F2B8B5</Color>
+    
     <Color x:Key="Primary">#9c4e38</Color>
     <Color x:Key="PrimaryText">#000000</Color>
     <Color x:Key="PrimaryDark">#c9a59b</Color>

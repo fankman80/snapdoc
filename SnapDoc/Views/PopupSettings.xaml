@@ -18,75 +18,41 @@
                     Minimum="50"
                     Maximum="200"
                     Step="1"
-                    ValueFontSize="12"
-                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                     MinimumValueDisplayFormat="{}min. {0:0} %"
                     MaximumValueDisplayFormat="{}max. {0:0} %"
                     LowerValue="{Binding PinMinScaleLimit, Mode=TwoWay}"
-                    UpperValue="{Binding PinMaxScaleLimit, Mode=TwoWay}"
-                    MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                    UpperValue="{Binding PinMaxScaleLimit, Mode=TwoWay}"/>
 
                 <!-- Lock Plan Rotation -->
                 <controls:Switch LabelText="{x:Static res:AppResources.planrotation_sperren}"
-                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                     IsToggled="{Binding IsPlanRotateLocked}"
                     HorizontalOptions="Start"
-                    VerticalOptions="Center"
-                    BorderColorOff ="Transparent"
-                    KnobColorOn="White"
-                    KnobColorOff="White"
-                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                    VerticalOptions="Center"/>
 
                 <!-- Plan List with Thumbnails -->
                 <controls:Switch LabelText="{x:Static res:AppResources.planliste_mit_vorschau}"
-                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                     IsToggled="{Binding IsPlanListThumbnails}"
                     HorizontalOptions="Start"
-                    VerticalOptions="Center"
-                    BorderColorOff ="Transparent"
-                    KnobColorOn="White"
-                    KnobColorOff="White"
-                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                    VerticalOptions="Center"/>
 
                 <!-- Hide Inactive Plans -->
                 <controls:Switch LabelText="{x:Static res:AppResources.inaktive_plaene_ausblenden}"
-                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                     IsToggled="{Binding IsHideInactivePlans}"
                     HorizontalOptions="Start"
-                    VerticalOptions="Center"
-                    BorderColorOff ="Transparent"
-                    KnobColorOn="White"
-                    KnobColorOff="White"
-                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                    VerticalOptions="Center"/>
 
                 <!-- Lock Pins -->
                 <controls:Switch LabelText="{x:Static res:AppResources.pin_automatisch_sperren}"
-                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                     IsToggled="{Binding IsPinAutoLock}"
                     HorizontalOptions="Start"
-                    VerticalOptions="Center"
-                    BorderColorOff="Transparent"
-                    KnobColorOn="White"
-                    KnobColorOff="White"
-                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                    VerticalOptions="Center"/>
 
                 <!-- Show Lock Badges -->
                 <HorizontalStackLayout>
                     <controls:Switch LabelText="{x:Static res:AppResources.zeige_sperrsymbole}"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                         IsToggled="{Binding IsShowLockBadges}"
                         HorizontalOptions="Start"
-                        VerticalOptions="Center"
-                        BorderColorOff ="Transparent"
-                        KnobColorOn="White"
-                        KnobColorOff="White"
-                        SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                        SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                        VerticalOptions="Center"/>
                     <Button
                         Padding="0"
                         HorizontalOptions="End"
@@ -107,15 +73,9 @@
                 <!-- Gesture Helper Settings -->
                 <HorizontalStackLayout>
                     <controls:Switch LabelText="{x:Static res:AppResources.lupe_aktivieren}"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                         IsToggled="{Binding IsLoupeEnabled}"
                         HorizontalOptions="Start"
-                        VerticalOptions="Center"
-                        BorderColorOff="Transparent"
-                        KnobColorOn="White"
-                        KnobColorOff="White"
-                        SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                        SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                        VerticalOptions="Center"/>
                     <Button
                         Padding="0"
                         HorizontalOptions="End"
@@ -136,15 +96,9 @@
                 <!-- Move Offset -->
                 <HorizontalStackLayout>
                     <controls:Switch LabelText="{x:Static res:AppResources.move_offset}"
-                        TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                         IsToggled="{Binding IsMoveOffsetEnabled}"
                         HorizontalOptions="Start"
-                        VerticalOptions="Center"
-                        BorderColorOff="Transparent"
-                        KnobColorOn="White"
-                        KnobColorOff="White"
-                        SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                        SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                        VerticalOptions="Center"/>
                     <Button
                         Padding="0"
                         HorizontalOptions="End"
@@ -272,13 +226,8 @@
                             Minimum="1"
                             Maximum="100"
                             Step="1"
-                            ValueFontSize="12"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0:0} %"
-                            LowerValue="{Binding MapIconSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}">
-                        </controls:RangeSlider>
+                            LowerValue="{Binding MapIconSize}"/>
                     </VerticalStackLayout>
                 </controls:BorderedExpander>
 
@@ -304,19 +253,14 @@
 
                 <controls:BorderedExpander HeaderText="{x:Static res:AppResources.erweiterte_einstellungen}">
                     <VerticalStackLayout>
-
                         <controls:RangeSlider
                                 LabelText="{x:Static res:AppResources.aufloesung_vollbildanzeige}"
                                 IsRange="False"
                                 Minimum="72"
                                 Maximum="576"
                                 Step="72"
-                                ValueFontSize="12"
-                                TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                 MinimumValueDisplayFormat="{}{0:0} DPI"
-                                LowerValue="{Binding PdfFullViewDpi}"
-                                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                                LowerValue="{Binding PdfFullViewDpi}"/>
                         <Grid ColumnDefinitions="Auto,*"
                               RowDefinitions="Auto,Auto,Auto,Auto">
                             <Label Grid.Column="0" Grid.Row="0" Text="{x:Static res:AppResources.kamera}" VerticalOptions="Center"/>

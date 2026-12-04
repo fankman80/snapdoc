@@ -208,8 +208,7 @@
                                 Clicked="OnPriorityColorClicked" />
                         <Label Grid.Column="1"
                                Text="{x:Static res:AppResources.prioritaet}"
-                               VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+                               VerticalOptions="Center"/>
                         <Border Grid.Column="2"
                                 Stroke="Transparent"
                                 StrokeThickness="0"
@@ -246,8 +245,7 @@
                                BackgroundColor="Transparent"
                                Text="{x:Static local:MaterialIcons.File_export}" />
                         <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
-                            <Label Text="{x:Static res:AppResources.pin_exportieren}"
-                                   TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+                            <Label Text="{x:Static res:AppResources.pin_exportieren}"/>
                             <Label Text="{x:Static res:AppResources.pin_exportieren_hinweis}"
                                    FontSize="12"
                                    TextColor="{AppThemeBinding Light=SlateGray, Dark=LightGray}"/>
@@ -274,8 +272,7 @@
                                BackgroundColor="Transparent"
                                Text="{x:Static local:MaterialIcons.Lock}" />
                         <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
-                            <Label Text="{x:Static res:AppResources.position_sperren}"
-                                   TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}" />
+                            <Label Text="{x:Static res:AppResources.position_sperren}"/>
                             <Label Text="{x:Static res:AppResources.position_sperren_hinweis}"
                                    FontSize="12"
                                    TextColor="{AppThemeBinding Light=SlateGray, Dark=LightGray}"/>
@@ -326,7 +323,7 @@
                     Padding="10"
                     StrokeThickness="0"
                     StrokeShape="RoundRectangle 8"
-                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2B2D31}">
+                    BackgroundColor="{AppThemeBinding Light={DynamicResource PopupBackgroundLight}, Dark={DynamicResource PopupBackgroundDark}}">
                 <Border.Shadow>
                     <Shadow Brush="Black" Opacity="0.25" Radius="12" Offset="0,4" />
                 </Border.Shadow>
@@ -354,7 +351,7 @@
 
                     <BoxView HeightRequest="1"
                              Margin="0"
-                             Color="{AppThemeBinding Light=#1F000000, Dark=#33FFFFFF}"
+                             Color="{AppThemeBinding Light={DynamicResource DividerLight}, Dark={DynamicResource DividerDark}}"
                              IsVisible="{Binding Pin.IsWebMapPin, Converter={StaticResource InvertedBoolConverter}}" />
 
                     <!-- Löschen (destruktiv, rot) -->
@@ -367,12 +364,12 @@
                                VerticalTextAlignment="Center"                               
                                FontFamily="MaterialOutlined"
                                Text="{x:Static local:MaterialIcons.Delete}"
-                               TextColor="{AppThemeBinding Light=#B3261E, Dark=#F2B8B5}" />
+                               TextColor="{AppThemeBinding Light={DynamicResource DeleteTextLight}, Dark={DynamicResource DeleteTextDark}}" />
                         <Label Grid.Column="1"
                                FontSize="12"
                                VerticalTextAlignment="Center"
                                Text="{x:Static res:AppResources.pin_loeschen}"
-                               TextColor="{AppThemeBinding Light=#B3261E, Dark=#F2B8B5}" />
+                               TextColor="{AppThemeBinding Light={DynamicResource DeleteTextLight}, Dark={DynamicResource DeleteTextDark}}" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>

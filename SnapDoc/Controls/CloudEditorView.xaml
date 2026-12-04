@@ -9,12 +9,7 @@
         <controls:Switch LabelText="{x:Static res:AppResources.wolkenkontur}"
                          TextColor="White"
                          IsToggled="{Binding IsCloudActive}"
-                         HorizontalOptions="Start"
-                         BorderColorOff="Transparent"
-                         KnobColorOn="White"
-                         KnobColorOff="White"
-                         SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                         SwitchColorOff="Gray" />
+                         HorizontalOptions="Start"/>
 
         <!-- Parameter (nur aktiv, wenn die Wolke eingeschaltet ist) -->
         <VerticalStackLayout Spacing="4" IsEnabled="{Binding IsCloudActive}">
@@ -27,24 +22,24 @@
             <controls:RangeSlider LabelText="{x:Static res:AppResources.wolken_radius}"
                                   IsRealtime="True" IsRange="False"
                                   Minimum="4" Maximum="100" Step="1"
+                                  MinimumValueDisplayFormat="{}{0} px"
+                                  LowerValue="{Binding CloudRadius}"
                                   TextColor="#9E9E9E"
                                   FontSize="12"
                                   ValueFontSize="12"
-                                  MinimumValueDisplayFormat="{}{0} px"
-                                  LowerValue="{Binding CloudRadius}"
                                   MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                  MaximumTrackColor="Gray" />
+                                  MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
             <controls:RangeSlider LabelText="{x:Static res:AppResources.wolken_ueberschneidung}"
                                   IsRealtime="True" IsRange="False"
                                   Minimum="0" Maximum="60" Step="1"
+                                  MinimumValueDisplayFormat="{}{0}°"
+                                  LowerValue="{Binding CloudInciseDeg}"
                                   TextColor="#9E9E9E"
                                   FontSize="12"
                                   ValueFontSize="12"
-                                  MinimumValueDisplayFormat="{}{0}°"
-                                  LowerValue="{Binding CloudInciseDeg}"
                                   MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                  MaximumTrackColor="Gray" />
+                                  MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
         </VerticalStackLayout>
     </VerticalStackLayout>
 </ContentView>

@@ -24,13 +24,16 @@
                         <Label Text=":" FontSize="12"
                                TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
                     </HorizontalStackLayout>
-                    <local:BorderlessEntry Text="{Binding Pin.PinName}" FontFamily="{x:StaticResource AppFontFamily}" FontSize="12"/>
+                    <local:BorderlessEntry Text="{Binding Pin.PinName}"
+                                           FontFamily="{x:StaticResource AppFontFamily}"
+                                           FontSize="12"
+                                           BackgroundColor="Transparent"/>
                 </VerticalStackLayout>
             </Grid>
             
             <!-- Trennlinie -->
             <BoxView Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="4"
-                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                     Color="{AppThemeBinding Light={DynamicResource DividerLight}, Dark={DynamicResource DividerDark}}"
                      HeightRequest="1"
                      Margin="0,2,0,2"/>
             
@@ -40,11 +43,14 @@
                 <Label Text=":" FontSize="12"
                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
             </HorizontalStackLayout>
-            <local:BorderlessEntry Text="{Binding Pin.PinLocation}" FontFamily="{x:StaticResource AppFontFamily}" FontSize="12"/>
+            <local:BorderlessEntry Text="{Binding Pin.PinLocation}"
+                                   FontFamily="{x:StaticResource AppFontFamily}"
+                                   FontSize="12"
+                                   BackgroundColor="Transparent"/>
 
             <!-- Trennlinie -->
             <BoxView Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="4"
-                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                     Color="{AppThemeBinding Light={DynamicResource DividerLight}, Dark={DynamicResource DividerDark}}"
                      HeightRequest="1"
                      Margin="0,2,0,2"/>
 
@@ -54,7 +60,11 @@
                 <Label Text=":" FontSize="12"
                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
             </HorizontalStackLayout>
-            <local:BorderlessEditor Text="{Binding Pin.PinDesc}" FontFamily="{x:StaticResource AppFontFamily}" FontSize="12" Margin="0,0,0,16"/>
+            <local:BorderlessEditor Text="{Binding Pin.PinDesc}"
+                                    FontFamily="{x:StaticResource AppFontFamily}"
+                                    FontSize="12"
+                                    Margin="0,0,0,16"
+                                    BackgroundColor="Transparent"/>
 
             <Grid ColumnDefinitions="*,50,50">
                 <Button Grid.Column="1"

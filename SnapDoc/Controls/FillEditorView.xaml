@@ -10,16 +10,6 @@
             <Setter Property="FontSize" Value="12" />
             <Setter Property="TextColor" Value="#9E9E9E" />
         </Style>
-
-        <Style TargetType="controls:RangeSlider">
-            <Setter Property="IsRealtime" Value="True" />
-            <Setter Property="IsRange" Value="False" />
-            <Setter Property="TextColor" Value="#9E9E9E" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="ValueFontSize" Value="12" />
-            <Setter Property="MinimumTrackColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
-            <Setter Property="MaximumTrackColor" Value="Gray" />
-        </Style>
     </ContentView.Resources>
 
     <VerticalStackLayout Spacing="6">
@@ -33,18 +23,20 @@
         <controls:RangeSlider LabelText="{x:Static res:AppResources.deckkraft}"
                               Minimum="0" Maximum="100" Step="5"
                               MinimumValueDisplayFormat="{}{0} %"
-                              LowerValue="{Binding FillOpacity}" />
+                              LowerValue="{Binding FillOpacity}"
+                              IsRealtime="True"
+                              IsRange="False"
+                              TextColor="#9E9E9E"
+                              FontSize="12"
+                              ValueFontSize="12"
+                              MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                              MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
         <!-- Schraffur -->
         <controls:Switch LabelText="{x:Static res:AppResources.hatchFill}"
                          TextColor="White"
                          IsToggled="{Binding IsHatchEffect}"
-                         HorizontalOptions="Start"
-                         BorderColorOff="Transparent"
-                         KnobColorOn="White"
-                         KnobColorOff="White"
-                         SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                         SwitchColorOff="Gray" />
+                         HorizontalOptions="Start" />
 
         <VerticalStackLayout IsVisible="{Binding IsHatchEffect}" Spacing="4">
 
@@ -56,7 +48,14 @@
                                       Maximum="{Binding HatchRotation, Converter={StaticResource MathExpressionConverter}, ConverterParameter='x&lt;0?0:90'}"
                                       Step="1"
                                       MinimumValueDisplayFormat="{}{0}°"
-                                      LowerValue="{Binding HatchRotation}" />
+                                      LowerValue="{Binding HatchRotation}"
+                                      IsRealtime="True"
+                                      IsRange="False"
+                                      TextColor="#9E9E9E"
+                                      FontSize="12"
+                                      ValueFontSize="12"
+                                      MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                                      MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
                 <Button Grid.Column="1"
                         Padding="0"
                         VerticalOptions="End"
@@ -77,12 +76,26 @@
                                       LabelText="{x:Static res:AppResources.HatchLineWidth}"
                                       Minimum="0" Maximum="40" Step="1"
                                       MinimumValueDisplayFormat="{}{0} px"
-                                      LowerValue="{Binding HatchStrokeWidth}" />
+                                      LowerValue="{Binding HatchStrokeWidth}"
+                                      IsRealtime="True"
+                                      IsRange="False"
+                                      TextColor="#9E9E9E"
+                                      FontSize="12"
+                                      ValueFontSize="12"
+                                      MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                                      MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
                 <controls:RangeSlider Grid.Column="1"
                                       LabelText="{x:Static res:AppResources.HatchSpacing}"
                                       Minimum="0" Maximum="40" Step="1"
                                       MinimumValueDisplayFormat="{}{0} px"
-                                      LowerValue="{Binding HatchStrokeSpace}" />
+                                      LowerValue="{Binding HatchStrokeSpace}"
+                                      IsRealtime="True"
+                                      IsRange="False"
+                                      TextColor="#9E9E9E"
+                                      FontSize="12"
+                                      ValueFontSize="12"
+                                      MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                                      MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
             </Grid>
         </VerticalStackLayout>
     </VerticalStackLayout>

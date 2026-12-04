@@ -83,7 +83,6 @@
                             <!-- Name -->
                             <Label Grid.Column="1"
                                    Text="{Binding DisplayName}"
-                                   TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                    VerticalOptions="Center"
                                    LineBreakMode="WordWrap"
                                    MaxLines="2"/>

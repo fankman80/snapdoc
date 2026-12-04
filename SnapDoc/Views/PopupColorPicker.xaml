@@ -68,7 +68,6 @@
                                         <Label Text="{x:Static local:MaterialIcons.Add}"
                                                FontFamily="MaterialOutlined"
                                                FontSize="40"
-                                               TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                                HorizontalTextAlignment="Center"
                                                VerticalTextAlignment="Center"/>
                                         <Border.GestureRecognizers>
@@ -213,7 +212,6 @@
                          Maximum="255"
                          Step="1"
                          ValueFontSize="12"
-                         TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                          MinimumValueDisplayFormat="{}{0:0} %"
                          LabelCalculation="*0.3921"
                          LowerValue="{Binding FillOpacity}"

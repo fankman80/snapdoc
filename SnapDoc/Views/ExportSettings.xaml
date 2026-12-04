@@ -110,7 +110,7 @@
                                     <FontImageSource
                                         FontFamily="MaterialOutlined"
                                         Size="24"
-                                        Color="{AppThemeBinding Light=#B3261E, Dark=#F2B8B5}"
+                                        Color="{AppThemeBinding Light={DynamicResource DeleteTextLight}, Dark={DynamicResource DeleteTextDark}}"
                                         Glyph="{x:Static local:MaterialIcons.Delete}"/>
                                 </Button.ImageSource>
                             </Button>
@@ -129,63 +129,33 @@
 
                         <controls:Switch
                             LabelText="{x:Static res:AppResources.exportiere_plaene}"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             IsToggled="{Binding IsPlanExport}"
                             HorizontalOptions="Fill"
-                            VerticalOptions="Center"
-                            BorderColorOff="Transparent"
-                            KnobColorOn="White"
-                            KnobColorOff="White"
-                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            VerticalOptions="Center"/>
 
                         <controls:Switch
                             LabelText="{x:Static res:AppResources.exportiere_positionsbilder}"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             IsToggled="{Binding IsPosImageExport}"
                             HorizontalOptions="Fill"
-                            VerticalOptions="Center"
-                            BorderColorOff="Transparent"
-                            KnobColorOn="White"
-                            KnobColorOff="White"
-                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            VerticalOptions="Center"/>
 
                         <controls:Switch
                             LabelText="{x:Static res:AppResources.exportiere_pin_icons}"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             IsToggled="{Binding IsPinIconExport}"
                             HorizontalOptions="Fill"
-                            VerticalOptions="Center"
-                            BorderColorOff="Transparent"
-                            KnobColorOn="White"
-                            KnobColorOff="White"
-                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            VerticalOptions="Center"/>
 
                         <controls:Switch
                             LabelText="{x:Static res:AppResources.exportiere_fotos}"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             IsToggled="{Binding IsImageExport}"
                             HorizontalOptions="Fill"
-                            VerticalOptions="Center"
-                            BorderColorOff="Transparent"
-                            KnobColorOn="White"
-                            KnobColorOff="White"
-                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            VerticalOptions="Center"/>
 
                         <controls:Switch
                             LabelText="{x:Static res:AppResources.exportiere_foto_overlays}"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             IsToggled="{Binding IsFotoOverlayExport}"
                             HorizontalOptions="Fill"
-                            VerticalOptions="Center"
-                            BorderColorOff="Transparent"
-                            KnobColorOn="White"
-                            KnobColorOff="White"
-                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            VerticalOptions="Center"/>
 
                     </VerticalStackLayout>
                 </Border>
@@ -212,12 +182,8 @@
                             Minimum="100"
                             Maximum="10000"
                             Step="100"
-                            ValueFontSize="12"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0} px"
-                            LowerValue="{Binding MaxFotoExportSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            LowerValue="{Binding MaxFotoExportSize}"/>
 
                         <!-- Maximale Planabmessung -->
                         <controls:RangeSlider
@@ -227,12 +193,8 @@
                             Minimum="100"
                             Maximum="10000"
                             Step="100"
-                            ValueFontSize="12"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0} px"
-                            LowerValue="{Binding MaxPlanExportSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            LowerValue="{Binding MaxPlanExportSize}"/>
 
                         <!-- Größe der Pinbeschriftung -->
                         <controls:RangeSlider
@@ -241,12 +203,8 @@
                             Minimum="1"
                             Maximum="20"
                             Step="0.1"
-                            ValueFontSize="12"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0:0.#} pt"
-                            LowerValue="{Binding PinLabelFontSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            LowerValue="{Binding PinLabelFontSize}"/>
 
                         <!-- Größe des Pin-Icons -->
                         <controls:RangeSlider
@@ -256,12 +214,8 @@
                             Minimum="1"
                             Maximum="20"
                             Step="0.1"
-                            ValueFontSize="12"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0:0.#} mm"
-                            LowerValue="{Binding PinExportSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            LowerValue="{Binding PinExportSize}"/>
 
                         <!-- Zuschnitt der Positionsbilder -->
                         <controls:RangeSlider
@@ -271,12 +225,8 @@
                             Minimum="1"
                             Maximum="100"
                             Step="1"
-                            ValueFontSize="12"
-                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0:0} pt"
-                            LowerValue="{Binding PinPosCropExportSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                            LowerValue="{Binding PinPosCropExportSize}"/>
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>

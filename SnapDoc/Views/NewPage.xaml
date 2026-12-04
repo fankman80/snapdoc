@@ -400,7 +400,7 @@
                     Padding="10"
                     StrokeThickness="0"
                     StrokeShape="RoundRectangle 8"
-                    BackgroundColor="{AppThemeBinding Light=White, Dark=#2B2D31}">
+                    BackgroundColor="{AppThemeBinding Light={DynamicResource PopupBackgroundLight}, Dark={DynamicResource PopupBackgroundDark}}">
                 <Border.Shadow>
                     <Shadow Brush="Black" Opacity="0.25" Radius="12" Offset="0,4" />
                 </Border.Shadow>
@@ -457,7 +457,7 @@
                     </Grid>
                     <BoxView HeightRequest="1"
                              Margin="0"
-                             Color="{AppThemeBinding Light=#1F000000, Dark=#33FFFFFF}"/>
+                             Color="{AppThemeBinding Light={DynamicResource DividerLight}, Dark={DynamicResource DividerDark}}"/>
                     <!-- Löschen (destruktiv, rot) -->
                     <Grid ColumnDefinitions="Auto,Auto">
                         <Grid.GestureRecognizers>
@@ -468,12 +468,12 @@
                                VerticalTextAlignment="Center"
                                FontFamily="MaterialOutlined"
                                Text="{x:Static local:MaterialIcons.Delete}"
-                               TextColor="{AppThemeBinding Light=#B3261E, Dark=#F2B8B5}" />
+                               TextColor="{AppThemeBinding Light={DynamicResource DeleteTextLight}, Dark={DynamicResource DeleteTextDark}}" />
                         <Label Grid.Column="1"
                                FontSize="12"
                                VerticalTextAlignment="Center"
                                Text="{x:Static res:AppResources.plan_loeschen}"
-                               TextColor="{AppThemeBinding Light=#B3261E, Dark=#F2B8B5}" />
+                               TextColor="{AppThemeBinding Light={DynamicResource DeleteTextLight}, Dark={DynamicResource DeleteTextDark}}" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>

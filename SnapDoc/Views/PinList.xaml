@@ -58,8 +58,7 @@
                                        Placeholder="{x:Static res:AppResources.suche}"
                                        ClearButtonVisibility="WhileEditing"
                                        TextChanged="SearchEntry_TextChanged"
-                                       BackgroundColor="Transparent"
-                                       TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"/>
+                                       BackgroundColor="Transparent"/>
             </Grid>
         </Border>
 

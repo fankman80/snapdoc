@@ -84,9 +84,7 @@
                                                 </VisualStateGroupList>
                                             </VisualStateManager.VisualStateGroups>
 
-                                            <Label Text="{Binding .}" 
-                                                   TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
-                                                   VerticalOptions="Center" />
+                                            <Label Text="{Binding .}" VerticalOptions="Center" />
                                         </Grid>
                                     </DataTemplate>
                                 </CollectionView.ItemTemplate>
@@ -109,60 +107,32 @@
                          Minimum="0"
                          Maximum="1"
                          Step="0.01"
-                         ValueFontSize="12"
-                         TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                          MinimumValueDisplayFormat="{}{0:0} %"
                          LabelCalculation="*100"
-                         LowerValue="{Binding IconScale}"
-                         MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                         MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}">
+                         LowerValue="{Binding IconScale}">
                     </controls:RangeSlider>
                     <controls:Switch x:Name="allowRotate"
                                     LabelText="{x:Static res:AppResources.rotation_sperren}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                     HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                                    VerticalOptions="Center"/>
 
                     <controls:Switch x:Name="allowAutoScale"
                                     LabelText="{x:Static res:AppResources.auto_skalierung_sperren}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                     HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                                    VerticalOptions="Center"/>
 
                     <controls:Switch x:Name="deleteIcon"
                                     LabelText="{x:Static res:AppResources.icon_loeschen}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                     IsVisible="False"
                                     IsToggled="False"
                                     HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                                    VerticalOptions="Center"/>
 
                     <controls:Switch x:Name="setDefault"
                                     LabelText="{x:Static res:AppResources.standard_icon}"
-                                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                     IsToggled="False"
                                     HorizontalOptions="Start"
-                                    VerticalOptions="Center"
-                                    BorderColorOff="Transparent"
-                                    KnobColorOn="White"
-                                    KnobColorOff="White"
-                                    SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                    SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                                    VerticalOptions="Center"/>
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
