@@ -8,7 +8,7 @@
     <Color x:Key="CardBackgroundLight">#FFFFFF</Color>
     <Color x:Key="CardBackgroundDark">#333333</Color>
     <Color x:Key="CardStrokeLight">#D1D5DB</Color>
-    <Color x:Key="CardStrokeDark">#30363D</Color>
+    <Color x:Key="CardStrokeDark">#3A4048</Color>
     <Color x:Key="SecondaryTextLight">#6B7280</Color>
     <Color x:Key="SecondaryTextDark">#9CA3AF</Color>
     <Color x:Key="ThumbBackgroundLight">#F3F4F6</Color>
