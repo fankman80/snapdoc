@@ -306,9 +306,10 @@
                     </Grid>
                     <!-- Trennlinie -->
 
-                    <BoxView HeightRequest="1"
+                    <BoxView IsVisible="{Binding IsProjectLoaded}"
+                             HeightRequest="1"
                              Margin="0,6,0,0"
-                             Color="{AppThemeBinding Light=#1F000000, Dark=#33FFFFFF}"/>
+                             Color="{AppThemeBinding Light={DynamicResource CardStrokeLight}, Dark={DynamicResource CardStrokeDark}}"/>
                 </VerticalStackLayout>
 
                 <!-- Planliste + "Plan hinzufuegen" -->
