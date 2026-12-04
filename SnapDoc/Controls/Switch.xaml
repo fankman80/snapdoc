@@ -37,8 +37,8 @@
                IsVisible="{Binding HasLabelText, Source={x:Reference this}}"
                Text="{Binding LabelText, Source={x:Reference this}}"
                TextColor="{Binding TextColor, Source={x:Reference this}}"
-               FontSize="{Binding TextSize, Source={x:Reference this}}"
-               FontFamily="{StaticResource AppFontFamily}"
+               FontSize="{Binding FontSize, Source={x:Reference this}}"
+               FontFamily="{Binding FontFamily, Source={x:Reference this}}"
                VerticalTextAlignment="Center" />
     </Grid>
 </ContentView>

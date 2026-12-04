@@ -187,6 +187,7 @@
                     FontSize="{StaticResource AppFontSizeNormal}"
                     HorizontalOptions="Start"
                     VerticalOptions="Center"
+                    TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                     BackgroundColor="{AppThemeBinding Light={DynamicResource EntryBackgroundLight}, Dark={DynamicResource EntryBackgroundDark}}"
                     BorderColor="{AppThemeBinding Light={DynamicResource EntryBorderLight}, Dark={DynamicResource EntryBorderDark}}"
                     BorderWidth="1"

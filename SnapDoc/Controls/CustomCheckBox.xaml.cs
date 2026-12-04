@@ -5,80 +5,30 @@ namespace SnapDoc.Controls;
 
 public partial class CustomCheckBox : ContentView
 {
-    // ---------- Status ----------
-    public static readonly BindableProperty IsCheckedProperty = BindableProperty.Create(
-        nameof(IsChecked), typeof(bool), typeof(CustomCheckBox), false,
-        BindingMode.TwoWay, propertyChanged: OnIsCheckedChanged);
+    public static readonly BindableProperty TextColorProperty = BindableProperty.Create(nameof(TextColor),typeof(Color), typeof(CustomCheckBox), default(Color), propertyChanged: OnTextAppearanceChanged);
+    public static readonly BindableProperty FontFamilyProperty = BindableProperty.Create(nameof(FontFamily), typeof(string), typeof(CustomCheckBox), default(string), propertyChanged: OnTextAppearanceChanged);
+    public static readonly BindableProperty FontSizeProperty = BindableProperty.Create(nameof(FontSize), typeof(double?), typeof(CustomCheckBox), default(double?), propertyChanged: OnTextAppearanceChanged);
+    public static readonly BindableProperty IsCheckedProperty = BindableProperty.Create(nameof(IsChecked), typeof(bool), typeof(CustomCheckBox), false, BindingMode.TwoWay, propertyChanged: OnIsCheckedChanged);
+    public static readonly BindableProperty IsEnabledCheckProperty = BindableProperty.Create(nameof(IsEnabledCheck), typeof(bool), typeof(CustomCheckBox), true, propertyChanged: OnVisualStateChanged);
+    public static readonly BindableProperty CheckedBackgroundColorProperty = BindableProperty.Create(nameof(CheckedBackgroundColor), typeof(Color), typeof(CustomCheckBox), Color.FromArgb("#007AFF"), propertyChanged: OnVisualStateChanged);
+    public static readonly BindableProperty UncheckedBackgroundColorProperty = BindableProperty.Create(nameof(UncheckedBackgroundColor), typeof(Color), typeof(CustomCheckBox), Colors.Transparent, propertyChanged: OnVisualStateChanged);
+    public static readonly BindableProperty CheckedBorderColorProperty = BindableProperty.Create(nameof(CheckedBorderColor), typeof(Color), typeof(CustomCheckBox), null, propertyChanged: OnVisualStateChanged);
+    public static readonly BindableProperty BorderColorProperty = BindableProperty.Create(nameof(BorderColor), typeof(Color), typeof(CustomCheckBox), Colors.DarkGray, propertyChanged: OnVisualStateChanged);
+    public static readonly BindableProperty CheckColorProperty = BindableProperty.Create(nameof(CheckColor), typeof(Color), typeof(CustomCheckBox), Colors.White, propertyChanged: OnVisualStateChanged);
+    public static readonly BindableProperty DisabledColorProperty = BindableProperty.Create(nameof(DisabledColor), typeof(Color), typeof(CustomCheckBox), Colors.LightGray, propertyChanged: OnVisualStateChanged);
+    public static readonly BindableProperty BorderThicknessProperty = BindableProperty.Create( nameof(BorderThickness), typeof(double), typeof(CustomCheckBox), 1.5);
+    public static readonly BindableProperty BoxSizeProperty = BindableProperty.Create( nameof(BoxSize), typeof(double), typeof(CustomCheckBox), 26.0, propertyChanged: OnBoxSizeChanged);
+    public static readonly BindableProperty SpacingProperty = BindableProperty.Create(nameof(Spacing), typeof(double), typeof(CustomCheckBox), 10.0);
+    public static readonly BindableProperty ControlPaddingProperty = BindableProperty.Create(nameof(ControlPadding), typeof(Thickness), typeof(CustomCheckBox), new Thickness(0, 4));
+    public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string), typeof(CustomCheckBox), string.Empty);
+    public static readonly BindableProperty CheckGlyphScaleProperty = BindableProperty.Create(nameof(CheckGlyphScale), typeof(double), typeof(CustomCheckBox), 0.7, propertyChanged: OnVisualStateChanged);
+    public static readonly BindableProperty AnimateProperty = BindableProperty.Create(nameof(Animate), typeof(bool), typeof(CustomCheckBox), true);
+    public static readonly BindableProperty CommandProperty = BindableProperty.Create(nameof(Command), typeof(ICommand), typeof(CustomCheckBox), null);
+    public static readonly BindableProperty CommandParameterProperty = BindableProperty.Create(nameof(CommandParameter), typeof(object), typeof(CustomCheckBox), null);
 
-    public static readonly BindableProperty IsEnabledCheckProperty = BindableProperty.Create(
-        nameof(IsEnabledCheck), typeof(bool), typeof(CustomCheckBox), true,
-        propertyChanged: OnVisualStateChanged);
-
-    // ---------- Farben ----------
-    public static readonly BindableProperty CheckedBackgroundColorProperty = BindableProperty.Create(
-        nameof(CheckedBackgroundColor), typeof(Color), typeof(CustomCheckBox), Color.FromArgb("#007AFF"),
-        propertyChanged: OnVisualStateChanged);
-
-    public static readonly BindableProperty UncheckedBackgroundColorProperty = BindableProperty.Create(
-        nameof(UncheckedBackgroundColor), typeof(Color), typeof(CustomCheckBox), Colors.Transparent,
-        propertyChanged: OnVisualStateChanged);
-
-    public static readonly BindableProperty CheckedBorderColorProperty = BindableProperty.Create(
-        nameof(CheckedBorderColor), typeof(Color), typeof(CustomCheckBox), null,
-        propertyChanged: OnVisualStateChanged);
-
-    public static readonly BindableProperty BorderColorProperty = BindableProperty.Create(
-        nameof(BorderColor), typeof(Color), typeof(CustomCheckBox), Colors.DarkGray,
-        propertyChanged: OnVisualStateChanged);
-
-    public static readonly BindableProperty CheckColorProperty = BindableProperty.Create(
-        nameof(CheckColor), typeof(Color), typeof(CustomCheckBox), Colors.White,
-        propertyChanged: OnVisualStateChanged);
-
-    public static readonly BindableProperty DisabledColorProperty = BindableProperty.Create(
-        nameof(DisabledColor), typeof(Color), typeof(CustomCheckBox), Colors.LightGray,
-        propertyChanged: OnVisualStateChanged);
-
-    public static readonly BindableProperty TextColorProperty = BindableProperty.Create(
-        nameof(TextColor), typeof(Color), typeof(CustomCheckBox), Label.TextColorProperty.DefaultValue);
-
-    // ---------- Geometrie / Typo ----------
-    public static readonly BindableProperty BorderThicknessProperty = BindableProperty.Create(
-        nameof(BorderThickness), typeof(double), typeof(CustomCheckBox), 1.5);
-
-    public static readonly BindableProperty BoxSizeProperty = BindableProperty.Create(
-        nameof(BoxSize), typeof(double), typeof(CustomCheckBox), 26.0,
-        propertyChanged: OnBoxSizeChanged);
-
-    public static readonly BindableProperty SpacingProperty = BindableProperty.Create(
-        nameof(Spacing), typeof(double), typeof(CustomCheckBox), 10.0);
-
-    public static readonly BindableProperty ControlPaddingProperty = BindableProperty.Create(
-        nameof(ControlPadding), typeof(Thickness), typeof(CustomCheckBox), new Thickness(0, 4));
-
-    public static readonly BindableProperty TextProperty = BindableProperty.Create(
-        nameof(Text), typeof(string), typeof(CustomCheckBox), string.Empty);
-
-    public static readonly BindableProperty FontFamilyProperty = BindableProperty.Create(
-        nameof(FontFamily), typeof(string), typeof(CustomCheckBox), (string)Label.FontFamilyProperty.DefaultValue);
-
-    public static readonly BindableProperty FontSizeProperty = BindableProperty.Create(
-        nameof(FontSize), typeof(double), typeof(CustomCheckBox), Label.FontSizeProperty.DefaultValue);
-
-    public static readonly BindableProperty CheckGlyphScaleProperty = BindableProperty.Create(
-        nameof(CheckGlyphScale), typeof(double), typeof(CustomCheckBox), 0.7,
-        propertyChanged: OnVisualStateChanged);
-
-    public static readonly BindableProperty AnimateProperty = BindableProperty.Create(
-        nameof(Animate), typeof(bool), typeof(CustomCheckBox), true);
-
-    public static readonly BindableProperty CommandProperty = BindableProperty.Create(
-        nameof(Command), typeof(ICommand), typeof(CustomCheckBox), null);
-
-    public static readonly BindableProperty CommandParameterProperty = BindableProperty.Create(
-        nameof(CommandParameter), typeof(object), typeof(CustomCheckBox), null);
-
-    // ---------- CLR-Wrapper ----------
+    public Color TextColor { get => (Color)GetValue(TextColorProperty); set => SetValue(TextColorProperty, value); }
+    public string FontFamily { get => (string)GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
+    public double? FontSize { get => (double?)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
     public bool IsChecked { get => (bool)GetValue(IsCheckedProperty); set => SetValue(IsCheckedProperty, value); }
     public bool IsEnabledCheck { get => (bool)GetValue(IsEnabledCheckProperty); set => SetValue(IsEnabledCheckProperty, value); }
     public Color CheckedBackgroundColor { get => (Color)GetValue(CheckedBackgroundColorProperty); set => SetValue(CheckedBackgroundColorProperty, value); }
@@ -87,26 +37,24 @@ public partial class CustomCheckBox : ContentView
     public Color BorderColor { get => (Color)GetValue(BorderColorProperty); set => SetValue(BorderColorProperty, value); }
     public Color CheckColor { get => (Color)GetValue(CheckColorProperty); set => SetValue(CheckColorProperty, value); }
     public Color DisabledColor { get => (Color)GetValue(DisabledColorProperty); set => SetValue(DisabledColorProperty, value); }
-    public Color TextColor { get => (Color)GetValue(TextColorProperty); set => SetValue(TextColorProperty, value); }
     public double BorderThickness { get => (double)GetValue(BorderThicknessProperty); set => SetValue(BorderThicknessProperty, value); }
     public double BoxSize { get => (double)GetValue(BoxSizeProperty); set => SetValue(BoxSizeProperty, value); }
     public double Spacing { get => (double)GetValue(SpacingProperty); set => SetValue(SpacingProperty, value); }
     public Thickness ControlPadding { get => (Thickness)GetValue(ControlPaddingProperty); set => SetValue(ControlPaddingProperty, value); }
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
-    public string FontFamily { get => (string)GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
-    public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
     public double CheckGlyphScale { get => (double)GetValue(CheckGlyphScaleProperty); set => SetValue(CheckGlyphScaleProperty, value); }
     public bool Animate { get => (bool)GetValue(AnimateProperty); set => SetValue(AnimateProperty, value); }
     public ICommand Command { get => (ICommand)GetValue(CommandProperty); set => SetValue(CommandProperty, value); }
     public object CommandParameter { get => GetValue(CommandParameterProperty); set => SetValue(CommandParameterProperty, value); }
-
     public event EventHandler<CheckedChangedEventArgs> CheckedChanged;
 
     public CustomCheckBox()
     {
         InitializeComponent();
+
         UpdateShape();
         UpdateVisualState(false);
+        UpdateTextAppearance();
     }
 
     // ---------- PropertyChanged-Handler ----------
@@ -202,5 +150,29 @@ public partial class CustomCheckBox : ContentView
         }
 
         IsChecked = !IsChecked;
+    }
+
+    private static void OnTextAppearanceChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is CustomCheckBox control)
+            control.UpdateTextAppearance();
+    }
+
+    private void UpdateTextAppearance()
+    {
+        if (TextColor is not null)
+            TextLabel.TextColor = TextColor;
+        else
+            TextLabel.ClearValue(Label.TextColorProperty);
+
+        if (FontFamily is not null)
+            TextLabel.FontFamily = FontFamily;
+        else
+            TextLabel.ClearValue(Label.FontFamilyProperty);
+
+        if (FontSize is double size)
+            TextLabel.FontSize = size;
+        else
+            TextLabel.ClearValue(Label.FontSizeProperty);
     }
 }

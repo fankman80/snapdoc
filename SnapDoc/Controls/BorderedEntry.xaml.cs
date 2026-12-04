@@ -21,8 +21,8 @@ public partial class BorderedEntry : ContentView
     public static readonly BindableProperty IsTextPredictionProperty = BindableProperty.Create(nameof(IsTextPrediction), typeof(bool), typeof(BorderedEntry), false);
     public static readonly BindableProperty ClearButtonVisibilityProperty = BindableProperty.Create(nameof(ClearButtonVisibility), typeof(ClearButtonVisibility), typeof(BorderedEntry), ClearButtonVisibility.WhileEditing);
     public static readonly BindableProperty KeyboardProperty = BindableProperty.Create(nameof(Keyboard), typeof(Keyboard), typeof(BorderedEntry), Keyboard.Default);
-    public static readonly BindableProperty TextColorProperty = BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(BorderedEntry), defaultValue: (Color)Entry.TextColorProperty.DefaultValue);
-    public static readonly BindableProperty FontSizeProperty = BindableProperty.Create( nameof(FontSize), typeof(double), typeof(BorderedEntry), defaultValue: (double)Entry.FontSizeProperty.DefaultValue);
+    public static readonly BindableProperty TextColorProperty = BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(BorderedEntry), default(Color));
+    public static readonly BindableProperty FontSizeProperty = BindableProperty.Create( nameof(FontSize), typeof(double?), typeof(BorderedEntry), default(double?));
     public static readonly BindableProperty FontFamilyProperty = BindableProperty.Create( nameof(FontFamily), typeof(string), typeof(BorderedEntry), defaultValue: (string)Entry.FontFamilyProperty.DefaultValue);
 
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
@@ -40,7 +40,7 @@ public partial class BorderedEntry : ContentView
     public Keyboard Keyboard { get => (Keyboard)GetValue(KeyboardProperty); set => SetValue(KeyboardProperty, value); }
     public new Color BackgroundColor { get => (Color)GetValue(BackgroundColorProperty); set => SetValue(BackgroundColorProperty, value); }
     public Color TextColor { get => (Color)GetValue(TextColorProperty); set => SetValue(TextColorProperty, value); }
-    public double FontSize { get => (double)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
+    public double? FontSize { get => (double?)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
     public string FontFamily { get => (string)GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
 
     public BorderedEntry()
@@ -152,7 +152,7 @@ public partial class BorderedEntry : ContentView
         {
             double actualLabelWidth = FloatingLabel.Width > 0
                 ? FloatingLabel.Width
-                : (Placeholder.Length * FontSize * 0.6);
+                : Placeholder.Length * FloatingLabel.FontSize * 0.6;
             float dipGapStart = 10f - 2f;
             float dipGapEnd = 10f + (float)(actualLabelWidth * 0.8) + 2f;
             float gapStart = dipGapStart * scale;

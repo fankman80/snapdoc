@@ -13,8 +13,9 @@ public partial class Switch : ContentView
 
     #region BindableProperties
     public static readonly BindableProperty LabelTextProperty = BindableProperty.Create(nameof(LabelText), typeof(string), typeof(Switch), string.Empty, propertyChanged: OnLabelTextChanged);
-    public static readonly BindableProperty TextColorProperty = BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(Switch), Label.TextColorProperty.DefaultValue);
-    public static readonly BindableProperty TextSizeProperty = BindableProperty.Create(nameof(TextSize), typeof(double),typeof(Switch), defaultValue: GetDefaultFontSize());
+    public static readonly BindableProperty TextColorProperty = BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(Switch), default(Color));
+    public static readonly BindableProperty FontSizeProperty = BindableProperty.Create(nameof(FontSize), typeof(double?), typeof(Switch), default(double?));
+    public static readonly BindableProperty FontFamilyProperty = BindableProperty.Create(nameof(FontFamily), typeof(string), typeof(Switch), default(string));
     public static readonly BindableProperty IsToggledProperty = BindableProperty.Create(nameof(IsToggled), typeof(bool), typeof(Switch), false, BindingMode.TwoWay, propertyChanged: OnIsToggledChanged);
     public static readonly BindableProperty SwitchWidthProperty = BindableProperty.Create(nameof(SwitchWidth), typeof(double), typeof(Switch), 44.0, propertyChanged: OnAnyPropertyChanged);
     public static readonly BindableProperty SwitchHeightProperty = BindableProperty.Create(nameof(SwitchHeight), typeof(double), typeof(Switch), 24.0, propertyChanged: OnAnyPropertyChanged);
@@ -28,7 +29,8 @@ public partial class Switch : ContentView
     
     public string LabelText { get => (string)GetValue(LabelTextProperty); set => SetValue(LabelTextProperty, value); } 
     public Color TextColor { get => (Color)GetValue(TextColorProperty); set => SetValue(TextColorProperty, value); }
-    public double TextSize { get => (double)GetValue(TextSizeProperty); set => SetValue(TextSizeProperty, value); }
+    public double? FontSize { get => (double?)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
+    public string FontFamily { get => (string)GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
     public bool IsToggled { get => (bool)GetValue(IsToggledProperty); set => SetValue(IsToggledProperty, value); }
     public double SwitchWidth { get => (double)GetValue(SwitchWidthProperty); set => SetValue(SwitchWidthProperty, value); }
     public double SwitchHeight { get => (double)GetValue(SwitchHeightProperty); set => SetValue(SwitchHeightProperty, value); }
@@ -49,15 +51,7 @@ public partial class Switch : ContentView
     public double SwitchWidthMinus2 => SwitchWidth - 2;
     public double SwitchHeightMinus2 => SwitchHeight - 2;
 
-    private static double GetDefaultFontSize()
-    {
-        if (Application.Current?.Resources != null && Application.Current.Resources.TryGetValue("AppFontSizeNormal", out var value))
-            return (double)value;
-        return 14.0;
-    }
-
     // ===== Event-Handler =====
-
     private static void OnLabelTextChanged(BindableObject bindable, object oldValue, object newValue)
     {
         if (bindable is Switch customSwitch)
