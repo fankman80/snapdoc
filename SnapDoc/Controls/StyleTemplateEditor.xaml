@@ -34,11 +34,6 @@
                     Clicked="OnAddClicked"/>
         </Grid>
 
-        <!-- Trenner -->
-        <BoxView HeightRequest="1"
-                 Margin="0,4,0,0"
-                 Color="#3D3D3D" />
-
         <!-- Vorlagen -->
         <Label Text="{x:Static res:AppResources.vorlagen}"
                Style="{StaticResource SectionLabel}" />

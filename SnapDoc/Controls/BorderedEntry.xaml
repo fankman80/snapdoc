@@ -42,7 +42,7 @@
                                ClearButtonVisibility="{Binding ClearButtonVisibility, Source={x:Reference this}}"
                                BackgroundColor="Transparent"
                                VerticalOptions="Center"
-                               Margin="16,12"
+                               Margin="16,12,10,12"
                                Focused="InnerEntry_Focused"
                                Unfocused="InnerEntry_Unfocused"
                                TextChanged="InnerEntry_TextChanged" />

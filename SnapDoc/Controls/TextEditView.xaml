@@ -43,9 +43,9 @@
     <VerticalStackLayout x:Name="Root" x:DataType="controls:TextEditView" Spacing="6">
         <!-- Text -->
         <controls:BorderedEditor x:Name="TextInput"
-                                 TextColor="White"
                                  Text="{Binding InputTxt}"
-                                 Placeholder="{x:Static res:AppResources.text_eingeben}" />
+                                 BackgroundColor="Transparent"
+                                 Placeholder="{x:Static res:AppResources.text_eingeben}"/>
 
         <!-- Ausrichtung | Fett/Kursiv -->
         <HorizontalStackLayout Spacing="4">
@@ -96,9 +96,6 @@
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
-
-            <BoxView WidthRequest="1" HeightRequest="24" Margin="8,0"
-                     VerticalOptions="Center" Color="{StaticResource EdDivider}" />
 
             <Button Style="{StaticResource FormatButton}"
                     Command="{Binding ToggleTextStyleCommand}"

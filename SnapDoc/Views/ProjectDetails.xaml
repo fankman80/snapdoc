@@ -194,7 +194,7 @@
                     Clicked="CalendarClicked">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="MaterialOutlined"
-                                         Size="24"
+                                         Size="22"
                                          Color="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                          Glyph="{x:Static local:MaterialIcons.Calendar_month}" />
                     </Button.ImageSource>
