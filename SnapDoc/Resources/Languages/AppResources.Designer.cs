@@ -3391,6 +3391,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Standort bei neuen Pins automatisch erfassen ähnelt.
+        /// </summary>
+        internal static string standort_neue_pins {
+            get {
+                return ResourceManager.GetString("standort_neue_pins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Bitte aktivieren Sie die Standortdienste im System und in der App, um Positionsdaten nutzen zu können. ähnelt.
         /// </summary>
         internal static string standortdienste_aktivieren_aufforderung {

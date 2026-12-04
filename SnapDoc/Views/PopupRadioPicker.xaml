@@ -27,7 +27,7 @@
                         <DataTemplate x:DataType="x:String">
                             <RadioButton Content="{Binding .}"
                                          Value="{Binding .}"
-                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                          CheckedChanged="OnRadioButtonCheckedChanged"/>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
@@ -39,7 +39,7 @@
                     Text="{x:Static res:AppResources.abbrechen}"
                     FontAttributes="Bold"
                     BackgroundColor="Transparent" 
-                    TextColor="{DynamicResource Primary}"
+                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     Clicked="OnCancelClicked" />
         </Grid>
     </Grid>

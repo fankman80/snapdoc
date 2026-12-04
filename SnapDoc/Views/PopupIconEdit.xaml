@@ -114,7 +114,7 @@
                          MinimumValueDisplayFormat="{}{0:0} %"
                          LabelCalculation="*100"
                          LowerValue="{Binding IconScale}"
-                         MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                         MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                          MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}">
                     </controls:RangeSlider>
                     <controls:Switch x:Name="allowRotate"
@@ -172,7 +172,7 @@
                     x:Name="cancelButtonText"
                     Text="{x:Static res:AppResources.abbrechen}"
                     BackgroundColor="Transparent"
-                    TextColor="{DynamicResource Primary}"
+                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     Clicked="OnCancelClicked" />
             <Button Grid.Column="1"
                     x:Name="okButtonText"

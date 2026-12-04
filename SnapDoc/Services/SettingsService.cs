@@ -36,8 +36,7 @@ public partial class SettingsService : ObservableObject
         ["EBBE"] = new()
         {
             ["Primary"] = "#00b0ca",
-            ["PrimaryDark"] = "#00b0ca",
-            ["PrimaryDarkAccent"] = "#00b0ca",
+            ["PrimaryDark"] = "#1dc5de",
             ["Secondary"] = "#00b0ca",
             ["PrimaryAlpha"] = "#3300b0ca",
         },
@@ -45,7 +44,6 @@ public partial class SettingsService : ObservableObject
         {
             ["Primary"] = "#9f4bcc",
             ["PrimaryDark"] = "#c37de8",
-            ["PrimaryDarkAccent"] = "#c37de8",
             ["Secondary"] = "#9f4bcc",
             ["PrimaryAlpha"] = "#339f4bcc",
         },
@@ -53,7 +51,6 @@ public partial class SettingsService : ObservableObject
         {
             ["Primary"] = "#9c4e38",
             ["PrimaryDark"] = "#b8705c",
-            ["PrimaryDarkAccent"] = "#b8705c",
             ["Secondary"] = "#9c4e38",
             ["PrimaryAlpha"] = "#339c4e38",
         },
@@ -61,7 +58,6 @@ public partial class SettingsService : ObservableObject
         {
             ["Primary"] = "#32a852",
             ["PrimaryDark"] = "#52c771",
-            ["PrimaryDarkAccent"] = "#52c771",
             ["Secondary"] = "#32a852",
             ["PrimaryAlpha"] = "#3332a852",
         },
@@ -69,7 +65,6 @@ public partial class SettingsService : ObservableObject
         {
             ["Primary"] = "#e07a2d",
             ["PrimaryDark"] = "#ed9f64",
-            ["PrimaryDarkAccent"] = "#ed9f64",
             ["Secondary"] = "#e07a2d",
             ["PrimaryAlpha"] = "#33e07a2d",
         },
@@ -77,7 +72,6 @@ public partial class SettingsService : ObservableObject
         {
             ["Primary"] = "#fc03df",
             ["PrimaryDark"] = "#f763e6",
-            ["PrimaryDarkAccent"] = "#f763e6",
             ["Secondary"] = "#fc03df",
             ["PrimaryAlpha"] = "#33fc03df",
         }

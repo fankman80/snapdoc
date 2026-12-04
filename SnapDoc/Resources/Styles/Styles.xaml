@@ -50,7 +50,7 @@
     </Style>
 
     <Style x:Key="ToolButtonStyle" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
         <Setter Property="TextColor" Value="{DynamicResource PrimaryDarkText}" />
         <Setter Property="WidthRequest" Value="56" />
         <Setter Property="HeightRequest" Value="56" />
@@ -61,7 +61,7 @@
     </Style>
 
     <Style x:Key="ToolButtonStyleShadow" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{DynamicResource Primary}" />
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
         <Setter Property="TextColor" Value="{DynamicResource PrimaryDarkText}" />
         <Setter Property="WidthRequest" Value="56" />
         <Setter Property="HeightRequest" Value="56" />

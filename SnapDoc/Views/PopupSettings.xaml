@@ -24,7 +24,7 @@
                     MaximumValueDisplayFormat="{}max. {0:0} %"
                     LowerValue="{Binding PinMinScaleLimit, Mode=TwoWay}"
                     UpperValue="{Binding PinMaxScaleLimit, Mode=TwoWay}"
-                    MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                    MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
                 <!-- Lock Plan Rotation -->
@@ -168,19 +168,19 @@
                                          RadioButtonGroup.GroupName="PinPlaceModeGroup"
                                          RadioButtonGroup.SelectedValue="{Binding PinPlaceMode, Mode=TwoWay}">
                         <RadioButton Content="{x:Static res:AppResources.pin_in_die_bildmitte_setzen}"
-                                     BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}">
+                                     BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}">
                             <RadioButton.Value>
                                 <x:Int32>0</x:Int32>
                             </RadioButton.Value>
                         </RadioButton>
                         <RadioButton Content="{x:Static res:AppResources.pin_durch_antippen_setzen}"
-                                     BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}">
+                                     BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}">
                             <RadioButton.Value>
                                 <x:Int32>1</x:Int32>
                             </RadioButton.Value>
                         </RadioButton>
                         <RadioButton Content="{x:Static res:AppResources.pin_durch_gedrueckthalten_setzen}"
-                                     BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}">
+                                     BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}">
                             <RadioButton.Value>
                                 <x:Int32>2</x:Int32>
                             </RadioButton.Value>
@@ -195,31 +195,31 @@
                               RadioButtonGroup.GroupName="MapIconGroup"
                               RadioButtonGroup.SelectedValue="{Binding MapIcon, Mode=TwoWay}">
                             <RadioButton WidthRequest="30" MinimumWidthRequest="30" HorizontalOptions="Start"
-                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}">
+                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}">
                                 <RadioButton.Value>
                                     <x:Int32>0</x:Int32>
                                 </RadioButton.Value>
                             </RadioButton>
                             <RadioButton WidthRequest="30" MinimumWidthRequest="30" HorizontalOptions="Start"
-                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}">
+                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}">
                                 <RadioButton.Value>
                                     <x:Int32>1</x:Int32>
                                 </RadioButton.Value>
                             </RadioButton>
                             <RadioButton WidthRequest="30" MinimumWidthRequest="30" HorizontalOptions="Start"
-                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}">
+                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}">
                                 <RadioButton.Value>
                                     <x:Int32>2</x:Int32>
                                 </RadioButton.Value>
                             </RadioButton>
                             <RadioButton WidthRequest="30" MinimumWidthRequest="30" HorizontalOptions="Start"
-                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}">
+                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}">
                                 <RadioButton.Value>
                                     <x:Int32>3</x:Int32>
                                 </RadioButton.Value>
                             </RadioButton>
                             <RadioButton WidthRequest="30" MinimumWidthRequest="30" HorizontalOptions="Start"
-                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}">
+                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}">
                                 <RadioButton.Value>
                                     <x:Int32>4</x:Int32>
                                 </RadioButton.Value>
@@ -229,7 +229,7 @@
                         <HorizontalStackLayout Spacing="24" Margin="0,4,0,10">
                             <controls:SvgView 
                                 Source="customcolor.svg"
-                                TintColor="{DynamicResource Primary}"
+                                TintColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                 TargetHexColor="#999999"
                                 HorizontalOptions="Start"
                                 WidthRequest="30"
@@ -276,7 +276,7 @@
                             TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0:0} %"
                             LowerValue="{Binding MapIconSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                             MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}">
                         </controls:RangeSlider>
                     </VerticalStackLayout>
@@ -315,7 +315,7 @@
                                 TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                                 MinimumValueDisplayFormat="{}{0:0} DPI"
                                 LowerValue="{Binding PdfFullViewDpi}"
-                                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                 MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
                         <Grid ColumnDefinitions="Auto,*"
                               RowDefinitions="Auto,Auto,Auto,Auto">

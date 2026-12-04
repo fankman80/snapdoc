@@ -1466,4 +1466,7 @@ Do you want to replace the existing template?</value>
   <data name="onedrive" xml:space="preserve">
     <value>OneDrive</value>
   </data>
+  <data name="standort_neue_pins" xml:space="preserve">
+    <value>Capture location automatically for new pins</value>
+  </data>
 </root>

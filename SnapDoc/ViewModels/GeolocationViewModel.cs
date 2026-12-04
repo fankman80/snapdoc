@@ -51,12 +51,16 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
         get => SettingsService.Instance.IsGpsActive;
         set
         {
-            if (SettingsService.Instance.IsGpsActive == value) return;
+            if (SettingsService.Instance.IsGpsActive == value)
+                return;
+
             SettingsService.Instance.IsGpsActive = value;
             OnPropertyChanged();
             UpdateGPSButtonIcon();
+
             SettingsService.Instance.SaveSettings();
-            if (!value) StopRefinements();
+            if (!value)
+                StopRefinements();
         }
     }
 
@@ -105,7 +109,6 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
             }
             return;
         }
-
         IsGpsActive = true;
     }
 
@@ -135,10 +138,14 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
     /// <summary>True, wenn Erfassung aktiv, Berechtigung vorhanden und System-Ortung an.</summary>
     public async Task<bool> EnsureReadyAsync()
     {
-        if (!IsGpsActive) return false;
+        if (!IsGpsActive)
+            return false;
+
         try
         {
-            if (!await EnsurePermissionAsync()) return false;
+            if (!await EnsurePermissionAsync())
+                return false;
+
             if (!await IsSystemGpsEnabledAsync())
             {
                 HandleSystemGpsDisabled();
@@ -177,7 +184,9 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
 
     public void HandleSystemGpsDisabled()
     {
-        if (!IsGpsActive) return;
+        if (!IsGpsActive)
+            return;
+
         IsGpsActive = false; // stoppt auch laufende Nachführungen
         MainThread.BeginInvokeOnMainThread(async () =>
         {
@@ -214,39 +223,31 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
     public async Task<Location> WaitForFixAsync(CancellationToken ct = default)
     {
 #if WINDOWS
-    try
-    {
-        var request = new GeolocationRequest(
-            GeolocationAccuracy.Medium,
-            TimeSpan.FromSeconds(SettingsService.Instance.GpsResponseTimeOut));
-
-        var location = await Geolocation.Default.GetLocationAsync(request, ct);
-
-        Debug.WriteLine(
-            $"Windows-Standort: {location?.Latitude}, {location?.Longitude}, Genauigkeit: {location?.Accuracy} m");
-
-        return location;
-    }
-    catch (Exception ex)
-    {
-        Debug.WriteLine($"Windows-Standortfehler: {ex}");
-        return null;
-    }
-#else
-        var tcs = new TaskCompletionSource<Location>(
-            TaskCreationOptions.RunContinuationsAsynchronously);
-
-        AddRefinement(loc =>
+        try
         {
-            tcs.TrySetResult(loc);
-            return false;
-        }, double.MaxValue);
+            var request = new GeolocationRequest(
+                GeolocationAccuracy.Medium,
+                TimeSpan.FromSeconds(SettingsService.Instance.GpsResponseTimeOut));
+
+            var location = await Geolocation.Default.GetLocationAsync(request, ct);
+
+            Debug.WriteLine($"Windows-Standort: {location?.Latitude}, {location?.Longitude}, Genauigkeit: {location?.Accuracy} m");
+
+            return IsUsable(location, TimeSpan.FromSeconds(SettingsService.Instance.GpsMaxCacheAge)) ? location : null;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Windows-Standortfehler: {ex}");
+            return null;
+        }
+#else
+        var tcs = new TaskCompletionSource<Location>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        AddRefinement(loc => { tcs.TrySetResult(loc); return false; }, double.MaxValue);
 
         try
         {
-            var timeout = TimeSpan.FromSeconds(
-                SettingsService.Instance.GpsResponseTimeOut);
-
+            var timeout = TimeSpan.FromSeconds(SettingsService.Instance.GpsResponseTimeOut);
             return await tcs.Task.WaitAsync(timeout, ct);
         }
         catch (TimeoutException) { return null; }
@@ -255,21 +256,19 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
     }
 
     /// <summary>
-    /// Startet die Nachführung. Der Callback wird auf dem MainThread bei jeder
-    /// genaueren Position aufgerufen; Rückgabe false = Nachführung abbrechen.
+    /// Startet eine zeitlich begrenzte Nachführung.
+    /// Der Callback läuft auf dem MainThread.
+    /// Rückgabe false = Nachführung abbrechen.
     /// </summary>
     public void StartRefinement(Func<Location, bool> onImproved, double? currentAccuracy)
     {
-#if WINDOWS
-    return;
-#else
-        if (!IsGpsActive || onImproved == null) return;
-        if (currentAccuracy is double acc &&
-            acc <= SettingsService.Instance.GpsTargetAccuracy)
+        if (!IsGpsActive || onImproved == null)
+            return;
+
+        if (currentAccuracy is double acc && acc <= SettingsService.Instance.GpsTargetAccuracy)
             return;
 
         AddRefinement(onImproved, currentAccuracy ?? double.MaxValue);
-#endif
     }
 
     /// <summary>
@@ -282,8 +281,7 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
         if (loc?.Accuracy is not double acc || acc <= 0)
             return PinGeoUpdate.NotBetter;
 
-        if (!SyncOps.TryGetLivePlan(planId, out var plan) ||
-            !SyncOps.TryGetLivePin(plan, pinId, out var pin))
+        if (!SyncOps.TryGetLivePlan(planId, out var plan) || !SyncOps.TryGetLivePin(plan, pinId, out var pin))
             return PinGeoUpdate.Abort;
 
         var current = pin.GeoLocation;
@@ -320,15 +318,27 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
     private void AddRefinement(Func<Location, bool> onImproved, double bestAccuracy)
     {
         bool start;
+
         lock (_sync)
         {
             var until = DateTime.UtcNow.AddSeconds(SettingsService.Instance.GpsRefineWindow);
             _refinements.Add(new Refinement(onImproved, bestAccuracy, until));
+
             start = !_burstRunning;
             _burstRunning = true;
         }
+
         if (start)
-            MainThread.BeginInvokeOnMainThread(async () => await RunBurstAsync());
+        {
+            MainThread.BeginInvokeOnMainThread(async () =>
+            {
+#if WINDOWS
+                await RunWindowsBurstAsync();
+#else
+                await RunBurstAsync();
+#endif
+            });
+        }
     }
 
     private void StopRefinements()
@@ -389,6 +399,91 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
         }
     }
 
+#if WINDOWS
+    private async Task RunWindowsBurstAsync()
+    {
+        try
+        {
+            while (IsGpsActive)
+            {
+                DateTime untilUtc;
+
+                lock (_sync)
+                {
+                    var now = DateTime.UtcNow;
+
+                    _refinements.RemoveAll(
+                        r => r.UntilUtc <= now);
+
+                    if (_refinements.Count == 0)
+                        break;
+
+                    untilUtc = _refinements.Max(
+                        r => r.UntilUtc);
+                }
+
+                var remaining = untilUtc - DateTime.UtcNow;
+
+                if (remaining <= TimeSpan.Zero)
+                    break;
+
+                try
+                {
+                    var timeout = TimeSpan.FromSeconds(SettingsService.Instance.GpsResponseTimeOut);
+
+                    if (timeout <= TimeSpan.Zero)
+                        break;
+
+                    if (timeout > remaining)
+                        timeout = remaining;
+
+                    using var cts = new CancellationTokenSource(timeout);
+                    var request = new GeolocationRequest(GeolocationAccuracy.Best, timeout);
+                    var location = await Geolocation.Default.GetLocationAsync(request, cts.Token);
+
+                    if (location != null)
+                        ProcessLocation(location);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Zeitlimit der einzelnen Messung erreicht.
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Windows-GPS-Nachführung: {ex}");
+                }
+
+                lock (_sync)
+                {
+                    if (_refinements.Count == 0)
+                        break;
+                }
+
+                // Kurze Pause zwischen den Messungen.
+                await Task.Delay(1000);
+            }
+        }
+        finally
+        {
+            bool restart;
+
+            lock (_sync)
+            {
+                var now = DateTime.UtcNow;
+                _refinements.RemoveAll(r => r.UntilUtc <= now);
+                _burstRunning = false;
+                restart = IsGpsActive && _refinements.Count > 0;
+
+                if (restart)
+                    _burstRunning = true;
+            }
+
+            if (restart)
+                MainThread.BeginInvokeOnMainThread(async () => await RunWindowsBurstAsync());
+        }
+    }
+#endif
+
     private void OnLocationChanged(object sender, GeolocationLocationChangedEventArgs e)
     {
         if (!MainThread.IsMainThread)
@@ -396,23 +491,43 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
             MainThread.BeginInvokeOnMainThread(() => OnLocationChanged(sender, e));
             return;
         }
+        ProcessLocation(e.Location);
+    }
 
-        var loc = e.Location;
-        if (loc?.Accuracy is not double acc || !double.IsFinite(acc) || acc <= 0)
+    private void ProcessLocation(Location loc)
+    {
+        if (!MainThread.IsMainThread)
+        {
+            MainThread.BeginInvokeOnMainThread( () => ProcessLocation(loc));
+            return;
+        }
+
+        if (loc?.Accuracy is not double acc || !double.IsFinite(acc) || acc <= 0) return;
+
+        LastKnownLocation = loc;
+
+        if (acc > SettingsService.Instance.GpsMaxAcceptAccuracy)
             return;
 
-        LastKnownLocation = loc; // immer die neueste, nicht die "beste" (Bewegung!)
-
-        if (acc > SettingsService.Instance.GpsMaxAcceptAccuracy) return;
         double target = SettingsService.Instance.GpsTargetAccuracy;
 
         List<Refinement> due;
-        lock (_sync) due = [.. _refinements.Where(r => acc < r.BestAccuracy)];
+
+        lock (_sync)
+        {
+            var now = DateTime.UtcNow;
+            _refinements.RemoveAll(r => r.UntilUtc <= now);
+            due = [.. _refinements.Where(r => acc < r.BestAccuracy)];
+        }
 
         foreach (var r in due)
         {
             bool keep;
-            try { keep = r.OnImproved(loc); }
+
+            try
+            {
+                keep = r.OnImproved(loc);
+            }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Pin-Nachführung: {ex.Message}");
@@ -421,7 +536,11 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
 
             lock (_sync)
             {
+                if (!_refinements.Contains(r))
+                    continue;
+
                 r.BestAccuracy = acc;
+
                 if (!keep || acc <= target)
                     _refinements.Remove(r);
             }

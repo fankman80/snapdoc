@@ -5,7 +5,7 @@
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
              BackgroundColor="DimGrey"
-             Shell.TitleColor="{DynamicResource PrimaryDark}"
+             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              SafeAreaEdges="None"
              x:Class="SnapDoc.Views.NewPage"
@@ -18,7 +18,7 @@
             <Setter Property="FontFamily" Value="MaterialOutlined" />
             <Setter Property="FontSize" Value="24" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="TextColor" Value="{DynamicResource PrimaryDark}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="VerticalOptions" Value="Center" />
         </Style>
@@ -34,10 +34,10 @@
                   IsVisible="{Binding IsToolButtonsVisible, Source={x:Reference ThisPage}, Converter={StaticResource InvertedBoolConverter}}">
                 <local:BorderlessEntry Grid.Column="0"
                        Text="{Binding Title, Source={x:Reference ThisPage}}"
-                       TextColor="{DynamicResource PrimaryDark}"
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                        FontFamily="{x:StaticResource AppFontFamily}"
                        Placeholder="{x:Static res:AppResources.titel_eingeben}"
-                       PlaceholderColor="{DynamicResource PrimaryDark}"
+                       PlaceholderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                        IsSpellCheckEnabled="False"
                        Background="Transparent"
                        BackgroundColor="Transparent"
@@ -65,7 +65,7 @@
 
                 <Label Grid.Column="0"
                        Text="{Binding Title, Source={x:Reference ThisPage}}"
-                       TextColor="{DynamicResource PrimaryDark}"
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                        FontSize="18"
                        LineBreakMode="TailTruncation"
                        VerticalOptions="Center">
@@ -147,7 +147,7 @@
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnFullScreenButtonClicked" />
                 </Grid.GestureRecognizers>
-                <Border BackgroundColor="{DynamicResource Primary}"
+                <Border BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                         StrokeThickness="0"
                         HeightRequest="60"
                         VerticalOptions="End"
@@ -182,7 +182,7 @@
                 <Button x:Name="SizeModeBtn"
                         FontSize="{OnPlatform 38, iOS=34}"
                         FontFamily="MaterialOutlined"
-                        TextColor="{DynamicResource Primary}"
+                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                         BackgroundColor="{DynamicResource PrimaryDarkText}"
                         HeightRequest="50"
                         WidthRequest="50"
@@ -210,7 +210,7 @@
                        TextColor="{DynamicResource PrimaryDarkText}"
                        Margin="88,0,0,104"
                        ZIndex="10001"/>
-                <Border BackgroundColor="{DynamicResource Primary}"
+                <Border BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                         StrokeThickness="0"
                         HeightRequest="60"
                         VerticalOptions="End"
@@ -236,7 +236,7 @@
                 <Button x:Name="RotateModeBtn"
                         FontSize="{OnPlatform 38, iOS=34}"
                         FontFamily="MaterialOutlined"
-                        TextColor="{DynamicResource Primary}"
+                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                         BackgroundColor="{DynamicResource PrimaryDarkText}"
                         HeightRequest="50"
                         WidthRequest="50"
@@ -265,7 +265,7 @@
                     <Label x:Name="DegreesLabel"
                            Text="0°"
                            FontSize="16"
-                           TextColor="{DynamicResource Primary}"
+                           TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                            VerticalOptions="Center"
                            HorizontalOptions="Center"
                            VerticalTextAlignment="Center"
@@ -286,7 +286,7 @@
                     ZIndex="1000000"
                     Margin="16"
                     Padding="0"
-                    BackgroundColor="{DynamicResource Primary}"
+                    BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     StrokeThickness="0"
                     StrokeShape="RoundRectangle 8"
                     AbsoluteLayout.LayoutBounds="1, 0, AutoSize, AutoSize"

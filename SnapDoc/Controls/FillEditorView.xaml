@@ -17,7 +17,7 @@
             <Setter Property="TextColor" Value="#9E9E9E" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="ValueFontSize" Value="12" />
-            <Setter Property="MinimumTrackColor" Value="{DynamicResource PrimaryDarkAccent}" />
+            <Setter Property="MinimumTrackColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
             <Setter Property="MaximumTrackColor" Value="Gray" />
         </Style>
     </ContentView.Resources>
@@ -43,7 +43,7 @@
                          BorderColorOff="Transparent"
                          KnobColorOn="White"
                          KnobColorOff="White"
-                         SwitchColorOn="{DynamicResource PrimaryDark}"
+                         SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                          SwitchColorOff="Gray" />
 
         <VerticalStackLayout IsVisible="{Binding IsHatchEffect}" Spacing="4">
@@ -65,7 +65,7 @@
                         Clicked="FlipRotationAngleClick">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="MaterialOutlined"
-                                         Color="{DynamicResource PrimaryDarkAccent}"
+                                         Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                          Glyph="{x:Static local:MaterialIcons.Flip}" />
                     </Button.ImageSource>
                 </Button>

@@ -28,7 +28,7 @@
                     Text="{x:Static local:MaterialIcons.Save}"
                     FontFamily="MaterialOutlined"
                     FontSize="24"
-                    TextColor="{DynamicResource Primary}"
+                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     BackgroundColor="Transparent"
                     VerticalOptions="Center"
                     Clicked="OnAddClicked"/>

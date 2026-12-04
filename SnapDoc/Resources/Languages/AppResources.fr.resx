@@ -1466,4 +1466,7 @@ Voulez-vous remplacer le modèle existant ?</value>
   <data name="onedrive" xml:space="preserve">
     <value>OneDrive</value>
   </data>
+  <data name="standort_neue_pins" xml:space="preserve">
+    <value>Enregistrer automatiquement la position des nouveaux repères</value>
+  </data>
 </root>

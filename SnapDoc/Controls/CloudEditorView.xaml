@@ -13,7 +13,7 @@
                          BorderColorOff="Transparent"
                          KnobColorOn="White"
                          KnobColorOff="White"
-                         SwitchColorOn="{DynamicResource Primary}"
+                         SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                          SwitchColorOff="Gray" />
 
         <!-- Parameter (nur aktiv, wenn die Wolke eingeschaltet ist) -->
@@ -32,7 +32,7 @@
                                   ValueFontSize="12"
                                   MinimumValueDisplayFormat="{}{0} px"
                                   LowerValue="{Binding CloudRadius}"
-                                  MinimumTrackColor="{DynamicResource PrimaryDarkAccent}"
+                                  MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                   MaximumTrackColor="Gray" />
 
             <controls:RangeSlider LabelText="{x:Static res:AppResources.wolken_ueberschneidung}"
@@ -43,7 +43,7 @@
                                   ValueFontSize="12"
                                   MinimumValueDisplayFormat="{}{0}°"
                                   LowerValue="{Binding CloudInciseDeg}"
-                                  MinimumTrackColor="{DynamicResource PrimaryDarkAccent}"
+                                  MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                   MaximumTrackColor="Gray" />
         </VerticalStackLayout>
     </VerticalStackLayout>

@@ -700,24 +700,7 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
 
             if (quick != null)
                 GeolocationViewModel.ApplyToPin(pinPlanId, pinId, quick);
-
-#if WINDOWS
-        // Windows unterstützt hier keine laufende Nachführung.
-        // Deshalb bei fehlendem Sofortwert aktiv eine Position abfragen.
-        if (quick == null)
-        {
-            var location = await geoViewModel.WaitForFixAsync();
-
-            if (location != null)
-            {
-                GeolocationViewModel.ApplyToPin(
-                    pinPlanId, pinId, location);
-            }
-        }
-#else
-            // Android / iOS: kurze Nachführung für höhere Genauigkeit.
-            geoViewModel.StartRefinement(loc => GeolocationViewModel.ApplyToPin( pinPlanId, pinId, loc) != PinGeoUpdate.Abort, quick?.Accuracy);
-#endif
+            geoViewModel.StartRefinement(loc => GeolocationViewModel.ApplyToPin(pinPlanId, pinId, loc) != PinGeoUpdate.Abort, quick?.Accuracy);
         }
         catch (Exception ex)
         {

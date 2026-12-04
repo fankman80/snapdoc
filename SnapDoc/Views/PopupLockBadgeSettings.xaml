@@ -23,7 +23,7 @@
                 MinimumValueDisplayFormat="{}{0:0} %"
                 LabelCalculation="*100"
                 LowerValue="{Binding LockIconOffset}"
-                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                 MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
             <controls:RangeSlider
@@ -36,7 +36,7 @@
                 TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                 MinimumValueDisplayFormat="{}{0}"
                 LowerValue="{Binding LockIconSize}"
-                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                 MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
             <controls:RangeSlider
@@ -50,7 +50,7 @@
                 MinimumValueDisplayFormat="{}{0:0} %"
                 LabelCalculation="*0.3921"
                 LowerValue="{Binding LockIconOpacity}"
-                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                 MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
             <Grid ColumnDefinitions="*,*">
@@ -58,7 +58,7 @@
                         x:Name="cancelButtonText"
                         Text="{x:Static res:AppResources.abbrechen}"
                         BackgroundColor="Transparent"
-                        TextColor="{DynamicResource Primary}"
+                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                         Clicked="OnCancelClicked" />
                 <Button Grid.Column="1"
                         x:Name="okButtonText"

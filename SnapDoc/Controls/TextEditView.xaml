@@ -35,7 +35,7 @@
             <Setter Property="TextColor" Value="#9E9E9E" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="ValueFontSize" Value="12" />
-            <Setter Property="MinimumTrackColor" Value="{DynamicResource Primary}" />
+            <Setter Property="MinimumTrackColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
             <Setter Property="MaximumTrackColor" Value="{StaticResource EdTrack}" />
         </Style>
     </ContentView.Resources>
@@ -60,7 +60,7 @@
                     <DataTrigger TargetType="Button" Binding="{Binding FontAlignment}"
                                  Value="{x:Static local:RectangleTextAlignment.Left}">
                         <Setter Property="BackgroundColor" Value="{StaticResource EdActiveBg}" />
-                        <Setter Property="BorderColor" Value="{DynamicResource Primary}" />
+                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
@@ -76,7 +76,7 @@
                     <DataTrigger TargetType="Button" Binding="{Binding FontAlignment}"
                                  Value="{x:Static local:RectangleTextAlignment.Center}">
                         <Setter Property="BackgroundColor" Value="{StaticResource EdActiveBg}" />
-                        <Setter Property="BorderColor" Value="{DynamicResource Primary}" />
+                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
@@ -92,7 +92,7 @@
                     <DataTrigger TargetType="Button" Binding="{Binding FontAlignment}"
                                  Value="{x:Static local:RectangleTextAlignment.Right}">
                         <Setter Property="BackgroundColor" Value="{StaticResource EdActiveBg}" />
-                        <Setter Property="BorderColor" Value="{DynamicResource Primary}" />
+                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
@@ -110,7 +110,7 @@
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsBold}" Value="True">
                         <Setter Property="BackgroundColor" Value="{StaticResource EdActiveBg}" />
-                        <Setter Property="BorderColor" Value="{DynamicResource Primary}" />
+                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
@@ -125,7 +125,7 @@
                 <Button.Triggers>
                     <DataTrigger TargetType="Button" Binding="{Binding IsItalic}" Value="True">
                         <Setter Property="BackgroundColor" Value="{StaticResource EdActiveBg}" />
-                        <Setter Property="BorderColor" Value="{DynamicResource Primary}" />
+                        <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                     </DataTrigger>
                 </Button.Triggers>
             </Button>
@@ -139,7 +139,7 @@
                          HorizontalOptions="Start" VerticalOptions="Center"
                          BorderColorOff="Transparent"
                          KnobColorOn="White" KnobColorOff="White"
-                         SwitchColorOn="{DynamicResource Primary}"
+                         SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                          SwitchColorOff="{StaticResource EdTrack}" />
 
         <!-- Randabstand (nur bei Auto) -->

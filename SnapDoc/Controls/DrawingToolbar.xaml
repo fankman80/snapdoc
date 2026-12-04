@@ -107,7 +107,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveSheet}" Value="Pen">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -126,7 +126,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveSheet}" Value="Fill">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -146,7 +146,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveSheet}" Value="Text">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -165,7 +165,7 @@
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
                                 </DataTrigger>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveSheet}" Value="Cloud">
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -195,7 +195,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveTool}" Value="Rect">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -211,7 +211,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveTool}" Value="Oval">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -227,7 +227,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveTool}" Value="Poly">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -243,7 +243,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveTool}" Value="Arrow">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>
@@ -259,7 +259,7 @@
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding ActiveTool}" Value="Free">
                                     <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
-                                    <Setter Property="Stroke" Value="{DynamicResource Primary}" />
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                                 </DataTrigger>
                             </Border.Triggers>
                             <Border.GestureRecognizers>

@@ -3,7 +3,7 @@
              xmlns:controls="clr-namespace:SnapDoc.Controls"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
-             Shell.TitleColor="{DynamicResource PrimaryDark}"
+             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
              SafeAreaEdges="None"
@@ -18,7 +18,7 @@
               VerticalOptions="Center">
             <Label Grid.Column="0"
                    Text="{Binding Title, Source={x:Reference Name=ThisPage}}"
-                   TextColor="{DynamicResource PrimaryDark}"
+                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                    BackgroundColor="Transparent"
                    FontSize="18"
                    VerticalOptions="Center"
@@ -27,7 +27,7 @@
                     Text="{x:Static local:MaterialIcons.Recenter}"
                     FontSize="24"
                     Padding="0"
-                    TextColor="{DynamicResource PrimaryDark}"
+                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     Background="Transparent"
                     FontFamily="MaterialOutlined"
                     VerticalOptions="Center"
@@ -38,7 +38,7 @@
                     Text="{x:Static local:MaterialIcons.More_vert}"
                     FontSize="24"
                     Padding="0"
-                    TextColor="{DynamicResource PrimaryDark}"
+                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     Background="Transparent"
                     FontFamily="MaterialOutlined"
                     VerticalOptions="Center"
@@ -111,7 +111,7 @@
                                FontSize="30"
                                HorizontalOptions="Center"
                                VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}" />
+                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                     </Border>
 
                     <!-- Galerie: horizontal -->
@@ -182,7 +182,7 @@
                             Clicked="ZoomToWebPinClicked">
                         <Button.ImageSource>
                             <FontImageSource FontFamily="MaterialOutlined"
-                                             Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                             Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                              Glyph="{x:Static local:MaterialIcons.Globe_location_pin}" />
                         </Button.ImageSource>
                     </Button>
@@ -227,7 +227,7 @@
                                 Text="{x:Static local:MaterialIcons.Edit_note}"
                                 FontSize="35"
                                 FontFamily="MaterialOutlined"
-                                TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                 BackgroundColor="Transparent"
                                 VerticalOptions="Center"
                                 ToolTipProperties.Text="{x:Static res:AppResources.text_bearbeiten}"
@@ -242,7 +242,7 @@
                                FontSize="26"
                                FontFamily="MaterialOutlined"
                                VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                BackgroundColor="Transparent"
                                Text="{x:Static local:MaterialIcons.File_export}" />
                         <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
@@ -270,7 +270,7 @@
                                FontSize="26"
                                FontFamily="MaterialOutlined"
                                VerticalOptions="Center"
-                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                BackgroundColor="Transparent"
                                Text="{x:Static local:MaterialIcons.Lock}" />
                         <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">

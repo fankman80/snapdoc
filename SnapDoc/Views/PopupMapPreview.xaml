@@ -18,7 +18,7 @@
                 <Button Grid.Column="0"
                         Text="{x:Static res:AppResources.abbrechen}"
                         BackgroundColor="Transparent"
-                        TextColor="{DynamicResource Primary}"
+                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                         Clicked="OnRejectClicked"/>
                 <Button Grid.Column="1"
                         Text="{x:Static res:AppResources.uebernehmen}"

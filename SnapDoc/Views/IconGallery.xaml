@@ -7,7 +7,7 @@
              xmlns:local="clr-namespace:SnapDoc"
              x:Name="ThisPage"
              x:Class="SnapDoc.Views.IconGallery"
-             Shell.TitleColor="{DynamicResource PrimaryDark}"
+             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
              SafeAreaEdges="None"
@@ -20,7 +20,7 @@
             <Label Grid.Column="0"
                    x:DataType="views:IconGallery"
                    Text="{Binding Title, Source={x:Reference Name=ThisPage}}"
-                   TextColor="{DynamicResource PrimaryDark}"
+                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                    BackgroundColor="Transparent"
                    FontSize="18"
                    VerticalOptions="Center"
@@ -31,7 +31,7 @@
                     Padding="0"
                     WidthRequest="44"
                     HeightRequest="44"
-                    TextColor="{DynamicResource PrimaryDark}"
+                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     BackgroundColor="Transparent"
                     FontFamily="MaterialOutlined"
                     VerticalOptions="Center"
@@ -44,7 +44,7 @@
                     Padding="0"
                     WidthRequest="44"
                     HeightRequest="44"
-                    TextColor="{DynamicResource PrimaryDark}"
+                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     BackgroundColor="Transparent"
                     FontFamily="MaterialOutlined"
                     VerticalOptions="Center"
@@ -94,7 +94,7 @@
                                    Text="{x:Static local:MaterialIcons.Bookmark_star}"
                                    FontFamily="MaterialOutlined"
                                    FontSize="26"
-                                   TextColor="{DynamicResource Primary}"
+                                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                    VerticalOptions="Center"/>
                             <!-- Pin-Farbe -->
                             <Border Grid.Column="3"
@@ -181,7 +181,7 @@
                         Clicked="OnSortDirectionClicked">
                     <Button.ImageSource>
                         <FontImageSource FontFamily="MaterialOutlined"
-                                         Color="{DynamicResource Primary}"
+                                         Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                          Glyph="{x:Static local:MaterialIcons.Sort}" />
                     </Button.ImageSource>
                 </Button>

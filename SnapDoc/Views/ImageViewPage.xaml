@@ -6,7 +6,7 @@
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
              BackgroundColor="DimGrey"
-             Shell.TitleColor="{DynamicResource Primary}"
+             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              SafeAreaEdges="None"
              x:Class="SnapDoc.Views.ImageViewPage"
@@ -18,7 +18,7 @@
             <Setter Property="FontFamily" Value="MaterialOutlined" />
             <Setter Property="FontSize" Value="24" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="TextColor" Value="{DynamicResource Primary}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="VerticalOptions" Value="Center" />
         </Style>
@@ -34,7 +34,7 @@
                   VerticalOptions="Center">
                 <Label Grid.Column="0"
                        Text="{Binding Title, Source={x:Reference ThisPage}}"
-                       TextColor="{DynamicResource Primary}"
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                        FontSize="18"
                        VerticalOptions="Center" />
                 <Button Grid.Column="1"
@@ -63,7 +63,7 @@
                   VerticalOptions="Center">
                 <Label Grid.Column="0"
                        Text="{Binding Title, Source={x:Reference ThisPage}}"
-                       TextColor="{DynamicResource Primary}"
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                        FontSize="18"
                        VerticalOptions="Center" />
                 <Button Grid.Column="1"

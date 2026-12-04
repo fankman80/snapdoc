@@ -20,9 +20,9 @@
                 <VerticalStackLayout Grid.Column="1" Spacing="4">
                     <HorizontalStackLayout Spacing="0">
                         <Label Text="{x:Static res:AppResources.bezeichnung}" FontSize="12"
-                               TextColor="{DynamicResource Primary}"/>
+                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
                         <Label Text=":" FontSize="12"
-                               TextColor="{DynamicResource Primary}"/>
+                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
                     </HorizontalStackLayout>
                     <local:BorderlessEntry Text="{Binding Pin.PinName}" FontFamily="{x:StaticResource AppFontFamily}" FontSize="12"/>
                 </VerticalStackLayout>
@@ -30,29 +30,29 @@
             
             <!-- Trennlinie -->
             <BoxView Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="4"
-                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                      HeightRequest="1"
                      Margin="0,2,0,2"/>
             
             <HorizontalStackLayout Spacing="0">
                 <Label Text="{x:Static res:AppResources.standort}" FontSize="12"
-                       TextColor="{DynamicResource Primary}"/>
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
                 <Label Text=":" FontSize="12"
-                       TextColor="{DynamicResource Primary}"/>
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
             </HorizontalStackLayout>
             <local:BorderlessEntry Text="{Binding Pin.PinLocation}" FontFamily="{x:StaticResource AppFontFamily}" FontSize="12"/>
 
             <!-- Trennlinie -->
             <BoxView Grid.Column="1" Grid.Row="2" Grid.ColumnSpan="4"
-                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                      HeightRequest="1"
                      Margin="0,2,0,2"/>
 
             <HorizontalStackLayout Spacing="0">
                 <Label Text="{x:Static res:AppResources.beschreibung}" FontSize="12"
-                       TextColor="{DynamicResource Primary}"/>
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
                 <Label Text=":" FontSize="12"
-                       TextColor="{DynamicResource Primary}"/>
+                       TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
             </HorizontalStackLayout>
             <local:BorderlessEditor Text="{Binding Pin.PinDesc}" FontFamily="{x:StaticResource AppFontFamily}" FontSize="12" Margin="0,0,0,16"/>
 

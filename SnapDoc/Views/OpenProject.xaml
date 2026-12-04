@@ -3,7 +3,7 @@
              xmlns:services="clr-namespace:SnapDoc.Services"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
-             Shell.TitleColor="{DynamicResource PrimaryDark}"
+             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
              SafeAreaEdges="None"
@@ -17,7 +17,7 @@
             <Label Grid.Column="0"
                    x:DataType="views:OpenProject"
                    Text="{Binding Title, Source={x:Reference Name=ThisPage}}"
-                   TextColor="{DynamicResource PrimaryDark}"
+                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                    BackgroundColor="Transparent"
                    FontSize="18"
                    VerticalOptions="Center"
@@ -26,7 +26,7 @@
                     Text="{x:Static local:MaterialIcons.Add}"
                     FontSize="24"
                     Padding="0"
-                    TextColor="{DynamicResource PrimaryDark}"
+                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                     BackgroundColor="Transparent"
                     FontFamily="MaterialOutlined"
                     VerticalOptions="Center"
@@ -122,7 +122,7 @@
                                         <Label Text="{x:Static local:MaterialIcons.Cloud}"
                                                FontSize="14"
                                                FontFamily="MaterialOutlined"
-                                               TextColor="{DynamicResource Primary}"
+                                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                                HorizontalOptions="Center"
                                                VerticalOptions="Center"/>
                                     </Border>
@@ -161,7 +161,7 @@
                                             FontSize="26"
                                             FontFamily="MaterialOutlined"
                                             BackgroundColor="Transparent"
-                                            TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                            TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                             ToolTipProperties.Text="{x:Static res:AppResources.weitere_optionen}"
                                             Clicked="OnItemMoreClicked">
                                         <VisualStateManager.VisualStateGroups>
@@ -228,7 +228,7 @@
                                      VerticalOptions="Fill"
                                      InputTransparent="True"
                                      IsVisible="{Binding IsActive}"
-                                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"/>
+                                     Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
                         </Grid>
                     </Border>
                 </DataTemplate>

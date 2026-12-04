@@ -6,7 +6,7 @@
              xmlns:controls="clr-namespace:SnapDoc.Controls"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              xmlns:local="clr-namespace:SnapDoc"
-             Shell.TitleColor="{DynamicResource PrimaryDark}"
+             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
              SafeAreaEdges="None"
@@ -19,7 +19,7 @@
         <HorizontalStackLayout Spacing="0">
             <Label x:DataType="views:ExportSettings"
                    Text="{Binding Title, Source={x:Reference Name=ThisPage}}"
-                   TextColor="{DynamicResource PrimaryDark}"
+                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                    BackgroundColor="Transparent"
                    FontSize="18"
                    VerticalOptions="Center"
@@ -68,7 +68,7 @@
                                     <FontImageSource
                                         FontFamily="MaterialOutlined"
                                         Size="24"
-                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                         Glyph="{x:Static local:MaterialIcons.Help}"/>
                                 </Button.ImageSource>
                             </Button>
@@ -82,7 +82,7 @@
                                     <FontImageSource
                                         FontFamily="MaterialOutlined"
                                         Size="24"
-                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                         Glyph="{x:Static local:MaterialIcons.Note_add}"/>
                                 </Button.ImageSource>
                             </Button>
@@ -96,7 +96,7 @@
                                     <FontImageSource
                                         FontFamily="MaterialOutlined"
                                         Size="24"
-                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                        Color="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                         Glyph="{x:Static local:MaterialIcons.File_save}"/>
                                 </Button.ImageSource>
                             </Button>
@@ -216,7 +216,7 @@
                             TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0} px"
                             LowerValue="{Binding MaxFotoExportSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                             MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
                         <!-- Maximale Planabmessung -->
@@ -231,7 +231,7 @@
                             TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0} px"
                             LowerValue="{Binding MaxPlanExportSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                             MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
                         <!-- Größe der Pinbeschriftung -->
@@ -245,7 +245,7 @@
                             TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0:0.#} pt"
                             LowerValue="{Binding PinLabelFontSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                             MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
                         <!-- Größe des Pin-Icons -->
@@ -260,7 +260,7 @@
                             TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0:0.#} mm"
                             LowerValue="{Binding PinExportSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                             MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
                         <!-- Zuschnitt der Positionsbilder -->
@@ -275,7 +275,7 @@
                             TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             MinimumValueDisplayFormat="{}{0:0} pt"
                             LowerValue="{Binding PinPosCropExportSize}"
-                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                            MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                             MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
                     </VerticalStackLayout>
                 </Border>

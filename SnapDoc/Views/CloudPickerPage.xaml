@@ -4,7 +4,7 @@
              xmlns:controls="clr-namespace:SnapDoc.Controls"
              xmlns:local="clr-namespace:SnapDoc"
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
-             Shell.TitleColor="{DynamicResource PrimaryDark}"
+             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
              Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
              SafeAreaEdges="None"
@@ -15,7 +15,7 @@
     <Shell.TitleView>
         <HorizontalStackLayout Spacing="0">
             <Label Text="{Binding Title, Source={x:Reference ThisPage}}"
-                   TextColor="{DynamicResource PrimaryDark}"
+                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                    Background="Transparent"
                    BackgroundColor="Transparent"
                    FontSize="18"
@@ -45,7 +45,7 @@
                         FontFamily="MaterialOutlined"
                         Text="{x:Static local:MaterialIcons.Info}"
                         FontSize="24"
-                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                         VerticalOptions="Center" />
                 <Label Grid.Column="1"
                         x:DataType="views:CloudPickerPage"
@@ -124,7 +124,7 @@
                                    Text="{Binding Icon}"
                                    FontFamily="MaterialOutlined"
                                    FontSize="28"
-                                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDarkAccent}}"
+                                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                    VerticalOptions="Center"/>
                             <!-- Name -->
                             <VerticalStackLayout Grid.Column="1"
@@ -144,7 +144,7 @@
                                                      IsVisible="{Binding IsCheckable}"
                                                      InputTransparent="True"
                                                      VerticalOptions="Center"
-                                                     CheckedBackgroundColor="{DynamicResource Primary}"/>
+                                                     CheckedBackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
                             <!-- Chevron indicator for Folders -->
                             <Label Grid.Column="2"
                                    FontFamily="MaterialOutlined"
