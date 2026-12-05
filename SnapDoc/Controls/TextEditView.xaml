@@ -32,6 +32,7 @@
         <controls:BorderedEditor x:Name="TextInput"
                                  Text="{Binding InputTxt}"
                                  BackgroundColor="Transparent"
+                                 TextColor="White"
                                  Placeholder="{x:Static res:AppResources.text_eingeben}"/>
 
         <!-- Ausrichtung | Fett/Kursiv -->
