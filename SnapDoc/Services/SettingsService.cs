@@ -37,43 +37,49 @@ public partial class SettingsService : ObservableObject
         {
             ["Primary"] = "#00b0ca",
             ["PrimaryDark"] = "#1dc5de",
-            ["Secondary"] = "#00b0ca",
             ["PrimaryAlpha"] = "#3300b0ca",
         },
         ["Flower"] = new()
         {
             ["Primary"] = "#9f4bcc",
             ["PrimaryDark"] = "#c37de8",
-            ["Secondary"] = "#9f4bcc",
             ["PrimaryAlpha"] = "#339f4bcc",
         },
         ["Wine"] = new()
         {
             ["Primary"] = "#9c4e38",
             ["PrimaryDark"] = "#b8705c",
-            ["Secondary"] = "#9c4e38",
             ["PrimaryAlpha"] = "#339c4e38",
         },
         ["Grass"] = new()
         {
             ["Primary"] = "#32a852",
             ["PrimaryDark"] = "#52c771",
-            ["Secondary"] = "#32a852",
             ["PrimaryAlpha"] = "#3332a852",
         },
         ["Fire"] = new()
         {
             ["Primary"] = "#e07a2d",
             ["PrimaryDark"] = "#ed9f64",
-            ["Secondary"] = "#e07a2d",
             ["PrimaryAlpha"] = "#33e07a2d",
         },
         ["Pink"] = new()
         {
             ["Primary"] = "#fc03df",
             ["PrimaryDark"] = "#f763e6",
-            ["Secondary"] = "#fc03df",
             ["PrimaryAlpha"] = "#33fc03df",
+        },
+        ["Ocean"] = new()
+        {
+            ["Primary"] = "#2563eb",
+            ["PrimaryDark"] = "#60a5fa",
+            ["PrimaryAlpha"] = "#332563eb",
+        },
+        ["Slate"] = new()
+        {
+            ["Primary"] = "#52677d",
+            ["PrimaryDark"] = "#91a8c0",
+            ["PrimaryAlpha"] = "#3352677d",
         }
     };
 

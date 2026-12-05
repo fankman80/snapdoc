@@ -47,8 +47,7 @@
                        Text="{x:Static local:MaterialIcons.Search}"
                        FontFamily="MaterialOutlined"
                        FontSize="22"
-                       VerticalTextAlignment="Center"
-                       TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                       VerticalTextAlignment="Center"/>
                 <local:BorderlessEntry Grid.Column="1"
                                        x:Name="SearchEntry"
                                        FontSize="12"
@@ -279,14 +278,12 @@
                                             <Label Text="{x:Static local:MaterialIcons.Person}"
                                                    FontFamily="MaterialOutlined"
                                                    FontSize="14"
-                                                   VerticalTextAlignment="Center"
-                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                                   VerticalTextAlignment="Center"/>
                                             <Label Text="{Binding CreatedBy}"
                                                    FontSize="11"
                                                    MaxLines="1"
                                                    LineBreakMode="TailTruncation"
-                                                   VerticalTextAlignment="Center"
-                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                                   VerticalTextAlignment="Center"/>
                                         </HorizontalStackLayout>
                                         <!-- 3. Datum / Zeit -->
                                         <HorizontalStackLayout Grid.Row="2" Grid.Column="0"
@@ -295,12 +292,10 @@
                                             <Label Text="{x:Static local:MaterialIcons.Schedule}"
                                                    FontFamily="MaterialOutlined"
                                                    FontSize="14"
-                                                   VerticalTextAlignment="Center"
-                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                                   VerticalTextAlignment="Center"/>
                                             <Label Text="{Binding Time, StringFormat='{0:dd.MM.yyyy | HH:mm}'}"
                                                    FontSize="11"
-                                                   VerticalTextAlignment="Center"
-                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                                   VerticalTextAlignment="Center"/>
                                         </HorizontalStackLayout>
                                         <!-- Badge: über Datumszeile + Restplatz, immer unten rechts -->
                                         <Border Grid.Row="2" Grid.RowSpan="2" Grid.Column="1"

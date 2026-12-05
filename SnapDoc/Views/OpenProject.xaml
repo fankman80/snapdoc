@@ -139,14 +139,12 @@
                                             <Label Text="{x:Static local:MaterialIcons.Schedule}"
                                                    FontFamily="MaterialOutlined"
                                                    FontSize="14"
-                                                   VerticalTextAlignment="Center"
-                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                                   VerticalTextAlignment="Center"/>
                                             <Label Text="{Binding FileDate, StringFormat='{0:dddd dd.MM.yyyy | HH:mm}'}"
                                                    FontSize="11"
                                                    MaxLines="1"
                                                    LineBreakMode="TailTruncation"
-                                                   VerticalTextAlignment="Center"
-                                                   TextColor="{AppThemeBinding Light={StaticResource SecondaryTextLight}, Dark={StaticResource SecondaryTextDark}}"/>
+                                                   VerticalTextAlignment="Center"/>
                                         </HorizontalStackLayout>
                                     </VerticalStackLayout>
 
