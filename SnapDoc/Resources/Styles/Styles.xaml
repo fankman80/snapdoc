@@ -30,7 +30,6 @@
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
         <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
-
     </Style>
 
     <Style x:Key="CardBorder" TargetType="Border">
@@ -44,6 +43,7 @@
     <Style TargetType="controls:BorderedEntry">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource EntryBackgroundLight}, Dark={DynamicResource EntryBackgroundDark}}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource EntryBorderLight}, Dark={DynamicResource EntryBorderDark}}" />
         <Setter Property="FocusedBorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
@@ -53,6 +53,7 @@
     <Style TargetType="controls:BorderedEditor">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={DynamicResource EntryBackgroundLight}, Dark={DynamicResource EntryBackgroundDark}}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource EntryBorderLight}, Dark={DynamicResource EntryBorderDark}}" />
         <Setter Property="FocusedBorderColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
@@ -68,6 +69,7 @@
     <Style TargetType="controls:CustomRadioPicker">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BorderColor" Value="{AppThemeBinding Light={DynamicResource Gray300}, Dark={DynamicResource Gray400}}" />
     </Style>
 
