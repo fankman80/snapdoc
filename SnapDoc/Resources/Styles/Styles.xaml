@@ -9,6 +9,7 @@
     <Style TargetType="controls:Switch">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="BorderColorOff" Value="Transparent" />
         <Setter Property="KnobColorOn" Value="White" />
         <Setter Property="KnobColorOff" Value="White" />
@@ -19,6 +20,7 @@
     <Style TargetType="controls:RangeSlider">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
         <Setter Property="ValueFontSize" Value="12" />
         <Setter Property="MinimumTrackColor" Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
         <Setter Property="MaximumTrackColor" Value="{AppThemeBinding Light=LightGray, Dark=Gray}" />
@@ -27,6 +29,8 @@
     <Style TargetType="controls:CustomCheckBox">
         <Setter Property="FontFamily" Value="{StaticResource AppFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppFontSizeNormal}" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Black}, Dark={StaticResource White}}" />
+
     </Style>
 
     <Style x:Key="CardBorder" TargetType="Border">
