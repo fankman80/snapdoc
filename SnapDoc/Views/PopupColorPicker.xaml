@@ -80,7 +80,7 @@
                     </CollectionView>
 
                     <controls:BorderedExpander HeaderText="{x:Static res:AppResources.farbdefinition}">
-                        <VerticalStackLayout Margin="10,0,10,10" Spacing="4">
+                        <VerticalStackLayout Padding="0" Spacing="4">
                             <Grid>
                                 <Border HeightRequest="44" StrokeThickness="0">
                                     <Image Source="pattern.png" Aspect="Center"/>

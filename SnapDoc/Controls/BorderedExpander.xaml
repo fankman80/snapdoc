@@ -8,7 +8,7 @@
         <ControlTemplate>
             <Border Stroke="{TemplateBinding BorderColor}"
                     StrokeThickness="1"
-                    Padding="16,0,10,0"
+                    Padding="12,0,12,0"
                     Margin="0,0,0,4">
                 <Border.Triggers>
                     <DataTrigger TargetType="Border"
