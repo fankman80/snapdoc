@@ -39,8 +39,8 @@
             <controls:BorderedEntry x:Name="CustomPatternEntry"
                                     IsVisible="False"
                                     Text="{Binding StrokeStyle}"
+                                    BackgroundColor="Transparent"
                                     TextColor="White"
-                                    FontSize="{StaticResource AppFontSizeNormal}"
                                     Placeholder="{x:Static res:AppResources.eigenes_muster_platzhalter}"
                                     TextChanged="OnStrokeTextChanged" />
         </VerticalStackLayout>
