@@ -153,10 +153,10 @@
 
                         <controls:Switch
                             LabelText="{x:Static res:AppResources.exportiere_foto_overlays}"
+                            IsVisible="{Binding IsImageExport}"
                             IsToggled="{Binding IsFotoOverlayExport}"
                             HorizontalOptions="Fill"
                             VerticalOptions="Center"/>
-
                     </VerticalStackLayout>
                 </Border>
 
@@ -164,7 +164,6 @@
                 <!-- Sektion 3: Darstellung und Abmessungen                -->
                 <!-- ===================================================== -->
                 <Border Style="{StaticResource CardBorder}">
-
                     <VerticalStackLayout Spacing="8">
                         <Label Text="{x:Static res:AppResources.darstellung}"
                                FontAttributes="Bold"/>
