@@ -14,20 +14,10 @@
              Title="{x:Static res:AppResources.plaene_hinzufuegen}">
 
     <Shell.TitleView>
-        <Grid ColumnDefinitions="Auto,*,Auto"
+        <Grid ColumnDefinitions="*,Auto"
               ColumnSpacing="0"
               VerticalOptions="Center">
-            <Button Grid.Column="0"
-                    Text="{x:Static local:MaterialIcons.Arrow_back}"
-                    FontFamily="MaterialOutlined"
-                    FontSize="24"
-                    Padding="12,0"
-                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    Background="Transparent"
-                    BackgroundColor="Transparent"
-                    VerticalOptions="Center"
-                    Clicked="OnCancelClicked"/>
-            <Label Grid.Column="1"
+            <Label Grid.Column="0"
                    x:DataType="views:LoadPDFPages"
                    Text="{Binding Title, Source={x:Reference Name=ThisPage}}"
                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
@@ -36,7 +26,7 @@
                    FontSize="18"
                    VerticalOptions="Center"
                    HorizontalOptions="Start"/>
-            <Button Grid.Column="2"
+            <Button Grid.Column="1"
                     x:Name="btnRows"
                     FontSize="24"
                     Padding="10,0"

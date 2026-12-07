@@ -68,6 +68,17 @@ public partial class LoadPDFPages : ContentPage, IQueryAttributable
         _relayoutTimer.Stop();
     }
 
+    protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
+    {
+        base.OnNavigatedFrom(args);
+
+        if (!Navigation.NavigationStack.Contains(this))
+        {
+            ClearCache();
+            ClearCloudImport();
+        }
+    }
+
     private async void LoadPreviewPDFImages()
     {
         if (_isProcessing) return;
