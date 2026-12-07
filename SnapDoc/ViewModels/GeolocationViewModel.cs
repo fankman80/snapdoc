@@ -1,5 +1,6 @@
 ﻿#nullable disable
 using CommunityToolkit.Maui.Extensions;
+using CommunityToolkit.Maui.Alerts;
 using SnapDoc.Models;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
@@ -38,7 +39,11 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
 
     public GeolocationViewModel()
     {
-        ToggleGPSCommand = new Command(async () => await OnToggleGPSAsync());
+        ToggleGPSCommand = new Command(async () =>
+        {
+            try { await OnToggleGPSAsync(); }
+            catch (Exception ex) { Debug.WriteLine($"GPS-Umschaltung fehlgeschlagen: {ex.Message}"); }
+        });
         SettingsService.Instance.PropertyChanged += Settings_PropertyChanged;
         UpdateGPSButtonIcon();
     }
@@ -98,15 +103,8 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
             var popup = new PopupDualResponse(AppResources.gps_system_einschalten_aufforderung, AppResources.gps_deaktiviert, AppResources.einstellungen_oeffnen, AppResources.abbrechen);
             var result = await Shell.Current.CurrentPage.ShowPopupAsync<DualPopupResult>(popup, Settings.PopupOptions);
             if (result?.Result is DualPopupResult.Ok)
-            {
-#if ANDROID
-                var intent = new Android.Content.Intent(Android.Provider.Settings.ActionLocationSourceSettings);
-                intent.AddFlags(Android.Content.ActivityFlags.NewTask);
-                Android.App.Application.Context.StartActivity(intent);
-#elif IOS
-                AppInfo.Current.ShowSettingsUI();
-#endif
-            }
+                OpenLocationSettings();
+
             return;
         }
         IsGpsActive = true;
@@ -135,7 +133,6 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
         return status == PermissionStatus.Granted;
     }
 
-    /// <summary>True, wenn Erfassung aktiv, Berechtigung vorhanden und System-Ortung an.</summary>
     public async Task<bool> EnsureReadyAsync()
     {
         if (!IsGpsActive)
@@ -144,13 +141,20 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
         try
         {
             if (!await EnsurePermissionAsync())
+            {
+#if WINDOWS
+                // Windows unterscheidet nicht zwischen "Ortung aus" und "App nicht berechtigt"
+                await HandleSystemGpsDisabledAsync();
+#endif
                 return false;
+            }
 
             if (!await IsSystemGpsEnabledAsync())
             {
-                HandleSystemGpsDisabled();
+                await HandleSystemGpsDisabledAsync();
                 return false;
             }
+
             return true;
         }
         catch (Exception ex)
@@ -158,6 +162,19 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
             Debug.WriteLine($"Standort nicht bereit: {ex.Message}");
             return false;
         }
+    }
+
+    private static void OpenLocationSettings()
+    {
+#if ANDROID
+        var intent = new Android.Content.Intent(Android.Provider.Settings.ActionLocationSourceSettings);
+        intent.AddFlags(Android.Content.ActivityFlags.NewTask);
+        Android.App.Application.Context.StartActivity(intent);
+#elif IOS
+    AppInfo.Current.ShowSettingsUI();
+#elif WINDOWS
+    _ = global::Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:privacy-location"));
+#endif
     }
 
     public static async Task<bool> IsSystemGpsEnabledAsync()
@@ -176,22 +193,36 @@ public partial class GeolocationViewModel : CommunityToolkit.Mvvm.ComponentModel
         }
 #elif IOS
         return CoreLocation.CLLocationManager.LocationServicesEnabled;
+#elif WINDOWS
+        var access = await global::Windows.Devices.Geolocation.Geolocator.RequestAccessAsync();
+        return access == global::Windows.Devices.Geolocation.GeolocationAccessStatus.Allowed;
 #else
         await Task.CompletedTask;
         return true;
 #endif
     }
 
-    public void HandleSystemGpsDisabled()
+    public async Task HandleSystemGpsDisabledAsync()
     {
         if (!IsGpsActive)
             return;
 
         IsGpsActive = false; // stoppt auch laufende Nachführungen
-        MainThread.BeginInvokeOnMainThread(async () =>
+
+        try
         {
-            await Shell.Current.CurrentPage.ShowPopupAsync(new PopupAlert(AppResources.gps_system_einschalten_aufforderung, AppResources.gps_deaktiviert), Settings.PopupOptions);
-        });
+            await MainThread.InvokeOnMainThreadAsync(() =>
+                Snackbar.Make(
+                    AppResources.gps_system_einschalten_aufforderung,
+                    action: OpenLocationSettings,
+                    actionButtonText: AppResources.einstellungen_oeffnen,
+                    duration: TimeSpan.FromSeconds(6))
+                .Show());
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"GPS-Hinweis konnte nicht angezeigt werden: {ex.Message}");
+        }
     }
 
     // ----------------------------------------------------------------------

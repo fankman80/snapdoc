@@ -272,12 +272,10 @@ public partial class MapView : IQueryAttributable
                         targetLat = pinData.GeoLocation.WGS84.Latitude;
                         targetZoom = 18;
                     }
-                    else
-                        useGps = true;
+                    else useGps = true;
                 }
             }
-            else
-                useGps = true;
+            else useGps = true;
 
             if (useGps && await geoViewModel.EnsureReadyAsync())
             {
@@ -288,16 +286,12 @@ public partial class MapView : IQueryAttributable
                     targetLat = location.Latitude;
                     targetZoom = 18;
                 }
-                else
-                    _ = CenterOnFirstFixAsync(); // nicht blockieren
+                else _ = CenterOnFirstFixAsync(); // nicht blockieren
             }
 
             CenterMap(targetLon, targetLat, targetZoom);
         }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Fehler bei UpdateUi: {ex.Message}");
-        }
+        catch (Exception ex) { Debug.WriteLine($"Fehler bei UpdateUi: {ex.Message}"); }
     }
 
     private async void SetPosClicked(object sender, EventArgs e)
@@ -330,10 +324,7 @@ public partial class MapView : IQueryAttributable
 
             geoViewModel.StartRefinement(l => OnPinLocationImproved(pinPlanId, pinKey, l), location.Accuracy);
         }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Fehler bei SetPos: {ex.Message}");
-        }
+        catch (Exception ex) { Debug.WriteLine($"Fehler bei SetPos: {ex.Message}"); }
     }
 
     private async void SetPinClicked(object sender, EventArgs e)
@@ -450,13 +441,7 @@ public partial class MapView : IQueryAttributable
                 var pin = pinEntry.Value;
 
                 if (pin.GeoLocation?.WGS84 != null)
-                {
-                    coordinates.Add((pin.GeoLocation.WGS84.Latitude,
-                                     pin.GeoLocation.WGS84.Longitude,
-                                     pin.PinName,
-                                     pin.DateTime,
-                                     pin.PinDesc));
-                }
+                    coordinates.Add((pin.GeoLocation.WGS84.Latitude, pin.GeoLocation.WGS84.Longitude, pin.PinName, pin.DateTime, pin.PinDesc));
             }
         }
 
