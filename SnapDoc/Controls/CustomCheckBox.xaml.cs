@@ -87,12 +87,14 @@ public partial class CustomCheckBox : ContentView
     // ---------- Darstellung ----------
     private void UpdateShape()
     {
-        // Radius = halbe Kantenlänge => exakter Kreis
+        if (BoxShape is null) return;
         BoxShape.CornerRadius = new CornerRadius(BoxSize / 2.0);
     }
 
     private void UpdateVisualState(bool animated)
     {
+        if (BoxBorder is null || GlyphLabel is null || TextLabel is null) return;
+
         var checkedBorder = CheckedBorderColor ?? CheckedBackgroundColor;
 
         if (!IsEnabledCheck)
@@ -160,6 +162,8 @@ public partial class CustomCheckBox : ContentView
 
     private void UpdateTextAppearance()
     {
+        if (TextLabel is null) return;
+
         if (TextColor is not null)
             TextLabel.TextColor = TextColor;
         else
