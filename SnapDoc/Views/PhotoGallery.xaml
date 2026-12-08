@@ -231,8 +231,6 @@
                                  Value="True">
                         <Setter Property="BackgroundColor"
                                 Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
-                        <Setter Property="BorderColor"
-                                Value="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
                         <Setter Property="ImageSource">
                             <Setter.Value>
                                 <FontImageSource FontFamily="MaterialOutlined" Color="White" Size="26" Glyph="{x:Static local:MaterialIcons.Visibility_off}" />
