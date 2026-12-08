@@ -33,6 +33,8 @@ public partial class PinList : ContentPage
         InitializeComponent();
         BindingContext = this;
 
+        ApplyListMode();
+
         WeakReferenceMessenger.Default.Register<PinList, PinDeletedMessage>(this, (r, m) =>
         MainThread.BeginInvokeOnMainThread(() => r.RemovePin(m.Value)));
 
@@ -50,6 +52,8 @@ public partial class PinList : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        UpdateCompactToggleIcon();
 
         Dispatcher.Dispatch(async () =>
         {
@@ -231,5 +235,28 @@ public partial class PinList : ContentPage
     private void SearchEntry_TextChanged(object sender, TextChangedEventArgs e)
     {
         ApplyFilterAndSorting();
+    }
+
+    private void OnCompactViewClicked(object sender, EventArgs e)
+    {
+        SettingsService.Instance.PinListCompactView = !SettingsService.Instance.PinListCompactView;
+        SettingsService.Instance.SaveSettings();
+        ApplyListMode();
+    }
+
+    private void ApplyListMode()
+    {
+        var key = SettingsService.Instance.PinListCompactView ? "CompactPinTemplate" : "NormalPinTemplate";
+        PinCollection.ItemTemplate = (DataTemplate)Resources[key];
+        PinCollection.ItemsLayout = new LinearItemsLayout(ItemsLayoutOrientation.Vertical)
+        {
+            ItemSpacing = SettingsService.Instance.PinListCompactView ? 4 : 8
+        };
+        UpdateCompactToggleIcon();
+    }
+
+    private void UpdateCompactToggleIcon()
+    {
+        CompactToggle.Text = SettingsService.Instance.PinListCompactView ? MaterialIcons.Density_medium : MaterialIcons.Density_small;
     }
 }

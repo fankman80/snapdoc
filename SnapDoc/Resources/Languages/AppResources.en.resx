@@ -1469,4 +1469,7 @@ Do you want to replace the existing template?</value>
   <data name="standort_neue_pins" xml:space="preserve">
     <value>Capture location automatically for new pins</value>
   </data>
+  <data name="standard_kompakt_umschalten" xml:space="preserve">
+    <value>Toggle standard/compact</value>
+  </data>
 </root>

@@ -39,6 +39,7 @@ internal class SettingsModel
     public int? PinPosCropExportSize { get; set; } // Größe der zugeschnittenen Pin-Position-Bilder im Bericht
     public bool? IconGalleryGridView { get; set; } // Modus der Icon-Galerie (Raster oder Liste)
     public bool? PhotoGalleryGridView { get; set; } // Modus der Foto-Galerie (Raster oder Liste)
+    public bool? PinListCompactView { get; set; } // Modus der Pin-Liste (Kompakt oder Normal)
     public int? FotoThumbSize { get; set; } // Thumbnail-Größe der Fotos (minimale Kantenlänge)
     public int? FotoThumbQuality { get; set; } // Thumbnail Kompressionsqualität (0-100)
     public int? FotoQuality { get; set; } // Foto Kompressionsqualität (0-100)

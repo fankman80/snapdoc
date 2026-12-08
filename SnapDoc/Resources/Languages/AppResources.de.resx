@@ -1469,4 +1469,7 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   <data name="standort_neue_pins" xml:space="preserve">
     <value>Standort bei neuen Pins automatisch erfassen</value>
   </data>
+  <data name="standard_kompakt_umschalten" xml:space="preserve">
+    <value>Standard/kompakt umschalten</value>
+  </data>
 </root>

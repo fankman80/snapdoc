@@ -1469,4 +1469,7 @@ Voulez-vous remplacer le modèle existant ?</value>
   <data name="standort_neue_pins" xml:space="preserve">
     <value>Enregistrer automatiquement la position des nouveaux repères</value>
   </data>
+  <data name="standard_kompakt_umschalten" xml:space="preserve">
+    <value>Basculer standard/compact</value>
+  </data>
 </root>

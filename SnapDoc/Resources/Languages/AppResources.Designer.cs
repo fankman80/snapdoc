@@ -3364,6 +3364,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Standard/kompakt umschalten ähnelt.
+        /// </summary>
+        internal static string standard_kompakt_umschalten {
+            get {
+                return ResourceManager.GetString("standard_kompakt_umschalten", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Standardeinstellungen laden? ähnelt.
         /// </summary>
         internal static string standardeinstellungen_laden {
