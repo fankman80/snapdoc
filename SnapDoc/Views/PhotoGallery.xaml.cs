@@ -5,16 +5,15 @@ using SnapDoc.Models;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
 using SnapDoc.Services.Cloud;
-using System.Collections.ObjectModel;
 
 namespace SnapDoc.Views;
 
 public partial class FotoGalleryView : ContentPage
 {
-    public ObservableCollection<FotoItem> Fotos { get; set; } = [];
     public int DynamicSpan { get; set; } = SettingsService.Instance.GridViewMinColumns;
     private string OrderDirection = "asc";
     private bool _isActiveToggle;
+    private CancellationTokenSource _reloadCts;
     private CancellationTokenSource _imageLoadingCts;
     private List<FotoItem> AllFotos;
 
@@ -46,7 +45,7 @@ public partial class FotoGalleryView : ContentPage
         WeakReferenceMessenger.Default.Register<RemoteDataChangedMessage>(this, (r, m) =>
         {
             if (m.Value == RemoteChangeType.FotosUpdated)
-                MainThread.BeginInvokeOnMainThread(FotoLoader);
+                MainThread.BeginInvokeOnMainThread(RequestFotoReload);
         });
 
         Dispatcher.Dispatch(async () =>
@@ -67,12 +66,15 @@ public partial class FotoGalleryView : ContentPage
         _imageLoadingCts?.Cancel();
         _imageLoadingCts?.Dispose();
         _imageLoadingCts = null;
+        _reloadCts?.Cancel();
+
         SizeChanged -= OnSizeChanged;
     }
 
     private void FotoLoader()
     {
         _imageLoadingCts?.Cancel();
+        _imageLoadingCts?.Dispose();
         _imageLoadingCts = new CancellationTokenSource();
         var token = _imageLoadingCts.Token;
 
@@ -147,7 +149,8 @@ public partial class FotoGalleryView : ContentPage
                 System.Diagnostics.Debug.WriteLine($"LazyLoad Error: {ex.Message}");
             }
 
-            await Task.Delay(10, token);
+            try { await Task.Delay(10, token); }
+            catch (TaskCanceledException) { break; }
         }
     }
 
@@ -200,6 +203,24 @@ public partial class FotoGalleryView : ContentPage
         ApplyFilterAndSorting();
     }
 
+    private void RequestFotoReload()
+    {
+        _reloadCts?.Cancel();
+        _reloadCts?.Dispose();
+        _reloadCts = new CancellationTokenSource();
+        var token = _reloadCts.Token;
+
+        Dispatcher.Dispatch(async () =>
+        {
+            try
+            {
+                await Task.Delay(300, token);
+                FotoLoader();
+            }
+            catch (TaskCanceledException) { }
+        });
+    }
+
     private void ApplyFilterAndSorting()
     {
         if (AllFotos == null) return;
@@ -214,21 +235,13 @@ public partial class FotoGalleryView : ContentPage
             : [.. filtered.OrderByDescending(p => p.DateTime)];
 
         // 3. Anzeigen
-        MainThread.BeginInvokeOnMainThread(() =>
-        {
-            Fotos.Clear();
-            foreach (var item in result)
-                Fotos.Add(item);
-
-            FotoCounterLabel.Text = PluralHelper.Format(Fotos.Count, AppResources.foto_count_one, AppResources.foto_count_other);
-        });
+        FotoGallery.ItemsSource = result;
+        FotoCounterLabel.Text = PluralHelper.Format(result.Count, AppResources.foto_count_one, AppResources.foto_count_other);
     }
 
     private void OnFilterToggleChanged(object sender, ToggledEventArgs e)
     {
         IsActiveToggle = e.Value;
-
-        ApplyFilterAndSorting();
     }
 
     private void OnSortDirectionClicked(object sender, EventArgs e)

@@ -415,12 +415,10 @@
 
         <!-- Zeile 2: Liste -->
         <CollectionView Grid.Row="2"
-                x:Name="PinCollection"
-                x:DataType="views:PinList"
-                ItemsSource="{Binding DisplayPins}"
-                ItemTemplate="{StaticResource NormalPinTemplate}"
-                SelectionMode="None"
-                ItemsUpdatingScrollMode="KeepItemsInView">
+                        x:Name="PinCollection"
+                        ItemTemplate="{StaticResource NormalPinTemplate}"
+                        SelectionMode="None"
+                        ItemsUpdatingScrollMode="KeepItemsInView">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
             </CollectionView.ItemsLayout>

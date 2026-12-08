@@ -6,7 +6,6 @@ using SkiaSharp;
 using SnapDoc.Messages;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
-using System.Collections.ObjectModel;
 using System.Windows.Input;
 using SnapDoc.Services.Cloud;
 
@@ -14,11 +13,11 @@ namespace SnapDoc.Views;
 
 public partial class IconGallery : ContentPage, IQueryAttributable
 {
-    public ObservableCollection<IconItem> Icons { get; set; }
     public int DynamicSpan { get; set; } = 1;
     private string PlanId;
     private string PinId;
     private string OrderDirection = "asc";
+    private int _sortVersion;
     public ICommand TapCommand => new Command<IconItem>(item => SelectIcon(item));
     public ICommand DoubleTapCommand => new Command<IconItem>(async item => await ShowEditPopup(item));
 
@@ -184,6 +183,7 @@ public partial class IconGallery : ContentPage, IQueryAttributable
 
         var selectedCategory = CategoryPicker.SelectedItem.ToString();
         var selectedCrit = SortPicker.SelectedItem.ToString();
+        int version = ++_sortVersion;
 
         var (sortedIcons, categories) = await Task.Run(() =>
         {
@@ -192,43 +192,23 @@ public partial class IconGallery : ContentPage, IQueryAttributable
                 out List<string> iconCategories,
                 selectedCategory);
 
-            IEnumerable<IconItem> query = data;
-            if (order == "asc")
-            {
-                query = selectedCrit == SettingsService.Instance.IconSortCrits[0]
-                    ? query.OrderBy(pin => pin.DisplayName)
-                    : query.OrderBy(pin => pin.PinColor.ToString());
-            }
-            else
-            {
-                query = selectedCrit == SettingsService.Instance.IconSortCrits[0]
-                    ? query.OrderByDescending(pin => pin.DisplayName)
-                    : query.OrderByDescending(pin => pin.PinColor.ToString());
-            }
+            bool byName = selectedCrit == SettingsService.Instance.IconSortCrits[0];
+            IEnumerable<IconItem> query = order == "asc"
+                ? (byName ? data.OrderBy(i => i.DisplayName) : data.OrderBy(i => i.PinColor.ToString()))
+                : (byName ? data.OrderByDescending(i => i.DisplayName) : data.OrderByDescending(i => i.PinColor.ToString()));
 
-            return (SortedList: query.ToList(), Categories: iconCategories);
+            return (query.ToList(), iconCategories);
         });
 
-        MainThread.BeginInvokeOnMainThread(() =>
-        {
-            SettingsService.Instance.IconCategories = categories;
-            SettingsService.Instance.IconSortCrit = selectedCrit;
-            SettingsService.Instance.IconCategory = selectedCategory;
+        // Ein neuerer Aufruf ist inzwischen gestartet → dieses Ergebnis verwerfen
+        if (version != _sortVersion) return;
 
-            if (Icons == null)
-                Icons = new ObservableCollection<IconItem>(sortedIcons);
-            else
-            {
-                Icons.Clear();
-                foreach (var icon in sortedIcons)
-                    Icons.Add(icon);
-            }
+        SettingsService.Instance.IconCategories = categories;
+        SettingsService.Instance.IconSortCrit = selectedCrit;
+        SettingsService.Instance.IconCategory = selectedCategory;
 
-            if (IconCollectionView.ItemsSource != Icons)
-                IconCollectionView.ItemsSource = Icons;
-
-            CategoryPicker.ItemsSource = categories;
-        });
+        // Ein einziges Reset statt Clear + n × Add
+        IconCollectionView.ItemsSource = sortedIcons;
     }
 
     private void OnChangeRowsClicked(object sender, EventArgs e)
@@ -279,7 +259,7 @@ public partial class IconGallery : ContentPage, IQueryAttributable
         var popup = new PopupIconEdit(item);
         var result = await this.ShowPopupAsync<string>(popup, Settings.PopupOptions);
 
-        if (result?.Result == null) return;
+        if (result.Result == null) return;
         
         IconSorting(OrderDirection);
     }

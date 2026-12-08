@@ -266,12 +266,10 @@
         <CollectionView Grid.Row="1"
                         x:Name="FotoGallery"
                         x:DataType="views:FotoGalleryView"
-                        ItemsSource="{Binding Fotos}"
                         ItemTemplate="{StaticResource GalleryGridTemplate}"
                         ItemsUpdatingScrollMode="KeepItemsInView"
                         CanReorderItems="False"
-                        SelectionMode="None"
-                        RemainingItemsThreshold="5">
+                        SelectionMode="None">
             <CollectionView.ItemsLayout>
                 <GridItemsLayout Orientation="Vertical"
                                  Span="{Binding DynamicSpan}"

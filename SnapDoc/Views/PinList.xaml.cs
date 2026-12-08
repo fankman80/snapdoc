@@ -4,7 +4,6 @@ using SnapDoc.Messages;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
 using SnapDoc.Services.Cloud;
-using System.Collections.ObjectModel;
 
 namespace SnapDoc.Views;
 
@@ -13,8 +12,7 @@ public partial class PinList : ContentPage
     private readonly List<PinItem> _allPins = [];
     private string OrderDirection = "asc";
     private bool _isActiveToggle;
-    public Command<IconItem> IconTappedCommand { get; }
-    public ObservableCollection<PinItem> DisplayPins { get; } = [];
+    private CancellationTokenSource _refreshCts;
     public bool IsActiveToggle
     {
         get => _isActiveToggle;
@@ -49,7 +47,7 @@ public partial class PinList : ContentPage
         MainThread.BeginInvokeOnMainThread(() => r.RefreshPinIcon(m.Value)));
     }
 
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
 
@@ -69,6 +67,7 @@ public partial class PinList : ContentPage
     {
         base.OnDisappearing();
 
+        _refreshCts?.Cancel();
         SortPicker.SelectedIndexChanged -= OnSortPickerChanged;
     }
 
@@ -96,22 +95,19 @@ public partial class PinList : ContentPage
     {
         var item = _allPins.FirstOrDefault(p => p.SelfId == pinId);
         if (item == null) return;
-
         _allPins.Remove(item);
         item.Dispose();
-        ApplyFilterAndSorting();
+        RequestRefresh();
     }
 
     private void AddPin(string planId, string pinId)
     {
         if (_allPins.Any(p => p.SelfId == pinId)) return;
-
         if (!SyncOps.TryGetLivePlan(planId, out var plan) ||
             !SyncOps.TryGetLivePin(plan, pinId, out var pinData))
             return;
-
         _allPins.Add(new PinItem(pinData));
-        ApplyFilterAndSorting();
+        RequestRefresh();
     }
 
     private void OnFilterInactiveClicked(object sender, EventArgs e)
@@ -119,10 +115,29 @@ public partial class PinList : ContentPage
         IsActiveToggle = !IsActiveToggle;
     }
 
+    private void RequestRefresh()
+    {
+        _refreshCts?.Cancel();
+        _refreshCts?.Dispose();
+        _refreshCts = new CancellationTokenSource();
+        var token = _refreshCts.Token;
+
+        Dispatcher.Dispatch(async () =>
+        {
+            try
+            {
+                await Task.Delay(150, token);
+                ApplyFilterAndSorting();
+            }
+            catch (TaskCanceledException) { }
+        });
+    }
+
     private void ApplyFilterAndSorting()
     {
-        if (_allPins == null || SortPicker.SelectedItem?.ToString() is not { } selectedCrit) return;
+        _refreshCts?.Cancel();
 
+        if (_allPins == null || SortPicker.SelectedItem?.ToString() is not { } selectedCrit) return;
         SettingsService.Instance.PinSortCrit = selectedCrit;
 
         // 1. Filtern
@@ -137,15 +152,9 @@ public partial class PinList : ContentPage
             ? [.. filtered.OrderBy(keySelector)]
             : [.. filtered.OrderByDescending(keySelector)];
 
-        // 3. Anzeigen
-        MainThread.BeginInvokeOnMainThread(() =>
-        {
-            DisplayPins.Clear();
-            foreach (var item in result)
-                DisplayPins.Add(item);
-
-            PinCounterLabel.Text = PluralHelper.Format(DisplayPins.Count, AppResources.pin_count_one, AppResources.pin_count_other);
-        });
+        // 3. Anzeigen – ein einziges Reset statt Clear + n × Add
+        PinCollection.ItemsSource = result;
+        PinCounterLabel.Text = PluralHelper.Format(result.Count, AppResources.pin_count_one, AppResources.pin_count_other);
     }
 
     private static bool MatchesSearch(PinItem pin, string searchText) =>
@@ -234,7 +243,7 @@ public partial class PinList : ContentPage
 
     private void SearchEntry_TextChanged(object sender, TextChangedEventArgs e)
     {
-        ApplyFilterAndSorting();
+        RequestRefresh();
     }
 
     private void OnCompactViewClicked(object sender, EventArgs e)
