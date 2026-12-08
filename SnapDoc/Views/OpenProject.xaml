@@ -79,14 +79,11 @@
                             Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
                             BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
                             StrokeShape="RoundRectangle 8">
-
                         <!-- Eine Zelle: Inhalt unten, Streifen darüber -->
                         <Grid>
-
                             <Grid Padding="0"
                                   ColumnDefinitions="56,*,44"
                                   ColumnSpacing="12">
-
                                 <!-- Inhalt (gedimmt über DisplayOpacity) -->
                                 <Grid Grid.ColumnSpan="3"
                                       ColumnDefinitions="56,*,44"
@@ -104,7 +101,15 @@
                                             StrokeThickness="0"
                                             BackgroundColor="{AppThemeBinding Light={StaticResource ThumbBackgroundLight}, Dark={StaticResource ThumbBackgroundDark}}">
                                         <Image Source="{Binding ThumbnailPath}"
-                                               Aspect="AspectFill"/>
+                                               Aspect="AspectFill">
+                                            <Image.Triggers>
+                                                <DataTrigger TargetType="Image"
+                                                             Binding="{Binding HasTitleImage}"
+                                                             Value="False">
+                                                    <Setter Property="Source" Value="project_thumbnail.png" />
+                                                </DataTrigger>
+                                            </Image.Triggers>
+                                        </Image>
                                     </Border>
 
                                     <!-- Cloud-Marker dem Thumbnail (etwas eingerückt wegen Streifen) -->

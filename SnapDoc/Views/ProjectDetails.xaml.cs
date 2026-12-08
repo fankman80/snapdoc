@@ -273,8 +273,7 @@ public partial class ProjectDetails : ContentPage
     }
 
     /// <summary>
-    /// Loescht das eigene Titelbild und setzt auf den Standardwert zurueck
-    /// (HasTitleImage = false -> Platzhalter banner.jpg wird angezeigt).
+    /// Loescht das eigene Titelbild (TitleImage = null -> Platzhalter per XAML-Trigger).
     /// </summary>
     private static void RemoveTitleImage()
     {
@@ -282,10 +281,10 @@ public partial class ProjectDetails : ContentPage
         {
             DeleteTitleImageFiles(GlobalJson.Data.TitleImage);
 
-            ProjectItem.Current.TitleImage = SettingsService.FlyoutHeaderImageThumb;
+            ProjectItem.Current.TitleImage = null;
             GlobalJson.Data.TitleImageSize = new Size(0, 0);
-            GlobalJson.SaveToFile();
 
+            GlobalJson.SaveToFile();
             SaveManager.NotifyDataChanged();
         }
         catch (Exception ex)
@@ -304,9 +303,13 @@ public partial class ProjectDetails : ContentPage
 
     private static void DeleteTitleImageFiles(string fileName)
     {
-        if (string.IsNullOrEmpty(fileName) || fileName == SettingsService.FlyoutHeaderImageThumb) return;
+        if (string.IsNullOrWhiteSpace(fileName)) return;
 
         var (imagePath, thumbPath) = GetTitleImagePaths(fileName);
+
+        // Alter Platzhalterwert ("banner_thumbnail.png") existiert lokal nie -> kein Cloud-Delete
+        if (!File.Exists(thumbPath) && !File.Exists(imagePath)) return;
+
         if (File.Exists(thumbPath)) File.Delete(thumbPath);
         if (File.Exists(imagePath)) File.Delete(imagePath);
 

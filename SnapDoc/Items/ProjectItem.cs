@@ -22,7 +22,6 @@ namespace SnapDoc;
 /// </summary>
 public partial class ProjectItem : ObservableObject
 {
-    private const string DefaultTitleImage = SettingsService.FlyoutHeaderImageThumb;
     private JsonDataModel _model;
     private bool _suspendSave;
     public string CustomIconsFolder => Or(_model.CustomIconsPath, "customicons");
@@ -185,7 +184,7 @@ public partial class ProjectItem : ObservableObject
     public string ImageFolder => Or(_model.ImagePath, "images");
     public string ThumbnailFolder => Or(_model.ThumbnailPath, "thumbnails");
     public string CustomPinsFolder => Or(_model.CustomPinsPath, "custompins");
-    public string TitleImageFileName => Or(_model.TitleImage, DefaultTitleImage);
+    public string TitleImageFileName => _model.TitleImage;
 
     private static string Or(string value, string fallback)
         => string.IsNullOrWhiteSpace(value) ? fallback : value;
@@ -193,51 +192,32 @@ public partial class ProjectItem : ObservableObject
     #endregion
 
     #region Titelbild
+    private bool HasCustomTitleImage => ProjectDirectory != null && !string.IsNullOrWhiteSpace(_model.TitleImage);
+    private string ThumbnailImagePathRaw => HasCustomTitleImage ? Path.Combine(ProjectDirectory, ThumbnailFolder, TitleImageFileName) : null;
+    private string ImagePathRaw => HasCustomTitleImage ? Path.Combine(ProjectDirectory, ImageFolder, TitleImageFileName) : null;
+    public bool HasTitleImage => ThumbnailImagePathRaw != null && File.Exists(ThumbnailImagePathRaw);
+    public string TitleImagePath => HasTitleImage ? ImagePathRaw : null;
+    public string ThumbnailImagePath => HasTitleImage ? ThumbnailImagePathRaw : null;
 
-    private bool HasCustomTitleImage =>
-        ProjectDirectory != null &&
-        !string.IsNullOrEmpty(_model.TitleImage) &&
-        _model.TitleImage != DefaultTitleImage;
-
-    private string ThumbnailImagePathRaw =>
-        ProjectDirectory == null ? null : Path.Combine(ProjectDirectory, ThumbnailFolder, TitleImageFileName);
-
-    private string ImagePathRaw =>
-        ProjectDirectory == null ? null : Path.Combine(ProjectDirectory, ImageFolder, TitleImageFileName);
-
-    /// <summary>Originalbild (volle Aufloesung) - fuer ProjectDetails.</summary>
+    /// <summary>Originalbild (volle Aufloesung) - fuer ProjectDetails. Null = Platzhalter per XAML.</summary>
     public ImageSource TitleImageFullSource
     {
         get
         {
-            // Fallback auf das Thumbnail, falls das Original (noch) nicht geladen ist
-            string path = HasCustomTitleImage && File.Exists(ImagePathRaw)
-            ? ImagePathRaw
-            : HasTitleImage ? ThumbnailImagePathRaw : null;
+            if (!HasTitleImage) return null;
 
-            if (path == null)
-                return ImageSource.FromFile(DefaultTitleImage);
-
+            string path = File.Exists(ImagePathRaw) ? ImagePathRaw : ThumbnailImagePathRaw;
             var bytes = File.ReadAllBytes(path);
             return ImageSource.FromStream(() => new MemoryStream(bytes));
         }
     }
 
-    /// <summary>True, wenn ein eigenes Titelbild gesetzt ist und die Datei existiert.</summary>
-    public bool HasTitleImage => HasCustomTitleImage && File.Exists(ThumbnailImagePathRaw);
-
-    public string TitleImagePath => HasTitleImage ? ImagePathRaw : "";
-
-    public string ThumbnailImagePath =>
-        HasTitleImage ? ThumbnailImagePathRaw : DefaultTitleImage;
-
-    /// <summary>Bild als Stream - umgeht den MAUI-Bildcache bei gleichem Dateinamen.</summary>
+    /// <summary>Thumbnail als Stream - umgeht den MAUI-Bildcache. Null = Platzhalter per XAML.</summary>
     public ImageSource TitleImageSource
     {
         get
         {
-            if (!HasTitleImage)
-                return ImageSource.FromFile(DefaultTitleImage);
+            if (!HasTitleImage) return null;
 
             var bytes = File.ReadAllBytes(ThumbnailImagePathRaw);
             return ImageSource.FromStream(() => new MemoryStream(bytes));
@@ -245,9 +225,8 @@ public partial class ProjectItem : ObservableObject
     }
 
     public void RefreshTitleImage()
-        => Notify(nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath),
-        nameof(TitleImageSource), nameof(TitleImageFullSource));
-
+    => Notify(nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath),
+              nameof(TitleImageSource), nameof(TitleImageFullSource));
     #endregion
 
     #region Anzeigewerte (ersetzen Helper.HeaderUpdate)
@@ -382,6 +361,8 @@ public partial class ProjectItem : ObservableObject
             _model.ImagePath = null;
             _model.ThumbnailPath = null;
             _model.CustomPinsPath = null;
+            _model.TitleImage = null;
+            _model.TitleImageSize = new Size(0, 0);
 
             AllPlanItems.Clear();
             PlanItems.Clear();
@@ -428,7 +409,8 @@ public partial class ProjectItem : ObservableObject
         nameof(FlyoutHeaderTitle), nameof(FlyoutHeaderDesc),
         nameof(IsLoaded), nameof(PlanCount), nameof(HasPlans), nameof(PinCountTotal),
         nameof(IsCloudLinked), nameof(CreationDateDisplay),
-        nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath));
+        nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath),
+        nameof(TitleImageSource), nameof(TitleImageFullSource));
 
     /// <summary>Alle Bindings neu auswerten (nach Attach/Reset/Load).</summary>
     public void RefreshAll() => OnPropertyChanged(string.Empty);

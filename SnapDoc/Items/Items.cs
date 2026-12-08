@@ -24,6 +24,7 @@ public partial class FileItem : ObservableObject
     [ObservableProperty] public partial string ThumbnailPath { get; set; }
     [ObservableProperty] public partial bool HasCloudSync { get; set; }
     [ObservableProperty] public partial bool IsActive { get; set; }
+    [ObservableProperty] public partial bool HasTitleImage { get; set; }
 
     private bool _isSyncChecked;
     public bool IsSyncChecked
@@ -168,7 +169,7 @@ public partial class PinItem : ModelItem<Pin>
                     : Helper.IconLookup.Get(SettingsService.Instance.DefaultPinIcon).FileName;
             }
 
-            return Model.IsCustomPin ? "shapes64.png" : PinIcon;
+            return Model.IsCustomPin ? "custom_pin.png" : PinIcon;
         }
     }
 
@@ -324,38 +325,14 @@ public partial class PinItem : ModelItem<Pin>
             case nameof(Pin.DateTime): Notify(nameof(Time)); break;
             case nameof(Pin.GeoLocation): Notify(nameof(HasGeolocation)); break;
             case nameof(Pin.IsLockPosition): Notify(nameof(IsLockPosition)); break;
-
-            case nameof(Pin.PinLocation):
-                Notify(nameof(PinLocation), nameof(PlanDisplay));
-                break;
-
+            case nameof(Pin.PinLocation): Notify(nameof(PinLocation), nameof(PlanDisplay)); break;
             case nameof(Pin.CreatedBy): Notify(nameof(CreatedBy)); break;
-
-            case nameof(Pin.PinIcon):
-                Notify(nameof(PinIcon), nameof(DisplayIconPath));
-                break;
-
-            case nameof(Pin.IsCustomIcon):
-                Notify(nameof(DisplayIconPath));
-                break;
-
-            case nameof(Pin.IsAllowExport):
-                Notify(nameof(IsAllowExport), nameof(DisplayOpacity));
-                break;
-
-            case nameof(Pin.IsCustomPin):
-                IsCustomPin = Model.IsCustomPin;
-                Notify(nameof(DisplayIconPath));
-                break;
-
-            case nameof(Pin.IsWebMapPin):
-                IsWebMapPin = Model.IsWebMapPin;
-                break;
-
-            case nameof(Pin.PriorityKey):
-                Notify(nameof(PriorityKey));
-                MainThread.BeginInvokeOnMainThread(UpdatePriorityColor);
-                break;
+            case nameof(Pin.PinIcon): Notify(nameof(PinIcon), nameof(DisplayIconPath)); break;
+            case nameof(Pin.IsCustomIcon): Notify(nameof(DisplayIconPath)); break;
+            case nameof(Pin.IsAllowExport): Notify(nameof(IsAllowExport), nameof(DisplayOpacity)); break;
+            case nameof(Pin.IsCustomPin): IsCustomPin = Model.IsCustomPin; Notify(nameof(DisplayIconPath)); break;
+            case nameof(Pin.IsWebMapPin): IsWebMapPin = Model.IsWebMapPin; break;
+            case nameof(Pin.PriorityKey): Notify(nameof(PriorityKey)); MainThread.BeginInvokeOnMainThread(UpdatePriorityColor); break;
         }
     }
 }

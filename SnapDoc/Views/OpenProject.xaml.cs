@@ -101,8 +101,9 @@ public partial class OpenProject : ContentPage
 
                     string currentFilePath = file;
                     string projectDir = Path.GetDirectoryName(currentFilePath);
-                    string thumbPath = SettingsService.FlyoutHeaderImageThumb;
+                    string thumbPath = null;
                     string projectName = Path.GetFileNameWithoutExtension(currentFilePath); // Fallback
+                    bool hasTitleImage = false;
                     var cachedData = GlobalJson.ReadFromFile(currentFilePath);
 
                     try
@@ -131,16 +132,21 @@ public partial class OpenProject : ContentPage
                             else
                                 projectName = Path.GetFileName(projectDir); // Zweiter Fallback
 
-                            string titleImageName = !string.IsNullOrWhiteSpace(projectData.TitleImage)
-                                ? projectData.TitleImage : SettingsService.FlyoutHeaderImageThumb;
+                            bool isCustomTitle = !string.IsNullOrWhiteSpace(projectData.TitleImage);
 
-                            string thumbnailFolder = !string.IsNullOrWhiteSpace(projectData.ThumbnailPath)
-                                ? projectData.ThumbnailPath : "thumbnails";
+                            if (isCustomTitle)
+                            {
+                                string thumbnailFolder = !string.IsNullOrWhiteSpace(projectData.ThumbnailPath)
+                                    ? projectData.ThumbnailPath : "thumbnails";
 
-                            string fullThumbPath = Path.Combine(projectDir, thumbnailFolder, titleImageName);
+                                string fullThumbPath = Path.Combine(projectDir, thumbnailFolder, projectData.TitleImage);
 
-                            if (File.Exists(fullThumbPath))
-                                thumbPath = fullThumbPath;
+                                if (File.Exists(fullThumbPath))
+                                {
+                                    thumbPath = fullThumbPath;
+                                    hasTitleImage = true;
+                                }
+                            }
                         }
                     }
                     catch
@@ -157,7 +163,8 @@ public partial class OpenProject : ContentPage
                         ThumbnailPath = thumbPath,
                         IsActive = currentFilePath == activeFilePath,
                         IsSyncChecked = !isOnline,
-                        CachedData = cachedData
+                        CachedData = cachedData,
+                        HasTitleImage = hasTitleImage
                     });
                 }
             }
@@ -363,22 +370,18 @@ public partial class OpenProject : ContentPage
                         if (remoteData == null)
                             continue;
 
-                        string localTitleImage = !string.IsNullOrWhiteSpace(localData.TitleImage)
-                                ? localData.TitleImage
-                                : SettingsService.FlyoutHeaderImageThumb;
+                        string localTitleImage = string.IsNullOrWhiteSpace(localData.TitleImage) ? null : localData.TitleImage;
+                        string remoteTitleImage = string.IsNullOrWhiteSpace(remoteData.TitleImage) ? null : remoteData.TitleImage;
 
-                        string remoteTitleImage = !string.IsNullOrWhiteSpace(remoteData.TitleImage)
-                                ? remoteData.TitleImage
-                                : SettingsService.FlyoutHeaderImageThumb;
+                        string thumbnailFolder = !string.IsNullOrWhiteSpace(localData.ThumbnailPath) ? localData.ThumbnailPath : "thumbnails";
+                        string imageFolder = !string.IsNullOrWhiteSpace(localData.ImagePath) ? localData.ImagePath : "images";
 
-                        // Titelbild geaendert?
-                        bool titleImageChanged = !localTitleImage.Equals(
-                                remoteTitleImage,
-                                StringComparison.OrdinalIgnoreCase);
+                        // Titelbild geaendert? (null-sicher)
+                        bool titleImageChanged = !string.Equals(localTitleImage, remoteTitleImage, StringComparison.OrdinalIgnoreCase);
 
                         if (titleImageChanged)
                         {
-                            Debug.WriteLine($"TitleImage geaendert: {item.FileName}: {localTitleImage} -> {remoteTitleImage}");
+                            Debug.WriteLine($"TitleImage geaendert: {item.FileName}: {localTitleImage ?? "-"} -> {remoteTitleImage ?? "-"}");
 
                             bool downloaded = await Helper.UpdateProjectTitleImageAsync(
                                     localData,
@@ -401,52 +404,39 @@ public partial class OpenProject : ContentPage
                                     CancellationToken.None);
                             }
                         }
-                        else
+                        else if (remoteTitleImage != null)
                         {
                             // Name gleich, aber Dateien fehlen?
-                            string thumbnailFolder = !string.IsNullOrWhiteSpace(localData.ThumbnailPath)
-                                    ? localData.ThumbnailPath
-                                    : "thumbnails";
-
-                            string imageFolder = !string.IsNullOrWhiteSpace(localData.ImagePath)
-                                    ? localData.ImagePath
-                                    : "images";
-
                             string thumbPath = Path.Combine(projectDir, thumbnailFolder, remoteTitleImage);
                             string imagePath = Path.Combine(projectDir, imageFolder, remoteTitleImage);
 
                             if (!File.Exists(thumbPath))
-                            {
                                 await SaveManager.DownloadMediaOnDemandAsync(
-                                    fileName: remoteTitleImage,
-                                    subFolder: thumbnailFolder,
-                                    driveId: remoteProject.DriveId,
-                                    folderId: remoteProject.FolderId,
+                                    fileName: remoteTitleImage, subFolder: thumbnailFolder,
+                                    driveId: remoteProject.DriveId, folderId: remoteProject.FolderId,
                                     projectDir: projectDir);
-                            }
 
                             if (!File.Exists(imagePath))
-                            {
                                 await SaveManager.DownloadMediaOnDemandAsync(
-                                    fileName: remoteTitleImage,
-                                    subFolder: imageFolder,
-                                    driveId: remoteProject.DriveId,
-                                    folderId: remoteProject.FolderId,
+                                    fileName: remoteTitleImage, subFolder: imageFolder,
+                                    driveId: remoteProject.DriveId, folderId: remoteProject.FolderId,
                                     projectDir: projectDir);
-                            }
                         }
 
                         // CollectionView aktualisieren (nur bei tatsaechlicher Aenderung)
-                        string finalThumbnailFolder = !string.IsNullOrWhiteSpace(localData.ThumbnailPath)
-                                ? localData.ThumbnailPath
-                                : "thumbnails";
+                        string finalThumbPath = remoteTitleImage != null
+                                ? Path.Combine(projectDir, thumbnailFolder, remoteTitleImage)
+                                : null;
 
-                        string finalThumbPath = Path.Combine(projectDir, finalThumbnailFolder, remoteTitleImage);
-
-                        if (File.Exists(finalThumbPath) &&
-                            !string.Equals(item.ThumbnailPath, finalThumbPath, StringComparison.OrdinalIgnoreCase))
+                        if (finalThumbPath == null || !File.Exists(finalThumbPath))
                         {
-                            // Pfadwechsel pruefen, um unnoetiges Neuladen (Blinken) zu verhindern
+                            // Kein (gueltiges) Titelbild -> Platzhalter per XAML
+                            if (item.HasTitleImage)
+                                MainThread.BeginInvokeOnMainThread(() => item.HasTitleImage = false);
+                        }
+                        else if (!item.HasTitleImage ||
+                                 !string.Equals(item.ThumbnailPath, finalThumbPath, StringComparison.OrdinalIgnoreCase))
+                        {
                             MainThread.BeginInvokeOnMainThread(async () =>
                             {
                                 item.ImagePath = null;
@@ -454,6 +444,7 @@ public partial class OpenProject : ContentPage
                                 await Task.Delay(50);
                                 item.ImagePath = finalThumbPath;
                                 item.ThumbnailPath = finalThumbPath;
+                                item.HasTitleImage = true;
                             });
                         }
                     }
@@ -538,7 +529,8 @@ public partial class OpenProject : ContentPage
         GlobalJson.Data.ImagePath = "images";
         GlobalJson.Data.ThumbnailPath = "thumbnails";
         GlobalJson.Data.CustomPinsPath = "custompins";
-        GlobalJson.Data.TitleImage = SettingsService.FlyoutHeaderImageThumb;
+        GlobalJson.Data.TitleImage = null;
+        GlobalJson.Data.TitleImageSize = new Size(0, 0);
 
         SettingsService.Instance.IsProjectLoaded = true;
         SettingsService.Instance.ProjectPath = _result; 

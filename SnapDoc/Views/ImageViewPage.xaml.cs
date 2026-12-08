@@ -403,19 +403,28 @@ public partial class ImageViewPage : IQueryAttributable
         if (ImgSource == "showTitle")
         {
             string oldTitleImage = GlobalJson.Data.TitleImage;
-            if (!string.IsNullOrEmpty(oldTitleImage) && oldTitleImage != SettingsService.FlyoutHeaderImageThumb)
+
+            if (!string.IsNullOrWhiteSpace(oldTitleImage))
             {
-                string file1 = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath, GlobalJson.Data.ThumbnailPath, oldTitleImage);
-                if (File.Exists(file1)) File.Delete(file1);
+                string projectDir = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath);
 
-                string file2 = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath, GlobalJson.Data.ImagePath, oldTitleImage);
-                if (File.Exists(file2)) File.Delete(file2);
+                string thumbFile = Path.Combine(projectDir, GlobalJson.Data.ThumbnailPath, oldTitleImage);
+                string imageFile = Path.Combine(projectDir, GlobalJson.Data.ImagePath, oldTitleImage);
 
-                // Cloud Cleanup
-                _ = SaveManager.DeleteCloudFileAsync($"{GlobalJson.Data.ThumbnailPath}/{oldTitleImage}");
-                _ = SaveManager.DeleteCloudFileAsync($"{GlobalJson.Data.ImagePath}/{oldTitleImage}");
+                // Nur echte Dateien loeschen. Alter Platzhalterwert existiert lokal nicht -> kein Cloud-Delete
+                if (File.Exists(thumbFile) || File.Exists(imageFile))
+                {
+                    if (File.Exists(thumbFile)) File.Delete(thumbFile);
+                    if (File.Exists(imageFile)) File.Delete(imageFile);
+
+                    // Cloud Cleanup
+                    _ = SaveManager.DeleteCloudFileAsync($"{GlobalJson.Data.ThumbnailPath}/{oldTitleImage}");
+                    _ = SaveManager.DeleteCloudFileAsync($"{GlobalJson.Data.ImagePath}/{oldTitleImage}");
+                }
             }
-            ProjectItem.Current.TitleImage = SettingsService.FlyoutHeaderImageThumb;
+
+            ProjectItem.Current.TitleImage = null;
+            GlobalJson.Data.TitleImageSize = new Size(0, 0);
         }
         else
         {

@@ -19,7 +19,6 @@ public partial class SettingsService : ObservableObject
     private const string SettingsFileName = "appsettings.ini";
     public const string FlyoutHeaderTitle = "SnapDoc";
     public const string FlyoutHeaderDesc = "by Emch+Berger AG Bern";
-    public const string FlyoutHeaderImageThumb = "banner_thumbnail.png";
     public const string DefaultJson = "snapdoc_data.json";
     private static readonly Lazy<SettingsService> _instance = new(() => new SettingsService());
     public static SettingsService Instance => _instance.Value;

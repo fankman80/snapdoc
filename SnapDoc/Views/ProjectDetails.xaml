@@ -41,7 +41,7 @@
                     <DataTrigger TargetType="ImageButton"
                                  Binding="{Binding HasTitleImage}"
                                  Value="False">
-                        <Setter Property="Source" Value="banner.jpg" />
+                        <Setter Property="Source" Value="project_banner.jpg" />
                     </DataTrigger>
                 </ImageButton.Triggers>
             </ImageButton>

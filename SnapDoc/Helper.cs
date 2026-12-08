@@ -525,45 +525,30 @@ public class Helper
         return null;
     }
 
-    public static async Task<bool> UpdateProjectTitleImageAsync(
-        JsonDataModel projectData,
-        string projectDir,
-        string oldFileName,
-        string newFileName)
+    public static async Task<bool> UpdateProjectTitleImageAsync(JsonDataModel projectData, string projectDir, string oldFileName, string newFileName)
     {
-        if (projectData == null ||
-            string.IsNullOrWhiteSpace(projectDir) ||
-            string.IsNullOrWhiteSpace(newFileName) ||
-            string.IsNullOrWhiteSpace(projectData.CloudDriveId) ||
-            string.IsNullOrWhiteSpace(projectData.CloudFolderId))
-        {
+        if (projectData == null || string.IsNullOrWhiteSpace(projectDir))
             return false;
-        }
 
-        string thumbnailFolder =
-            !string.IsNullOrWhiteSpace(projectData.ThumbnailPath)
-                ? projectData.ThumbnailPath
-                : "thumbnails";
+        string thumbnailFolder = !string.IsNullOrWhiteSpace(projectData.ThumbnailPath)
+            ? projectData.ThumbnailPath
+            : "thumbnails";
 
-        string imageFolder =
-            !string.IsNullOrWhiteSpace(projectData.ImagePath)
-                ? projectData.ImagePath
-                : "images";
+        string imageFolder = !string.IsNullOrWhiteSpace(projectData.ImagePath)
+            ? projectData.ImagePath
+            : "images";
 
-        // 1. Alte Dateien löschen
+        bool hasNew = !string.IsNullOrWhiteSpace(newFileName);
+
+        // 1. Alte Dateien loeschen (auch wenn das Titelbild entfernt wurde)
         if (!string.IsNullOrWhiteSpace(oldFileName) &&
-            !oldFileName.Equals(
-                newFileName,
-                StringComparison.OrdinalIgnoreCase) &&
-            !oldFileName.Equals(
-                SettingsService.FlyoutHeaderImageThumb,
-                StringComparison.OrdinalIgnoreCase))
+            !string.Equals(oldFileName, newFileName, StringComparison.OrdinalIgnoreCase))
         {
-            string oldThumbPath = Path.Combine(projectDir, thumbnailFolder, oldFileName);
-            string oldImagePath = Path.Combine(projectDir, imageFolder, oldFileName);
-
             try
             {
+                string oldThumbPath = Path.Combine(projectDir, thumbnailFolder, oldFileName);
+                string oldImagePath = Path.Combine(projectDir, imageFolder, oldFileName);
+
                 if (File.Exists(oldThumbPath))
                     File.Delete(oldThumbPath);
 
@@ -576,13 +561,25 @@ public class Helper
             }
         }
 
-        // 2. Neue Pfade
+        // 2. Titelbild entfernt -> nichts herunterzuladen, Aenderung gilt als erfolgreich
+        if (!hasNew)
+            return true;
+
+        // 3. Ab hier wird die Cloud benoetigt
         string newThumbPath = Path.Combine(projectDir, thumbnailFolder, newFileName);
         string newImagePath = Path.Combine(projectDir, imageFolder, newFileName);
 
-        // 3. Thumbnail herunterladen
         bool thumbnailExists = File.Exists(newThumbPath);
+        bool imageExists = File.Exists(newImagePath);
 
+        if (thumbnailExists && imageExists)
+            return true;
+
+        if (string.IsNullOrWhiteSpace(projectData.CloudDriveId) ||
+            string.IsNullOrWhiteSpace(projectData.CloudFolderId))
+            return false;
+
+        // 4. Thumbnail herunterladen
         if (!thumbnailExists)
         {
             await SaveManager.DownloadMediaOnDemandAsync(
@@ -595,9 +592,7 @@ public class Helper
             thumbnailExists = File.Exists(newThumbPath);
         }
 
-        // 4. Original herunterladen
-        bool imageExists = File.Exists(newImagePath);
-
+        // 5. Original herunterladen
         if (!imageExists)
         {
             await SaveManager.DownloadMediaOnDemandAsync(
