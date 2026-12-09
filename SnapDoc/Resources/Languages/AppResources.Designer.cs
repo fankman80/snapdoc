@@ -1690,6 +1690,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Projektordner mit Plänen, Fotos und Pins ähnelt.
+        /// </summary>
+        internal static string inkl_plaene_fotos_pins {
+            get {
+                return ResourceManager.GetString("inkl_plaene_fotos_pins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Ungültiger Projektname. Bitte verwenden Sie keine Sonderzeichen. ähnelt.
         /// </summary>
         internal static string invalid_project_name {
@@ -2302,6 +2311,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Wird angelegt: ähnelt.
+        /// </summary>
+        internal static string neuer_projektordner {
+            get {
+                return ResourceManager.GetString("neuer_projektordner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die In der Cloud existiert eine neuere Version dieses Projekts. Möchten Sie die neuesten Daten jetzt synchronisieren? ähnelt.
         /// </summary>
         internal static string neuere_version_cloud_synchronisieren {
@@ -2410,11 +2428,20 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Ordner auswählen, in dem das Projekt gespeichert werden soll. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Wähle, wo der Projektordner angelegt wird. ähnelt.
         /// </summary>
         internal static string ordner_auswaehlen_projekt_speichern {
             get {
                 return ResourceManager.GetString("ordner_auswaehlen_projekt_speichern", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die «{0}» ist bereits ein SnapDoc-Projekt. Wähle den übergeordneten Ordner, um ein neues Projekt daneben anzulegen. ähnelt.
+        /// </summary>
+        internal static string ordner_ist_bereits_projekt {
+            get {
+                return ResourceManager.GetString("ordner_ist_bereits_projekt", resourceCulture);
             }
         }
         
@@ -3031,6 +3058,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Projekt wird geprüft … ähnelt.
+        /// </summary>
+        internal static string projekt_wird_geprueft {
+            get {
+                return ResourceManager.GetString("projekt_wird_geprueft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Projekt wird heruntergeladen... ähnelt.
         /// </summary>
         internal static string projekt_wird_heruntergeladen {
@@ -3085,7 +3121,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die JSON-Projektdatei zum Synchronisieren auswählen. ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Projekt zum Herunterladen auswählen. ähnelt.
         /// </summary>
         internal static string projektdatei_auswaehlen_zum_synchronisieren {
             get {
@@ -3162,6 +3198,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string projektnummer {
             get {
                 return ResourceManager.GetString("projektnummer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die In diesem Ordner gibt es bereits «{0}». Wähle einen anderen Ordner. ähnelt.
+        /// </summary>
+        internal static string projektordner_existiert_bereits {
+            get {
+                return ResourceManager.GetString("projektordner_existiert_bereits", resourceCulture);
             }
         }
         

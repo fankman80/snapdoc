@@ -225,13 +225,13 @@ public sealed class SizeJsonConverter : JsonConverter<Size>
 /// </summary>
 public sealed class NewLineNormalizingStringConverter : JsonConverter<string>
 {
-    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override string Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         => Normalize(reader.GetString());
 
     public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
         => writer.WriteStringValue(Normalize(value));
 
-    public static string? Normalize(string? value)
+    public static string Normalize(string value)
     {
         if (string.IsNullOrEmpty(value) || value.IndexOf('\r') < 0)
             return value;

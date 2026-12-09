@@ -9,7 +9,7 @@
              BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
              SafeAreaEdges="None"
              x:Class="SnapDoc.Views.CloudPickerPage"
-             x:DataType="views:CloudPickerPage" 
+             x:DataType="views:CloudPickerPage"
              x:Name="ThisPage">
 
     <Shell.TitleView>
@@ -24,49 +24,26 @@
         </HorizontalStackLayout>
     </Shell.TitleView>
 
-    <Grid Margin="16"
-          RowSpacing="12"
+    <Grid Margin="10"
+          RowSpacing="6"
           SafeAreaEdges="Container">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Dynamic Header Card -->
-        <Border Grid.Row="0"
-                Padding="12,10"
-                StrokeShape="RoundRectangle 8"
-                Stroke="Transparent"
-                BackgroundColor="{AppThemeBinding Light=#08000000, Dark=#10FFFFFF}">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                <Label Grid.Column="0"
-                        FontFamily="MaterialOutlined"
-                        Text="{x:Static local:MaterialIcons.Info}"
-                        FontSize="24"
-                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                        VerticalOptions="Center" />
-                <Label Grid.Column="1"
-                        x:DataType="views:CloudPickerPage"
-                        Text="{Binding HeaderSubtitle, Source={x:Reference Name=ThisPage}}"
-                        FontSize="12"
-                        VerticalOptions="Center"
-                        LineBreakMode="WordWrap"/>
-            </Grid>
-        </Border>
-
         <!-- Breadcrumb-Navigation -->
-        <Border Grid.Row="1"
+        <Border Grid.Row="0"
                 Padding="0"
                 Stroke="Transparent"
                 BackgroundColor="Transparent"
                 VerticalOptions="Center">
             <ScrollView x:Name="BreadcrumbScrollView"
-                        Orientation="Horizontal" 
+                        Orientation="Horizontal"
                         HorizontalScrollBarVisibility="Never">
-                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Breadcrumbs, Source={x:Reference Name=ThisPage}}" 
-                                       Spacing="0" 
+                <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Breadcrumbs, Source={x:Reference Name=ThisPage}}"
+                                       Spacing="0"
                                        VerticalOptions="Center">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="views:BreadcrumbItem">
@@ -76,9 +53,8 @@
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnBreadcrumbTapped" CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
-
                                 <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
-                                    <Label Text="{Binding Name}" 
+                                    <Label Text="{Binding Name}"
                                            TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                            FontSize="16"
                                            VerticalOptions="Center">
@@ -91,10 +67,10 @@
                                             </DataTrigger>
                                         </Label.Triggers>
                                     </Label>
-                                    <Label Text="{x:Static local:MaterialIcons.Chevron_right}" 
-                                           FontFamily="MaterialOutlined" 
-                                           IsVisible="{Binding IsLast, Converter={StaticResource InvertedBoolConverter}}" 
-                                           TextColor="LightSlateGray" 
+                                    <Label Text="{x:Static local:MaterialIcons.Chevron_right}"
+                                           FontFamily="MaterialOutlined"
+                                           IsVisible="{Binding IsLast, Converter={StaticResource InvertedBoolConverter}}"
+                                           TextColor="LightSlateGray"
                                            FontSize="20"
                                            VerticalOptions="Center" />
                                 </HorizontalStackLayout>
@@ -106,18 +82,20 @@
         </Border>
 
         <!-- Modern List View -->
-        <CollectionView Grid.Row="2"
-                        x:DataType="views:CloudPickerPage"
+        <CollectionView Grid.Row="1"
                         ItemsSource="{Binding CloudItems, Source={x:Reference Name=ThisPage}}"
                         SelectionMode="Single"
                         SelectionChanged="OnItemSelected">
+
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:CloudItem">
                     <Border StrokeShape="RoundRectangle 8"
                             Stroke="Transparent"
+                            Opacity="{Binding ItemOpacity}"
                             BackgroundColor="{AppThemeBinding Light=#08000000, Dark=#10FFFFFF}"
                             Padding="12,8">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+
                             <!-- Dynamic Icon -->
                             <Label Grid.Column="0"
                                    Text="{Binding Icon}"
@@ -125,6 +103,7 @@
                                    FontSize="28"
                                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
                                    VerticalOptions="Center"/>
+
                             <!-- Name -->
                             <VerticalStackLayout Grid.Column="1"
                                                  Spacing="2"
@@ -132,17 +111,19 @@
                                 <Label Text="{Binding DisplayName}"
                                        LineBreakMode="TailTruncation" />
                                 <Label Text="{Binding LastModifiedText}"
-                                       IsVisible="{Binding IsFolder, Converter={StaticResource InvertedBoolConverter}}"
+                                       IsVisible="{Binding ShowSubtitle}"
                                        TextColor="{AppThemeBinding Light=LightSlateGray, Dark=LightGray}"
                                        FontSize="12" />
                             </VerticalStackLayout>
-                            <!-- Auswahl-Checkbox-->
+
+                            <!-- Auswahl-Checkbox -->
                             <controls:CustomCheckBox Grid.Column="2"
                                                      IsChecked="{Binding IsChecked}"
                                                      IsVisible="{Binding IsCheckable}"
                                                      InputTransparent="True"
                                                      VerticalOptions="Center"
                                                      CheckedBackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
+
                             <!-- Chevron indicator for Folders -->
                             <Label Grid.Column="2"
                                    FontFamily="MaterialOutlined"
@@ -155,19 +136,24 @@
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
+
+            <!-- Abstand, damit der letzte Eintrag nicht am unteren Bereich klebt -->
+            <CollectionView.Footer>
+                <BoxView HeightRequest="12" Color="Transparent" />
+            </CollectionView.Footer>
         </CollectionView>
 
         <!-- Empty State -->
-        <VerticalStackLayout Grid.Row="2"
+        <VerticalStackLayout Grid.Row="1"
                              InputTransparent="True"
                              IsVisible="{Binding ShowEmptyState, Source={x:Reference Name=ThisPage}}"
-                             HorizontalOptions="Center" 
-                             VerticalOptions="Center" 
+                             HorizontalOptions="Center"
+                             VerticalOptions="Center"
                              Spacing="12">
-            <Label FontFamily="MaterialOutlined" 
-                   Text="{x:Static local:MaterialIcons.Folder_off}" 
-                   FontSize="60" 
-                   TextColor="LightSlateGray" 
+            <Label FontFamily="MaterialOutlined"
+                   Text="{x:Static local:MaterialIcons.Folder_off}"
+                   FontSize="60"
+                   TextColor="LightSlateGray"
                    HorizontalOptions="Center" />
             <Label Text="{Binding EmptyStateText, Source={x:Reference Name=ThisPage}}"
                    TextColor="LightSlateGray"
@@ -175,39 +161,94 @@
                    HorizontalOptions="Center"
                    HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
-        
-        <!-- Bottom Action Bar -->
-        <Grid Grid.Row="3"
-             x:DataType="views:CloudPickerPage"
-             IsVisible="{Binding ShowActionBar, Source={x:Reference Name=ThisPage}}"
-             RowDefinitions="Auto,Auto"
-             ColumnDefinitions="*"
-             RowSpacing="8">
 
-            <!-- Dateiname (nur im Export-Modus) -->
-            <controls:BorderedEntry Grid.Row="0"
-                                    IsVisible="{Binding IsExportMode, Source={x:Reference Name=ThisPage}}"
-                                    Text="{Binding ExportFileName, Source={x:Reference Name=ThisPage}, Mode=TwoWay}"
-                                    Placeholder="{x:Static res:AppResources.dateiname}"/>
+        <!-- Unterer Bereich: Info-/Vorschaukarte + Aktionen -->
+        <VerticalStackLayout Grid.Row="2" Spacing="6">
 
-            <!-- Plan-Modus: Dateien übernehmen -->
-            <Button Grid.Row="1"
-                    HorizontalOptions="{OnIdiom Phone=Fill, Default=End}"
-                    Text="{Binding PlanActionText, Source={x:Reference Name=ThisPage}}"
-                    IsVisible="{Binding IsPlanMode, Source={x:Reference Name=ThisPage}}"
-                    IsEnabled="{Binding HasSelectedFiles, Source={x:Reference Name=ThisPage}}"
-                    BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    TextColor="{DynamicResource PrimaryDarkText}"
-                    Clicked="OnConfirmFilesClicked"/>
+            <!-- Trennlinie zur Liste -->
+            <BoxView HeightRequest="1"
+                     Color="{AppThemeBinding Light=#1A000000, Dark=#26FFFFFF}" />
 
-            <!-- Ordner-/Export-Modus -->
-            <Button Grid.Row="1"
-                    HorizontalOptions="{OnIdiom Phone=Fill, Default=End}"
-                    Text="{Binding ActionButtonText, Source={x:Reference Name=ThisPage}}"
-                    IsVisible="{Binding IsFolderSelection, Source={x:Reference Name=ThisPage}}"
-                    BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    TextColor="{DynamicResource PrimaryDarkText}"
-                    Clicked="OnSelectFolderClicked"/>
-        </Grid>
+            <!-- Dynamic Info Card (alle Modi ausser Upload) -->
+            <Border IsVisible="{Binding ShowHeaderCard, Source={x:Reference Name=ThisPage}}"
+                    Padding="10"
+                    StrokeShape="RoundRectangle 8"
+                    Stroke="Transparent"
+                    BackgroundColor="{AppThemeBinding Light=#08000000, Dark=#10FFFFFF}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Label Grid.Column="0"
+                           FontFamily="MaterialOutlined"
+                           Text="{x:Static local:MaterialIcons.Info}"
+                           FontSize="24"
+                           TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                           VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="{Binding HeaderSubtitle, Source={x:Reference Name=ThisPage}}"
+                           FontSize="12"
+                           VerticalOptions="Center"
+                           LineBreakMode="WordWrap"/>
+                </Grid>
+            </Border>
+
+            <!-- Upload-Vorschau: was wird angelegt? (nur Upload-Modus) -->
+            <Border IsVisible="{Binding IsFolderMode, Source={x:Reference Name=ThisPage}}"
+                    Padding="10"
+                    StrokeShape="RoundRectangle 8"
+                    Stroke="Transparent"
+                    BackgroundColor="{AppThemeBinding Light=#08000000, Dark=#10FFFFFF}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Label Grid.Column="0"
+                           FontFamily="MaterialOutlined"
+                           Text="{x:Static local:MaterialIcons.Create_new_folder}"
+                           FontSize="24"
+                           TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                           VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                        <Label Text="{x:Static res:AppResources.neuer_projektordner}"
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light=LightSlateGray, Dark=LightGray}" />
+                        <Label Text="{Binding UploadTargetPreview, Source={x:Reference Name=ThisPage}}"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               LineBreakMode="MiddleTruncation"
+                               TextColor="{AppThemeBinding Light=LightSlateGray, Dark=LightGray}" />
+                        <Label Text="{x:Static res:AppResources.inkl_plaene_fotos_pins}"
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light=LightSlateGray, Dark=LightGray}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Bottom Action Bar -->
+            <Grid IsVisible="{Binding ShowActionBar, Source={x:Reference Name=ThisPage}}"
+                  RowDefinitions="Auto,Auto"
+                  RowSpacing="6">
+
+                <!-- Dateiname (nur im Export-Modus) -->
+                <controls:BorderedEntry Grid.Row="0"
+                                        IsVisible="{Binding IsExportMode, Source={x:Reference Name=ThisPage}}"
+                                        Text="{Binding ExportFileName, Source={x:Reference Name=ThisPage}, Mode=TwoWay}"
+                                        Placeholder="{x:Static res:AppResources.dateiname}"/>
+
+                <!-- Plan-Modus: Dateien übernehmen -->
+                <Button Grid.Row="1"
+                        HorizontalOptions="{OnIdiom Phone=Fill, Default=End}"
+                        Text="{Binding PlanActionText, Source={x:Reference Name=ThisPage}}"
+                        IsVisible="{Binding IsPlanMode, Source={x:Reference Name=ThisPage}}"
+                        IsEnabled="{Binding HasSelectedFiles, Source={x:Reference Name=ThisPage}}"
+                        BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                        TextColor="{DynamicResource PrimaryDarkText}"
+                        Clicked="OnConfirmFilesClicked"/>
+
+                <!-- Ordner-/Export-Modus -->
+                <Button Grid.Row="1"
+                        HorizontalOptions="{OnIdiom Phone=Fill, Default=End}"
+                        Text="{Binding ActionButtonText, Source={x:Reference Name=ThisPage}}"
+                        IsVisible="{Binding IsFolderSelection, Source={x:Reference Name=ThisPage}}"
+                        BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                        TextColor="{DynamicResource PrimaryDarkText}"
+                        Clicked="OnSelectFolderClicked"/>
+            </Grid>
+        </VerticalStackLayout>
     </Grid>
 </ContentPage>

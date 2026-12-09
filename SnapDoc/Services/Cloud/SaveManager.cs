@@ -51,6 +51,17 @@ public static class SaveManager
             : default;
     }
 
+    /// <summary>Name des Cloud-Ordners, den ein Upload für das aktuelle Projekt anlegt.</summary>
+    public static string GetNewCloudProjectFolderName()
+    {
+        string? localProjectDir = Path.GetDirectoryName(GlobalJson.GetFilePath());
+        string projectName = !string.IsNullOrWhiteSpace(GlobalJson.Data?.Object_name)
+            ? GlobalJson.Data.Object_name
+            : (!string.IsNullOrEmpty(localProjectDir) ? Path.GetFileName(localProjectDir) : "Projekt");
+
+        return $"{DateTime.Now:yyMMdd}_{SanitizeName(projectName)}";
+    }
+
     /// <summary>
     /// Fehlende Stempel nachziehen, Dateien geloeschter Objekte lokal entfernen
     /// und abgelaufene Tombstones aufraeumen.
@@ -1255,10 +1266,7 @@ public static class SaveManager
         {
             string localFilePath = GlobalJson.GetFilePath();
             string? localProjectDir = Path.GetDirectoryName(localFilePath);
-            string projectName = !string.IsNullOrWhiteSpace(GlobalJson.Data?.Object_name)
-                ? GlobalJson.Data.Object_name
-                : (!string.IsNullOrEmpty(localProjectDir) ? Path.GetFileName(localProjectDir) : "Projekt");
-            string cloudFolderName = $"{DateTime.Now:yyMMdd}_{SanitizeName(projectName)}";
+            string cloudFolderName = GetNewCloudProjectFolderName();
 
             var projectFolder = await GetOrCreateFolderAsync(CurrentAuth, driveId, parentFolderId, cloudFolderName);
             if (projectFolder?.Id == null)

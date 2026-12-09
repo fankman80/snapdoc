@@ -1,5 +1,6 @@
 using CommunityToolkit.Maui.Extensions;
 using Microsoft.Graph;
+using Microsoft.Graph.Models;
 using SnapDoc.Models;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
@@ -25,6 +26,10 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
     private static string _pendingExportFileName = string.Empty;
     private string _exportFileName = string.Empty;
     private string CurrentDriveId => Breadcrumbs.LastOrDefault()?.DriveId ?? string.Empty;
+    private CancellationTokenSource? _projectScanCts;
+    private readonly Dictionary<CloudItem, Task<RemoteProjectDto?>> _projectChecks = [];
+    private bool ProjectsAreTerminal => IsJsonMode || IsFolderMode;
+    public string UploadTargetPreview => $"{Breadcrumbs.LastOrDefault()?.Name} / {SaveManager.GetNewCloudProjectFolderName()}";
     private static bool IsPlanFileName(string? name) =>
         name != null && (name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)
                       || name.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
@@ -37,6 +42,7 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
         CloudPickerMode.SelectPlanFiles => AppResources.plaene_aus_cloud,
         _ => AppResources.projekt_download
     };
+    public bool ShowHeaderCard => !IsFolderMode;
     public bool ShowActionBar => IsFolderSelection || IsPlanMode;
     public bool IsPlanMode => _mode == CloudPickerMode.SelectPlanFiles;
     public bool HasSelectedFiles => _pickedFiles.Count > 0;
@@ -84,6 +90,7 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
                 OnPropertyChanged(nameof(PlanActionText));
                 OnPropertyChanged(nameof(ShowActionBar));
                 OnPropertyChanged(nameof(EmptyStateText));
+                OnPropertyChanged(nameof(ShowHeaderCard));
             }
         }
     }
@@ -98,6 +105,7 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
     public CloudPickerPage()
     {
         InitializeComponent();
+        Breadcrumbs.CollectionChanged += (_, _) => OnPropertyChanged(nameof(UploadTargetPreview));
         Title = GetTitle();
         ExportFileName = _pendingExportFileName;
         BindingContext = this;
@@ -154,6 +162,11 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
                         ["id", "name", "folder", "file", "lastModifiedDateTime", "parentReference", "remoteItem"];
                 });
 
+            _projectScanCts?.Cancel();
+            _projectScanCts?.Dispose();
+            _projectScanCts = new CancellationTokenSource();
+            _projectChecks.Clear();
+
             CloudItems.Clear();
             if (children?.Value != null)
             {
@@ -182,7 +195,8 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
                         Name = item.Name ?? "Unbekannt",
                         IsFolder = isFolder,
                         LastModified = item.LastModifiedDateTime,
-                        IsCheckable = IsPlanMode && isPlanFile
+                        IsCheckable = IsPlanMode && isPlanFile,
+                        DimWhenProject = IsFolderMode
                     };
 
                     // Auswahl beim Zurücknavigieren wiederherstellen
@@ -207,6 +221,10 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
                 }
             }
 
+            var token = _projectScanCts.Token;
+            foreach (var folder in CloudItems.Where(i => i.IsFolder))
+                _projectChecks[folder] = DetectProjectAsync(folder, token);
+
             OnPropertyChanged(nameof(IsListEmpty));
             OnPropertyChanged(nameof(ShowEmptyState));
             return true;
@@ -216,6 +234,121 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
             await this.ShowPopupAsync(new PopupAlert($"{AppResources.ordnerinhalt_konnte_nicht_geladen_werden}: {ex.Message}", AppResources.fehler), Settings.PopupOptions);
             return false;
         }
+    }
+
+    /// <summary>
+    /// Prüft, ob der Ordner eine gültige SnapDoc-JSON enthält.
+    /// Rückgabe null = kein Projekt.
+    /// </summary>
+    private async Task<RemoteProjectDto?> DetectProjectAsync(CloudItem folder, CancellationToken ct)
+    {
+        var graph = SaveManager.CurrentAuth?.GraphClient;
+        if (graph == null)
+            return null;
+
+        try { await _objectNameLookupGate.WaitAsync(ct); }
+        catch (OperationCanceledException) { return null; }
+
+        try
+        {
+            DriveItem? json;
+            try
+            {
+                json = await graph.Drives[folder.DriveId].Items[folder.Id]
+                    .ItemWithPath(SettingsService.DefaultJson)
+                    .GetAsync(c => c.QueryParameters.Select = ["id", "name", "file", "lastModifiedDateTime"], ct);
+            }
+            catch (Microsoft.Graph.Models.ODataErrors.ODataError ex) when (ex.ResponseStatusCode == 404)
+            {
+                return null; // normaler Ordner
+            }
+
+            if (json?.File == null)
+                return null;
+
+            var project = new RemoteProjectDto
+            {
+                DriveId = folder.DriveId,
+                FolderId = folder.Id,
+                FileName = json.Name ?? SettingsService.DefaultJson,
+                LastModified = json.LastModifiedDateTime ?? DateTimeOffset.MinValue
+            };
+
+            string? objectName = await ReadObjectNameAsync(graph, project, ct);
+            if (objectName == null)
+                return null; // Datei vorhanden, aber keine gültige SnapDoc-JSON
+
+            project.ObjectName = objectName;
+
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                if (ct.IsCancellationRequested)
+                    return;
+
+                folder.RemoteProject = project;
+                folder.LastModified = project.LastModified;
+                folder.OpensAsProject = ProjectsAreTerminal;
+                if (!string.IsNullOrWhiteSpace(objectName))
+                    folder.ObjectName = objectName;
+                folder.IsProject = true;
+            });
+
+            return project;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Projektprüfung fehlgeschlagen ({folder.Name}): {ex.Message}");
+            return null;
+        }
+        finally
+        {
+            _objectNameLookupGate.Release();
+        }
+    }
+
+    /// <summary>"" = gültig ohne Namen, null = ungültig.</summary>
+    private static async Task<string?> ReadObjectNameAsync(GraphServiceClient graph, RemoteProjectDto project, CancellationToken ct)
+    {
+        await using var stream = await graph.Drives[project.DriveId].Items[project.FolderId]
+            .ItemWithPath(project.FileName)
+            .Content
+            .GetAsync(cancellationToken: ct);
+
+        if (stream == null)
+            return null;
+
+        try
+        {
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+            var root = document.RootElement;
+
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Object_name", out var name))
+                return null;
+
+            return name.ValueKind == JsonValueKind.String ? name.GetString() ?? string.Empty : string.Empty;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Wartet bei Bedarf auf eine noch laufende Projektprüfung.</summary>
+    private async Task<RemoteProjectDto?> GetProjectAsync(CloudItem item)
+    {
+        if (!_projectChecks.TryGetValue(item, out var check))
+            return null;
+
+        if (check.IsCompleted)
+            return check.Result;
+
+        await BusyService.ShowAsync(AppResources.projekt_wird_geprueft);
+        try { return await check; }
+        finally { await BusyService.HideAsync(); }
     }
 
     /// <summary>
@@ -269,6 +402,24 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
             return;
         if (sender is CollectionView cv)
             cv.SelectedItem = null;
+
+        if (selectedItem.IsFolder && ProjectsAreTerminal)
+        {
+            if (_isNavigating)
+                return;
+
+            var detectedProject = await GetProjectAsync(selectedItem);
+            if (detectedProject != null)
+            {
+                if (IsJsonMode)
+                    await DownloadProjectAsync(detectedProject);
+                else
+                    await this.ShowPopupAsync(new PopupAlert(
+                        string.Format(AppResources.ordner_ist_bereits_projekt, detectedProject.DisplayName),
+                        AppResources.info), Settings.PopupOptions);
+                return;
+            }
+        }
 
         // Ordner öffnen (auch geteilte Ordner – dann wechselt das Drive)
         if (selectedItem.IsFolder)
@@ -340,7 +491,11 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
             return;
         }
 
-        var project = selectedItem.RemoteProject;
+        await DownloadProjectAsync(selectedItem.RemoteProject);
+    }
+
+    private async Task DownloadProjectAsync(RemoteProjectDto project)
+    {
         string projectName = project.DisplayName;
         var popup = new PopupDualResponse(string.Format(AppResources.projekt_wirklich_herunterladen, projectName), AppResources.info);
         var result = await this.ShowPopupAsync<DualPopupResult>(popup, Settings.PopupOptions);
@@ -469,6 +624,15 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
         bool isSuccess = false;
         try
         {
+            string newFolderName = SaveManager.GetNewCloudProjectFolderName();
+            if (CloudItems.Any(i => i.IsFolder && string.Equals(i.Name, newFolderName, StringComparison.OrdinalIgnoreCase)))
+            {
+                await this.ShowPopupAsync(new PopupAlert(
+                    string.Format(AppResources.projektordner_existiert_bereits, newFolderName),
+                    AppResources.fehler), Settings.PopupOptions);
+                return;
+            }
+
             await BusyService.ShowAsync(AppResources.projekt_wird_hochgeladen);
             var (success, driveId, folderId) =
                 await SaveManager.CreateAndSyncNewCloudProjectAsync(current.DriveId, current.Id);

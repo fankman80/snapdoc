@@ -1119,12 +1119,6 @@
   <data name="verfuegbare_projekte" xml:space="preserve">
     <value>Verfügbare Projekte:</value>
   </data>
-  <data name="ordner_auswaehlen_projekt_speichern" xml:space="preserve">
-    <value>Ordner auswählen, in dem das Projekt gespeichert werden soll.</value>
-  </data>
-  <data name="projektdatei_auswaehlen_zum_synchronisieren" xml:space="preserve">
-    <value>JSON-Projektdatei zum Synchronisieren auswählen.</value>
-  </data>
   <data name="keine_projekte_gefunden" xml:space="preserve">
     <value>Keine Projekte gefunden.</value>
   </data>
@@ -1472,4 +1466,25 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   <data name="standard_kompakt_umschalten" xml:space="preserve">
     <value>Standard/kompakt umschalten</value>
   </data>
+	<data name="projekt_wird_geprueft" xml:space="preserve">
+  <value>Projekt wird geprüft …</value>
+    </data>
+	    <data name="ordner_ist_bereits_projekt" xml:space="preserve">
+        <value>«{0}» ist bereits ein SnapDoc-Projekt. Wähle den übergeordneten Ordner, um ein neues Projekt daneben anzulegen.</value>
+    </data>
+	    <data name="projektordner_existiert_bereits" xml:space="preserve">
+        <value>In diesem Ordner gibt es bereits «{0}». Wähle einen anderen Ordner.</value>
+    </data>
+	    <data name="neuer_projektordner" xml:space="preserve">
+        <value>Wird angelegt:</value>
+    </data>
+	    <data name="inkl_plaene_fotos_pins" xml:space="preserve">
+        <value>Projektordner mit Plänen, Fotos und Pins</value>
+    </data>
+	    <data name="ordner_auswaehlen_projekt_speichern" xml:space="preserve">
+        <value>Wähle, wo der Projektordner angelegt wird.</value>
+    </data>
+	    <data name="projektdatei_auswaehlen_zum_synchronisieren" xml:space="preserve">
+        <value>Projekt zum Herunterladen auswählen.</value>
+    </data>
 </root>
