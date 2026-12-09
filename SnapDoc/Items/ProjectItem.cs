@@ -25,17 +25,8 @@ public partial class ProjectItem : ObservableObject
     private JsonDataModel _model;
     private bool _suspendSave;
     public string CustomIconsFolder => Or(_model.CustomIconsPath, "customicons");
-
-    #region Singleton
-
     private static ProjectItem _current;
-
-    /// <summary>Das aktuell geladene Projekt - Bindungsziel fuer die gesamte App.</summary>
     public static ProjectItem Current => _current ??= new ProjectItem(GlobalJson.Data);
-
-    #endregion
-
-    #region Konstruktor / Modellbindung
 
     public ProjectItem(JsonDataModel model)
     {
@@ -103,43 +94,34 @@ public partial class ProjectItem : ObservableObject
             nameof(FlyoutHeaderTitle), nameof(FlyoutHeaderDesc));
     }
 
-    #endregion
-
-    #region Projektdaten (Two-Way-Binding)
-
     public string ObjectName
     {
         get => _model.Object_name;
-        set => SetOnModel(_model.Object_name, value, v => _model.Object_name = v,
-                          [nameof(HeaderTitle), nameof(FlyoutHeaderTitle), nameof(HasName)]);
+        set => SetOnModel(_model.Object_name, value, v => _model.Object_name = v, [nameof(HeaderTitle), nameof(FlyoutHeaderTitle), nameof(HasName)]);
     }
 
     public string ClientName
     {
         get => _model.Client_name;
-        set => SetOnModel(_model.Client_name, value, v => _model.Client_name = v,
-                          [nameof(FlyoutHeaderDesc)]);
+        set => SetOnModel(_model.Client_name, value, v => _model.Client_name = v, [nameof(FlyoutHeaderDesc)]);
     }
 
     public string ObjectAddress
     {
         get => _model.Object_address;
-        set => SetOnModel(_model.Object_address, value, v => _model.Object_address = v,
-                          [nameof(HeaderSubtitle)]);
+        set => SetOnModel(_model.Object_address, value, v => _model.Object_address = v, [nameof(HeaderSubtitle)]);
     }
 
     public string WorkingTitle
     {
         get => _model.Working_title;
-        set => SetOnModel(_model.Working_title, value, v => _model.Working_title = v,
-                          [nameof(HeaderSubtitle)]);
+        set => SetOnModel(_model.Working_title, value, v => _model.Working_title = v, [nameof(HeaderSubtitle)]);
     }
 
     public string ProjectNr
     {
         get => _model.Project_nr;
-        set => SetOnModel(_model.Project_nr, value, v => _model.Project_nr = v,
-                          [nameof(HeaderSubtitle)]);
+        set => SetOnModel(_model.Project_nr, value, v => _model.Project_nr = v, [nameof(HeaderSubtitle)]);
     }
 
     public string ProjectManager
@@ -151,22 +133,14 @@ public partial class ProjectItem : ObservableObject
     public DateTime CreationDate
     {
         get => _model.Creation_date;
-        set => SetOnModel(_model.Creation_date, value, v => _model.Creation_date = v,
-                          [nameof(CreationDateDisplay)]);
+        set => SetOnModel(_model.Creation_date, value, v => _model.Creation_date = v, [nameof(CreationDateDisplay)]);
     }
 
     public string TitleImage
     {
         get => _model.TitleImage;
-        set => SetOnModel(_model.TitleImage, value, v => _model.TitleImage = v,
-        [nameof(TitleImagePath), nameof(ThumbnailImagePath),
-                nameof(TitleImageSource), nameof(TitleImageFullSource),
-                nameof(HasTitleImage)]);
+        set => SetOnModel(_model.TitleImage, value, v => _model.TitleImage = v, [nameof(TitleImagePath), nameof(ThumbnailImagePath), nameof(TitleImageSource), nameof(TitleImageFullSource), nameof(HasTitleImage)]);
     }
-
-    #endregion
-
-    #region Pfade und Cloud
 
     public string ProjectId => _model.ProjectId;
     public string CloudDriveId => _model.CloudDriveId;
@@ -185,13 +159,7 @@ public partial class ProjectItem : ObservableObject
     public string ThumbnailFolder => Or(_model.ThumbnailPath, "thumbnails");
     public string CustomPinsFolder => Or(_model.CustomPinsPath, "custompins");
     public string TitleImageFileName => _model.TitleImage;
-
-    private static string Or(string value, string fallback)
-        => string.IsNullOrWhiteSpace(value) ? fallback : value;
-
-    #endregion
-
-    #region Titelbild
+    private static string Or(string value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value;
     private bool HasCustomTitleImage => ProjectDirectory != null && !string.IsNullOrWhiteSpace(_model.TitleImage);
     private string ThumbnailImagePathRaw => HasCustomTitleImage ? Path.Combine(ProjectDirectory, ThumbnailFolder, TitleImageFileName) : null;
     private string ImagePathRaw => HasCustomTitleImage ? Path.Combine(ProjectDirectory, ImageFolder, TitleImageFileName) : null;
@@ -224,18 +192,10 @@ public partial class ProjectItem : ObservableObject
         }
     }
 
-    public void RefreshTitleImage()
-    => Notify(nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath),
-              nameof(TitleImageSource), nameof(TitleImageFullSource));
-    #endregion
-
-    #region Anzeigewerte (ersetzen Helper.HeaderUpdate)
-
+    public void RefreshTitleImage() => Notify(nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath), nameof(TitleImageSource), nameof(TitleImageFullSource));
     public static bool IsLoaded => SettingsService.Instance?.IsProjectLoaded == true;
     public bool HasName => !string.IsNullOrWhiteSpace(_model.Object_name);
-
-    public string FlyoutHeaderTitle =>
-        IsLoaded && HasName ? _model.Object_name : SettingsService.FlyoutHeaderTitle;
+    public string FlyoutHeaderTitle => IsLoaded && HasName ? _model.Object_name : SettingsService.FlyoutHeaderTitle;
 
     public string FlyoutHeaderDesc =>
         IsLoaded && HasName
@@ -264,15 +224,7 @@ public partial class ProjectItem : ObservableObject
     public int PlanCount => SyncOps.LivePlans(_model).Count();
     public bool HasPlans => PlanCount > 0;
     public int PinCountTotal => SyncOps.LivePlans(_model).Sum(p => SyncOps.LivePinCount(p.Value));
-
-    #endregion
-
-    #region Planlisten
-
-    /// <summary>Alle Plaene des Projekts (Masterliste).</summary>
     public ObservableCollection<PlanItem> AllPlanItems { get; } = [];
-
-    /// <summary>Gefilterte Anzeigeliste fuer die CollectionView im Flyout.</summary>
     public ObservableCollection<PlanItem> PlanItems { get; } = [];
 
     [ObservableProperty] public partial string InfoText { get; set; }
@@ -336,10 +288,6 @@ public partial class ProjectItem : ObservableObject
             Shell.Current.GoToAsync("//homescreen");
     }
 
-    #endregion
-
-    #region Commands und Reset
-
     [RelayCommand]
     private static void Save() => SaveManager.NotifyDataChanged();
 
@@ -374,10 +322,6 @@ public partial class ProjectItem : ObservableObject
 
         RefreshAll();
     }
-
-    #endregion
-
-    #region Infrastruktur
 
     private void SetOnModel<T>(T current, T value, Action<T> setter, string[] alsoNotify = null, [CallerMemberName] string propertyName = null)
     {
@@ -414,6 +358,4 @@ public partial class ProjectItem : ObservableObject
 
     /// <summary>Alle Bindings neu auswerten (nach Attach/Reset/Load).</summary>
     public void RefreshAll() => OnPropertyChanged(string.Empty);
-
-    #endregion
 }

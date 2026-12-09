@@ -2014,7 +2014,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Kunde/Bauherrschaft ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die Auftraggeber ähnelt.
         /// </summary>
         internal static string kunde_bauherrschaft {
             get {

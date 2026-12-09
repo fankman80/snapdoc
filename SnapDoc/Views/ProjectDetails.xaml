@@ -160,7 +160,7 @@
                     Text="{Binding ObjectName, Mode=TwoWay}"
                     Placeholder="{x:Static res:AppResources.objektbezeichnung}"/>
 
-                <controls:BorderedEntry
+                <controls:BorderedEditor
                     Text="{Binding ClientName, Mode=TwoWay}"
                     Placeholder="{x:Static res:AppResources.kunde_bauherrschaft}"/>
 

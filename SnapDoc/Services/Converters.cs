@@ -218,3 +218,24 @@ public sealed class SizeJsonConverter : JsonConverter<Size>
         writer.WriteEndObject();
     }
 }
+
+/// <summary>
+/// Vereinheitlicht Zeilenumbrüche in allen String-Werten auf "\n".
+/// Windows (WinUI TextBox) liefert "\r", Android versteht nur "\n".
+/// </summary>
+public sealed class NewLineNormalizingStringConverter : JsonConverter<string>
+{
+    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        => Normalize(reader.GetString());
+
+    public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
+        => writer.WriteStringValue(Normalize(value));
+
+    public static string? Normalize(string? value)
+    {
+        if (string.IsNullOrEmpty(value) || value.IndexOf('\r') < 0)
+            return value;
+
+        return value.Replace("\r\n", "\n").Replace('\r', '\n');
+    }
+}

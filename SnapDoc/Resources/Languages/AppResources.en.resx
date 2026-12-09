@@ -190,7 +190,7 @@
     <value>Export KML file</value>
   </data>
   <data name="kunde_bauherrschaft" xml:space="preserve">
-    <value>Client/Owner</value>
+    <value>Client</value>
   </data>
   <data name="neues_icon_erstellen" xml:space="preserve">
     <value>Create new icon</value>

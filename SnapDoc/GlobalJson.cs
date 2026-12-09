@@ -31,7 +31,8 @@ public static class GlobalJson
             {
                 new SKColorConverter(),
                 new PointJsonConverter(),
-                new SizeJsonConverter()
+                new SizeJsonConverter(),
+                new NewLineNormalizingStringConverter()
             },
         };
     }
@@ -81,10 +82,8 @@ public static class GlobalJson
 
         try
         {
-            string json = ToJson(); // Serialisiere mit den Optionen
-            json = json.Replace("\r\n", "\n").Replace("\r", "\n"); // Zeilenumbrüche für Android anpassen
-
-            File.WriteAllText(_filePath, json); // Überschreibe die Datei mit den neuen Daten
+            string json = ToJson();
+            File.WriteAllText(_filePath, json);
         }
         catch (Exception ex)
         {
