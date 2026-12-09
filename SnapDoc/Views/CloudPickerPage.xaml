@@ -136,11 +136,6 @@
                     </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
-
-            <!-- Abstand, damit der letzte Eintrag nicht am unteren Bereich klebt -->
-            <CollectionView.Footer>
-                <BoxView HeightRequest="12" Color="Transparent" />
-            </CollectionView.Footer>
         </CollectionView>
 
         <!-- Empty State -->
@@ -163,8 +158,7 @@
         </VerticalStackLayout>
 
         <!-- Unterer Bereich: Info-/Vorschaukarte + Aktionen -->
-        <VerticalStackLayout Grid.Row="2" Spacing="6">
-
+        <VerticalStackLayout Grid.Row="2" Spacing="6" Margin="0,6,0,0">
             <!-- Trennlinie zur Liste -->
             <BoxView HeightRequest="1"
                      Color="{AppThemeBinding Light=#1A000000, Dark=#26FFFFFF}" />
