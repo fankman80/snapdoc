@@ -682,6 +682,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Dateien auswählen ähnelt.
+        /// </summary>
+        internal static string dateien_auswaehlen {
+            get {
+                return ResourceManager.GetString("dateien_auswaehlen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die {0} von {1} Dateien ({2:P0}) ähnelt.
         /// </summary>
         internal static string dateien_fortschritt {
@@ -696,6 +705,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string dateien_werden_heruntergeladen {
             get {
                 return ResourceManager.GetString("dateien_werden_heruntergeladen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Dateien ({0}) ähnelt.
+        /// </summary>
+        internal static string dateien_x {
+            get {
+                return ResourceManager.GetString("dateien_x", resourceCulture);
             }
         }
         
@@ -912,6 +930,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string eigenes_muster_platzhalter {
             get {
                 return ResourceManager.GetString("eigenes_muster_platzhalter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die 1 Datei übernehmen ähnelt.
+        /// </summary>
+        internal static string eine_datei_uebernehmen {
+            get {
+                return ResourceManager.GetString("eine_datei_uebernehmen", resourceCulture);
             }
         }
         
@@ -1861,6 +1888,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Keine PDF- oder Bilddateien in diesem Ordner ähnelt.
+        /// </summary>
+        internal static string keine_plandateien_in_ordner {
+            get {
+                return ResourceManager.GetString("keine_plandateien_in_ordner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Keine Projekte gefunden. ähnelt.
         /// </summary>
         internal static string keine_projekte_gefunden {
@@ -2442,6 +2478,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string ordner_ist_bereits_projekt {
             get {
                 return ResourceManager.GetString("ordner_ist_bereits_projekt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Ordner ({0}) ähnelt.
+        /// </summary>
+        internal static string ordner_x {
+            get {
+                return ResourceManager.GetString("ordner_x", resourceCulture);
             }
         }
         
@@ -4059,7 +4104,7 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Datei(en) übernehmen ähnelt.
+        ///   Sucht eine lokalisierte Zeichenfolge, die {0} Dateien übernehmen ähnelt.
         /// </summary>
         internal static string x_dateien_uebernehmen {
             get {

@@ -10,6 +10,183 @@
              x:DataType="views:CloudPickerPage"
              x:Name="ThisPage">
 
+    <ContentPage.Resources>
+        <!-- ===== Gemeinsame Styles ===== -->
+        <Style x:Key="CloudItemCardStyle" TargetType="Border">
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}" />
+        </Style>
+
+        <Style x:Key="CloudFolderCardStyle" TargetType="Border" BasedOn="{StaticResource CloudItemCardStyle}">
+            <Setter Property="Stroke" Value="Transparent" />
+        </Style>
+
+        <Style x:Key="CloudFileCardStyle" TargetType="Border" BasedOn="{StaticResource CloudItemCardStyle}"
+               x:DataType="models:CloudItem">
+            <Style.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsChecked}" Value="True">
+                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                    <Setter Property="BackgroundColor" Value="{DynamicResource PrimaryAlpha}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CloudItemGridStyle" TargetType="Grid">
+            <Setter Property="ColumnDefinitions" Value="40,*,32" />
+            <Setter Property="ColumnSpacing" Value="8" />
+        </Style>
+
+        <Style x:Key="CloudIconBoxStyle" TargetType="Border">
+            <Setter Property="WidthRequest" Value="40" />
+            <Setter Property="HeightRequest" Value="40" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="CloudIconStyle" TargetType="Label">
+            <Setter Property="FontFamily" Value="MaterialOutlined" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="CloudTitleStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="LineBreakMode" Value="TailTruncation" />
+        </Style>
+
+        <Style x:Key="CloudSubtitleStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=LightSlateGray, Dark=LightGray}" />
+        </Style>
+
+        <Style x:Key="CloudTrailingIconStyle" TargetType="Label">
+            <Setter Property="FontFamily" Value="MaterialOutlined" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="CloudGroupTitleStyle" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CharacterSpacing" Value="1" />
+            <Setter Property="TextTransform" Value="Uppercase" />
+            <Setter Property="TextColor" Value="LightSlateGray" />
+        </Style>
+
+        <!-- ===== Ordner ===== -->
+        <DataTemplate x:Key="FolderTemplate" x:DataType="models:CloudItem">
+            <Border Style="{StaticResource CloudFolderCardStyle}"
+                    Opacity="{Binding ItemOpacity}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnItemTapped" CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+
+                <Grid Style="{StaticResource CloudItemGridStyle}">
+                    <Border Grid.Column="0" Style="{StaticResource CloudIconBoxStyle}">
+                        <Label Text="{Binding Icon}">
+                            <Label.Style>
+                                <Style TargetType="Label" BasedOn="{StaticResource CloudIconStyle}">
+                                    <Setter Property="TextColor" Value="LightSlateGray" />
+                                    <Style.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsProject}" Value="True">
+                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Label.Style>
+                        </Label>
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Style="{StaticResource CloudTitleStyle}" Text="{Binding DisplayName}" />
+                        <Label Style="{StaticResource CloudSubtitleStyle}"
+                               Text="{Binding LastModifiedText}"
+                               IsVisible="{Binding ShowSubtitle}" />
+                    </VerticalStackLayout>
+
+                    <Label Grid.Column="2"
+                           Style="{StaticResource CloudTrailingIconStyle}"
+                           Text="{x:Static local:MaterialIcons.Chevron_right}"
+                           TextColor="LightSlateGray"
+                           IsVisible="{Binding ShowChevron}" />
+                    <Label Grid.Column="2"
+                           Style="{StaticResource CloudTrailingIconStyle}"
+                           Text="{x:Static local:MaterialIcons.Download}"
+                           TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                           IsVisible="{Binding ShowDownloadIcon}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- ===== Dateien ===== -->
+        <DataTemplate x:Key="FileTemplate" x:DataType="models:CloudItem">
+            <Border Style="{StaticResource CloudFileCardStyle}"
+                    Opacity="{Binding ItemOpacity}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnItemTapped" CommandParameter="{Binding .}" />
+                </Border.GestureRecognizers>
+
+                <Grid Style="{StaticResource CloudItemGridStyle}">
+                    <Border Grid.Column="0"
+                            StrokeThickness="0"
+                            Stroke="Transparent"
+                            StrokeShape="RoundRectangle 4"
+                            BackgroundColor="{Binding Name, Converter={StaticResource FileTypeColorConverter}, ConverterParameter=bg}">
+                        <Label Style="{StaticResource CloudIconStyle}"
+                               Text="{Binding Icon}"
+                               TextColor="{Binding Name, Converter={StaticResource FileTypeColorConverter}}" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Style="{StaticResource CloudTitleStyle}"
+                               Text="{Binding DisplayName}"
+                               LineBreakMode="MiddleTruncation" />
+                        <Label Style="{StaticResource CloudSubtitleStyle}"
+                               Text="{Binding LastModifiedText}"
+                               IsVisible="{Binding ShowSubtitle}" />
+                    </VerticalStackLayout>
+
+                    <controls:CustomCheckBox Grid.Column="2"
+                                             IsChecked="{Binding IsChecked}"
+                                             IsVisible="{Binding IsCheckable}"
+                                             InputTransparent="True"
+                                             HorizontalOptions="Center"
+                                             VerticalOptions="Center"
+                                             CheckedBackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <controls:CloudItemTemplateSelector x:Key="CloudItemTemplateSelector"
+                                            FolderTemplate="{StaticResource FolderTemplate}"
+                                            FileTemplate="{StaticResource FileTemplate}" />
+
+        <!-- ===== Gruppen-Header ===== -->
+        <DataTemplate x:Key="GroupHeaderTemplate" x:DataType="views:CloudItemGroup">
+            <Label Style="{StaticResource CloudGroupTitleStyle}"                   
+                   Text="{Binding Title}"
+                   Padding="0,16,0,0" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="GroupHeaderWithHintTemplate" x:DataType="views:CloudItemGroup">
+            <VerticalStackLayout Padding="0,6,0,0" Spacing="4">
+                <Label Style="{StaticResource CloudGroupTitleStyle}" Text="{Binding Title}" />
+                <Label Text="{Binding Hint}" FontSize="13" TextColor="LightSlateGray" />
+            </VerticalStackLayout>
+        </DataTemplate>
+
+        <controls:CloudGroupHeaderTemplateSelector x:Key="CloudGroupHeaderTemplateSelector"
+                                                   HeaderTemplate="{StaticResource GroupHeaderTemplate}"
+                                                   HeaderWithHintTemplate="{StaticResource GroupHeaderWithHintTemplate}" />
+    </ContentPage.Resources>
+
     <Shell.TitleView>
         <HorizontalStackLayout Spacing="0">
             <Label Text="{Binding Title, Source={x:Reference ThisPage}}"
@@ -22,7 +199,7 @@
     </Shell.TitleView>
 
     <Grid Margin="10"
-          RowSpacing="8"
+          RowSpacing="0"
           SafeAreaEdges="Container">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -40,7 +217,7 @@
                                    VerticalOptions="Center">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="views:BreadcrumbItem">
-                        <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                        <HorizontalStackLayout Spacing="0" VerticalOptions="Center">
                             <HorizontalStackLayout.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnBreadcrumbTapped" CommandParameter="{Binding .}" />
                             </HorizontalStackLayout.GestureRecognizers>
@@ -58,7 +235,7 @@
                                    FontFamily="MaterialOutlined"
                                    IsVisible="{Binding IsLast, Converter={StaticResource InvertedBoolConverter}}"
                                    TextColor="LightSlateGray"
-                                   FontSize="20"
+                                   FontSize="24"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </DataTemplate>
@@ -66,76 +243,16 @@
             </HorizontalStackLayout>
         </ScrollView>
 
-        <!-- Liste -->
+        <!-- Liste (gruppiert: Ordner / Dateien) -->
         <CollectionView Grid.Row="1"
-                        ItemsSource="{Binding CloudItems, Source={x:Reference Name=ThisPage}}"
+                        ItemsSource="{Binding CloudGroups, Source={x:Reference Name=ThisPage}}"
+                        IsGrouped="True"
+                        ItemTemplate="{StaticResource CloudItemTemplateSelector}"
+                        GroupHeaderTemplate="{StaticResource CloudGroupHeaderTemplateSelector}"
                         SelectionMode="None">
             <CollectionView.ItemsLayout>
-                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8"/>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="3"/>
             </CollectionView.ItemsLayout>
-
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:CloudItem">
-                    <Border StrokeThickness="1"
-                            StrokeShape="RoundRectangle 8"
-                            Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
-                            Opacity="{Binding ItemOpacity}"
-                            Padding="12,8">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnItemTapped" CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                            <!-- Icon -->
-                            <Label Grid.Column="0"
-                                   Text="{Binding Icon}"
-                                   FontFamily="MaterialOutlined"
-                                   FontSize="28"
-                                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                   VerticalOptions="Center"/>
-
-                            <!-- Name + Datum -->
-                            <VerticalStackLayout Grid.Column="1"
-                                                 Spacing="2"
-                                                 VerticalOptions="Center">
-                                <Label Text="{Binding DisplayName}"
-                                       LineBreakMode="TailTruncation" />
-                                <Label Text="{Binding LastModifiedText}"
-                                       IsVisible="{Binding ShowSubtitle}"
-                                       TextColor="{AppThemeBinding Light=LightSlateGray, Dark=LightGray}"
-                                       FontSize="12" />
-                            </VerticalStackLayout>
-
-                            <!-- Auswahl-Checkbox (Plan-Modus) -->
-                            <controls:CustomCheckBox Grid.Column="2"
-                                                     IsChecked="{Binding IsChecked}"
-                                                     IsVisible="{Binding IsCheckable}"
-                                                     InputTransparent="True"
-                                                     VerticalOptions="Center"
-                                                     CheckedBackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"/>
-
-                            <!-- Chevron für Ordner -->
-                            <Label Grid.Column="2"
-                                   FontFamily="MaterialOutlined"
-                                   Text="{x:Static local:MaterialIcons.Chevron_right}"
-                                   FontSize="22"
-                                   TextColor="LightSlateGray"
-                                   VerticalOptions="Center"
-                                   IsVisible="{Binding ShowChevron}" />
-
-                            <!-- Download-Indikator für Projekte -->
-                            <Label Grid.Column="2"
-                                   FontFamily="MaterialOutlined"
-                                   Text="{x:Static local:MaterialIcons.Download}"
-                                   FontSize="22"
-                                   TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                   VerticalOptions="Center"
-                                   IsVisible="{Binding ShowDownloadIcon}" />
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
         </CollectionView>
 
         <!-- Empty State -->
@@ -159,7 +276,8 @@
 
         <!-- Unterer Bereich: Info-/Vorschaukarte + Aktionen -->
         <VerticalStackLayout Grid.Row="2" Spacing="8">
-            <!-- Info-Karte (alle Modi ausser Upload) -->
+
+            <!-- Info-Karte (Download- und Export-Modus) -->
             <Border IsVisible="{Binding ShowHeaderCard, Source={x:Reference Name=ThisPage}}"
                     Padding="10"
                     StrokeThickness="1"
@@ -214,21 +332,39 @@
             <Grid IsVisible="{Binding ShowActionBar, Source={x:Reference Name=ThisPage}}"
                   RowDefinitions="Auto,Auto"
                   RowSpacing="8">
+
                 <!-- Dateiname (nur Export-Modus) -->
                 <controls:BorderedEntry Grid.Row="0"
                                         IsVisible="{Binding IsExportMode, Source={x:Reference Name=ThisPage}}"
                                         Text="{Binding ExportFileName, Source={x:Reference Name=ThisPage}, Mode=TwoWay}"
                                         Placeholder="{x:Static res:AppResources.dateiname}"/>
 
-                <!-- Plan-Modus -->
+                <!-- Plan-Modus: deaktiviert grau, aktiv in Akzentfarbe -->
                 <Button Grid.Row="1"
                         HorizontalOptions="{OnIdiom Phone=Fill, Default=End}"
                         Text="{Binding PlanActionText, Source={x:Reference Name=ThisPage}}"
                         IsVisible="{Binding IsPlanMode, Source={x:Reference Name=ThisPage}}"
                         IsEnabled="{Binding HasSelectedFiles, Source={x:Reference Name=ThisPage}}"
-                        BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                        TextColor="{DynamicResource PrimaryDarkText}"
-                        Clicked="OnConfirmFilesClicked"/>
+                        Clicked="OnConfirmFilesClicked">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup Name="CommonStates">
+                                <VisualState Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                        <Setter Property="TextColor" Value="{StaticResource PrimaryDarkText}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#C9CED3, Dark=#3A4047}" />
+                                        <Setter Property="TextColor" Value="{AppThemeBinding Light=#5F6B76, Dark=#93A0AB}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
 
                 <!-- Ordner-/Export-Modus -->
                 <Button Grid.Row="1"

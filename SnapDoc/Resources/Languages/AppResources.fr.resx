@@ -1443,7 +1443,7 @@ Voulez-vous remplacer le modèle existant ?</value>
     <value>Sélectionner des fichiers PDF ou image</value>
   </data>
   <data name="x_dateien_uebernehmen" xml:space="preserve">
-    <value>Utiliser {0} fichier(s)</value>
+    <value>Importer {0} fichiers</value>
   </data>
   <data name="dateien_werden_heruntergeladen" xml:space="preserve">
     <value>Téléchargement des fichiers …</value>
@@ -1466,25 +1466,40 @@ Voulez-vous remplacer le modèle existant ?</value>
   <data name="standard_kompakt_umschalten" xml:space="preserve">
     <value>Basculer standard/compact</value>
   </data>
-	<data name="projekt_wird_geprueft" xml:space="preserve">
-  <value>Vérification du projet …</value>
-    </data>
-    <data name="ordner_ist_bereits_projekt" xml:space="preserve">
-      <value>« {0} » est déjà un projet SnapDoc. Choisissez le dossier parent pour créer un nouveau projet à côté.</value>
-    </data>
-    <data name="projektordner_existiert_bereits" xml:space="preserve">
-      <value>« {0} » existe déjà dans ce dossier. Veuillez choisir un autre dossier.</value>
-    </data>
-    <data name="neuer_projektordner" xml:space="preserve">
-      <value>Sera créé :</value>
-    </data>
-    <data name="inkl_plaene_fotos_pins" xml:space="preserve">
-      <value>Dossier de projet avec plans, photos et pins</value>
-    </data>
-    <data name="ordner_auswaehlen_projekt_speichern" xml:space="preserve">
-      <value>Choisissez où le dossier de projet sera créé.</value>
-    </data>
-    <data name="projektdatei_auswaehlen_zum_synchronisieren" xml:space="preserve">
-      <value>Sélectionnez un projet à télécharger.</value>
-    </data>
+  <data name="projekt_wird_geprueft" xml:space="preserve">
+    <value>Vérification du projet …</value>
+  </data>
+  <data name="ordner_ist_bereits_projekt" xml:space="preserve">
+    <value>« {0} » est déjà un projet SnapDoc. Choisissez le dossier parent pour créer un nouveau projet à côté.</value>
+  </data>
+  <data name="projektordner_existiert_bereits" xml:space="preserve">
+    <value>« {0} » existe déjà dans ce dossier. Veuillez choisir un autre dossier.</value>
+  </data>
+  <data name="neuer_projektordner" xml:space="preserve">
+    <value>Sera créé :</value>
+  </data>
+  <data name="inkl_plaene_fotos_pins" xml:space="preserve">
+    <value>Dossier de projet avec plans, photos et pins</value>
+  </data>
+  <data name="ordner_auswaehlen_projekt_speichern" xml:space="preserve">
+    <value>Choisissez où le dossier de projet sera créé.</value>
+  </data>
+  <data name="projektdatei_auswaehlen_zum_synchronisieren" xml:space="preserve">
+    <value>Sélectionnez un projet à télécharger.</value>
+  </data>
+  <data name="ordner_x" xml:space="preserve">
+    <value>Dossiers ({0})</value>
+  </data>
+  <data name="dateien_x" xml:space="preserve">
+    <value>Fichiers ({0})</value>
+  </data>
+  <data name="keine_plandateien_in_ordner" xml:space="preserve">
+    <value>Aucun fichier PDF ou image dans ce dossier</value>
+  </data>
+  <data name="dateien_auswaehlen" xml:space="preserve">
+    <value>Sélectionner des fichiers</value>
+  </data>
+  <data name="eine_datei_uebernehmen" xml:space="preserve">
+    <value>Importer 1 fichier</value>
+  </data>
 </root>

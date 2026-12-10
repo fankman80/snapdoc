@@ -99,7 +99,7 @@
                                     HeightRequest="20"
                                     VerticalOptions="Center"
                                     StrokeThickness="0"
-                                    StrokeShape="RoundRectangle 10"
+                                    StrokeShape="RoundRectangle 8"
                                     Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
                                     BackgroundColor="{Binding PinColor, Converter={StaticResource SkColorToHexConverter}}"/>
                         </Grid>

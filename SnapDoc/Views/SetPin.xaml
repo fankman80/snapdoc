@@ -95,7 +95,7 @@
                     <Border Grid.Column="0"
                             WidthRequest="56"
                             HeightRequest="110"
-                            StrokeShape="RoundRectangle 10"
+                            StrokeShape="RoundRectangle 8"
                             StrokeDashArray="6,4"
                             StrokeThickness="1.5"
                             Stroke="{AppThemeBinding Light=#40000000, Dark=#55FFFFFF}"
@@ -132,7 +132,7 @@
                             <DataTemplate x:DataType="local:FotoItem">
                                 <Border WidthRequest="110"
                                         HeightRequest="110"
-                                        StrokeShape="RoundRectangle 10"
+                                        StrokeShape="RoundRectangle 8"
                                         StrokeThickness="0"
                                         Opacity="{Binding DisplayOpacity}">
                                     <Grid>

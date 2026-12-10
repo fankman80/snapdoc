@@ -20,13 +20,13 @@
             <Grid>
                 <Border HeightRequest="44"
                         StrokeThickness="0"
-                        StrokeShape="RoundRectangle 10">
+                        StrokeShape="RoundRectangle 8">
                     <Image Source="pattern.png" Aspect="Center"/>
                 </Border>
                 <Border BackgroundColor="{Binding SelectedColor}"
                         HeightRequest="44"                        
                         StrokeThickness="0"
-                        StrokeShape="RoundRectangle 10"/>
+                        StrokeShape="RoundRectangle 8"/>
                 <Button BorderWidth="1"
                         HeightRequest="44"
                         BorderColor="Black"

@@ -1443,7 +1443,7 @@ Do you want to replace the existing template?</value>
     <value>Select PDF or image files</value>
   </data>
   <data name="x_dateien_uebernehmen" xml:space="preserve">
-    <value>Use {0} file(s)</value>
+    <value>Import {0} files</value>
   </data>
   <data name="dateien_werden_heruntergeladen" xml:space="preserve">
     <value>Downloading files …</value>
@@ -1466,25 +1466,40 @@ Do you want to replace the existing template?</value>
   <data name="standard_kompakt_umschalten" xml:space="preserve">
     <value>Toggle standard/compact</value>
   </data>
-	<data name="projekt_wird_geprueft" xml:space="preserve">
-  <value>Checking project …</value>
-</data>
-	<data name="ordner_ist_bereits_projekt" xml:space="preserve">
-  <value>"{0}" is already a SnapDoc project. Choose the parent folder to create a new project next to it.</value>
-</data>
-	<data name="projektordner_existiert_bereits" xml:space="preserve">
-  <value>"{0}" already exists in this folder. Please choose a different folder.</value>
-</data>
-	<data name="neuer_projektordner" xml:space="preserve">
-  <value>Will be created:</value>
-</data>
-	<data name="inkl_plaene_fotos_pins" xml:space="preserve">
-  <value>Project folder with plans, photos and pins</value>
-</data>
-	<data name="ordner_auswaehlen_projekt_speichern" xml:space="preserve">
-  <value>Choose where the project folder will be created.</value>
-</data>
-	<data name="projektdatei_auswaehlen_zum_synchronisieren" xml:space="preserve">
-  <value>Select a project to download.</value>
-</data>
+  <data name="projekt_wird_geprueft" xml:space="preserve">
+    <value>Checking project …</value>
+  </data>
+  <data name="ordner_ist_bereits_projekt" xml:space="preserve">
+    <value>"{0}" is already a SnapDoc project. Choose the parent folder to create a new project next to it.</value>
+  </data>
+  <data name="projektordner_existiert_bereits" xml:space="preserve">
+    <value>"{0}" already exists in this folder. Please choose a different folder.</value>
+  </data>
+  <data name="neuer_projektordner" xml:space="preserve">
+    <value>Will be created:</value>
+  </data>
+  <data name="inkl_plaene_fotos_pins" xml:space="preserve">
+    <value>Project folder with plans, photos and pins</value>
+  </data>
+  <data name="ordner_auswaehlen_projekt_speichern" xml:space="preserve">
+    <value>Choose where the project folder will be created.</value>
+  </data>
+  <data name="projektdatei_auswaehlen_zum_synchronisieren" xml:space="preserve">
+    <value>Select a project to download.</value>
+  </data>
+  <data name="ordner_x" xml:space="preserve">
+    <value>Folders ({0})</value>
+  </data>
+  <data name="dateien_x" xml:space="preserve">
+    <value>Files ({0})</value>
+  </data>
+  <data name="keine_plandateien_in_ordner" xml:space="preserve">
+    <value>No PDF or image files in this folder</value>
+  </data>
+  <data name="dateien_auswaehlen" xml:space="preserve">
+    <value>Select files</value>
+  </data>
+  <data name="eine_datei_uebernehmen" xml:space="preserve">
+    <value>Import 1 file</value>
+  </data>
 </root>

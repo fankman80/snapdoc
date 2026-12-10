@@ -42,11 +42,16 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
         CloudPickerMode.SelectPlanFiles => AppResources.plaene_aus_cloud,
         _ => AppResources.projekt_download
     };
-    public bool ShowHeaderCard => !IsFolderMode;
+    public bool ShowHeaderCard => !IsFolderMode && !IsPlanMode;
     public bool ShowActionBar => IsFolderSelection || IsPlanMode;
     public bool IsPlanMode => _mode == CloudPickerMode.SelectPlanFiles;
     public bool HasSelectedFiles => _pickedFiles.Count > 0;
-    public string PlanActionText => string.Format(AppResources.x_dateien_uebernehmen, _pickedFiles.Count);
+    public string PlanActionText => _pickedFiles.Count switch
+    {
+        0 => AppResources.dateien_auswaehlen,
+        1 => AppResources.eine_datei_uebernehmen,
+        _ => string.Format(AppResources.x_dateien_uebernehmen, _pickedFiles.Count)
+    };
     public bool ShowEmptyState => (IsJsonMode || IsPlanMode) && IsListEmpty;
     public bool IsListEmpty => CloudItems == null || CloudItems.Count == 0;
     public ObservableCollection<BreadcrumbItem> Breadcrumbs { get; set; } = [];
@@ -58,6 +63,7 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
     public string EmptyStateText => IsPlanMode ? AppResources.keine_plandateien_gefunden : AppResources.keine_projekte_gefunden;
     public string ActionButtonText => IsExportMode ? AppResources.bericht_hier_speichern : AppResources.projekt_hier_speichern;
     public ObservableCollection<CloudItem> CloudItems { get; set; } = [];
+    public ObservableCollection<CloudItemGroup> CloudGroups { get; } = [];
     public string ExportFileName
     {
         get => _exportFileName;
@@ -225,6 +231,8 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
             foreach (var folder in CloudItems.Where(i => i.IsFolder))
                 _projectChecks[folder] = DetectProjectAsync(folder, token);
 
+            RebuildGroups();
+
             OnPropertyChanged(nameof(IsListEmpty));
             OnPropertyChanged(nameof(ShowEmptyState));
             return true;
@@ -234,6 +242,24 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
             await this.ShowPopupAsync(new PopupAlert($"{AppResources.ordnerinhalt_konnte_nicht_geladen_werden}: {ex.Message}", AppResources.fehler), Settings.PopupOptions);
             return false;
         }
+    }
+
+    private void RebuildGroups()
+    {
+        CloudGroups.Clear();
+
+        var folders = CloudItems.Where(i => i.IsFolder).ToList();
+        var files = CloudItems.Where(i => !i.IsFolder).ToList();
+
+        if (folders.Count > 0)
+            CloudGroups.Add(new CloudItemGroup(string.Format(AppResources.ordner_x, folders.Count), folders));
+
+        // Im Plan-Modus "Dateien (0)" mit Hinweis zeigen, wenn nur Ordner vorhanden sind
+        if (files.Count > 0 || (IsPlanMode && folders.Count > 0))
+            CloudGroups.Add(new CloudItemGroup(
+                string.Format(AppResources.dateien_x, files.Count),
+                files,
+                files.Count == 0 ? AppResources.keine_plandateien_in_ordner : null));
     }
 
     /// <summary>
@@ -753,6 +779,13 @@ public partial class BreadcrumbItem : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+public sealed partial class CloudItemGroup(string title, IEnumerable<CloudItem> items, string? hint = null) : List<CloudItem>(items)
+{
+    public string Title { get; } = title;
+    public string? Hint { get; } = hint;
+    public bool HasHint => !string.IsNullOrEmpty(Hint);
 }
 
 public sealed record CloudFolderSelection(string DriveId, string FolderId, string FolderName, string FileName);

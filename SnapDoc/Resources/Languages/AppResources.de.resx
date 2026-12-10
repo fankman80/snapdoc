@@ -1443,7 +1443,7 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
     <value>PDF- oder Bilddateien auswählen</value>
   </data>
   <data name="x_dateien_uebernehmen" xml:space="preserve">
-    <value>{0} Datei(en) übernehmen</value>
+    <value>{0} Dateien übernehmen</value>
   </data>
   <data name="dateien_werden_heruntergeladen" xml:space="preserve">
     <value>Dateien werden heruntergeladen …</value>
@@ -1466,25 +1466,40 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   <data name="standard_kompakt_umschalten" xml:space="preserve">
     <value>Standard/kompakt umschalten</value>
   </data>
-	<data name="projekt_wird_geprueft" xml:space="preserve">
-  <value>Projekt wird geprüft …</value>
-    </data>
-	    <data name="ordner_ist_bereits_projekt" xml:space="preserve">
-        <value>«{0}» ist bereits ein SnapDoc-Projekt. Wähle den übergeordneten Ordner, um ein neues Projekt daneben anzulegen.</value>
-    </data>
-	    <data name="projektordner_existiert_bereits" xml:space="preserve">
-        <value>In diesem Ordner gibt es bereits «{0}». Wähle einen anderen Ordner.</value>
-    </data>
-	    <data name="neuer_projektordner" xml:space="preserve">
-        <value>Wird angelegt:</value>
-    </data>
-	    <data name="inkl_plaene_fotos_pins" xml:space="preserve">
-        <value>Projektordner mit Plänen, Fotos und Pins</value>
-    </data>
-	    <data name="ordner_auswaehlen_projekt_speichern" xml:space="preserve">
-        <value>Wähle, wo der Projektordner angelegt wird.</value>
-    </data>
-	    <data name="projektdatei_auswaehlen_zum_synchronisieren" xml:space="preserve">
-        <value>Projekt zum Herunterladen auswählen.</value>
-    </data>
+  <data name="projekt_wird_geprueft" xml:space="preserve">
+    <value>Projekt wird geprüft …</value>
+  </data>
+  <data name="ordner_ist_bereits_projekt" xml:space="preserve">
+    <value>«{0}» ist bereits ein SnapDoc-Projekt. Wähle den übergeordneten Ordner, um ein neues Projekt daneben anzulegen.</value>
+  </data>
+  <data name="projektordner_existiert_bereits" xml:space="preserve">
+    <value>In diesem Ordner gibt es bereits «{0}». Wähle einen anderen Ordner.</value>
+  </data>
+  <data name="neuer_projektordner" xml:space="preserve">
+    <value>Wird angelegt:</value>
+  </data>
+  <data name="inkl_plaene_fotos_pins" xml:space="preserve">
+    <value>Projektordner mit Plänen, Fotos und Pins</value>
+  </data>
+  <data name="ordner_auswaehlen_projekt_speichern" xml:space="preserve">
+    <value>Wähle, wo der Projektordner angelegt wird.</value>
+  </data>
+  <data name="projektdatei_auswaehlen_zum_synchronisieren" xml:space="preserve">
+    <value>Projekt zum Herunterladen auswählen.</value>
+  </data>
+  <data name="ordner_x" xml:space="preserve">
+    <value>Ordner ({0})</value>
+  </data>
+  <data name="dateien_x" xml:space="preserve">
+    <value>Dateien ({0})</value>
+  </data>
+  <data name="keine_plandateien_in_ordner" xml:space="preserve">
+    <value>Keine PDF- oder Bilddateien in diesem Ordner</value>
+  </data>
+  <data name="dateien_auswaehlen" xml:space="preserve">
+    <value>Dateien auswählen</value>
+  </data>
+  <data name="eine_datei_uebernehmen" xml:space="preserve">
+    <value>1 Datei übernehmen</value>
+  </data>
 </root>

@@ -239,3 +239,29 @@ public sealed class NewLineNormalizingStringConverter : JsonConverter<string>
         return value.Replace("\r\n", "\n").Replace('\r', '\n');
     }
 }
+
+public sealed class FileTypeColorConverter : IValueConverter
+{
+    private static readonly Color PdfColor = Color.FromArgb("#D93025");
+    private static readonly Color ImageColor = Color.FromArgb("#1E88E5");
+    private static readonly Color WordColor = Color.FromArgb("#2B579A");
+    private static readonly Color DefaultColor = Color.FromArgb("#7A8794");
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        string ext = Path.GetExtension(value as string ?? string.Empty).ToLowerInvariant();
+
+        Color color = ext switch
+        {
+            ".pdf" => PdfColor,
+            ".jpg" or ".jpeg" or ".png" => ImageColor,
+            ".doc" or ".docx" => WordColor,
+            _ => DefaultColor
+        };
+
+        return parameter as string == "bg" ? color.WithAlpha(0.15f) : color;
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}

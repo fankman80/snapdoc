@@ -180,7 +180,7 @@
                                         VerticalOptions="End"
                                         StrokeThickness="0"
                                         BackgroundColor="{Binding PriorityColor}"
-                                        StrokeShape="RoundRectangle 10">
+                                        StrokeShape="RoundRectangle 8">
                                     <Label Text="{Binding PriorityKey}"
                                            FontSize="11"
                                            MaxLines="1"

@@ -7,7 +7,7 @@
     <ContentView.ControlTemplate>
         <ControlTemplate>
             <Border Stroke="{TemplateBinding BorderColor}"
-                    StrokeThickness="1"
+                    StrokeThickness="1"                    
                     Padding="12,0,12,0"
                     Margin="0,0,0,4">
                 <Border.Triggers>

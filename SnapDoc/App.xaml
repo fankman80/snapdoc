@@ -18,6 +18,7 @@
             <services:BoolToFontAttributesConverter x:Key="BoolToFontAttributesConverter"/>
             <services:ColorWithoutAlphaConverter x:Key="ColorWithoutAlphaConverter"/>
             <services:HexToColorConverter x:Key="HexToColorConverter"/>
+            <services:FileTypeColorConverter x:Key="FileTypeColorConverter" />
             
             <toolkit:MathExpressionConverter x:Key="MathExpressionConverter"/>
             <toolkit:ColorToColorForTextConverter x:Key="ColorToColorForTextConverter"/>
