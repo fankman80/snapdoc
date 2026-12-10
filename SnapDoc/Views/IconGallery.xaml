@@ -202,6 +202,7 @@
         <!-- Icons -->
         <Grid x:DataType="views:IconGallery" Grid.Row="1">
             <CollectionView x:Name="IconCollectionView"
+                            Style="{StaticResource CollectionViewFooter}"
                             ItemTemplate="{StaticResource IconListTemplate}"
                             ItemsUpdatingScrollMode="KeepItemsInView"
                             CanReorderItems="False"

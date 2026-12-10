@@ -264,6 +264,7 @@
         <CollectionView Grid.Row="1"
                         x:Name="FotoGallery"
                         x:DataType="views:FotoGalleryView"
+                        Style="{StaticResource CollectionViewFooter}"
                         ItemTemplate="{StaticResource GalleryGridTemplate}"
                         ItemsUpdatingScrollMode="KeepItemsInView"
                         CanReorderItems="False"

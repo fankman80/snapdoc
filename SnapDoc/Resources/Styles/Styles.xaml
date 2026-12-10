@@ -537,4 +537,17 @@
     <Style TargetType="Path" Class="ExpanderView.Arrow">
         <Setter Property="Fill" Value="{AppThemeBinding Light={StaticResource PrimaryText}, Dark={StaticResource PrimaryDarkText}}" />
     </Style>
+
+    <!-- Einheitlicher CollectionView-Footer -->
+    <DataTemplate x:Key="CollectionViewFooterTemplate">
+        <Grid HeightRequest="16"
+              BackgroundColor="{AppThemeBinding Light={DynamicResource PageBackgroundLight}, Dark={DynamicResource PageBackgroundDark}}"
+              InputTransparent="True" />
+    </DataTemplate>
+
+    <!-- Optionaler Style für CollectionViews mit Footer -->
+    <Style x:Key="CollectionViewFooter" TargetType="CollectionView">
+        <Setter Property="Footer" Value=" " />
+        <Setter Property="FooterTemplate" Value="{StaticResource CollectionViewFooterTemplate}" />
+    </Style>
 </ResourceDictionary>

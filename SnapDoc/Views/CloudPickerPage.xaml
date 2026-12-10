@@ -172,11 +172,11 @@
         <DataTemplate x:Key="GroupHeaderTemplate" x:DataType="views:CloudItemGroup">
             <Label Style="{StaticResource CloudGroupTitleStyle}"                   
                    Text="{Binding Title}"
-                   Padding="0,16,0,0" />
+                   Padding="4,16,0,0" />
         </DataTemplate>
 
         <DataTemplate x:Key="GroupHeaderWithHintTemplate" x:DataType="views:CloudItemGroup">
-            <VerticalStackLayout Padding="0,6,0,0" Spacing="4">
+            <VerticalStackLayout Padding="4,6,0,0" Spacing="4">
                 <Label Style="{StaticResource CloudGroupTitleStyle}" Text="{Binding Title}" />
                 <Label Text="{Binding Hint}" FontSize="13" TextColor="LightSlateGray" />
             </VerticalStackLayout>
@@ -245,6 +245,7 @@
 
         <!-- Liste (gruppiert: Ordner / Dateien) -->
         <CollectionView Grid.Row="1"
+                        Style="{StaticResource CollectionViewFooter}"
                         ItemsSource="{Binding CloudGroups, Source={x:Reference Name=ThisPage}}"
                         IsGrouped="True"
                         ItemTemplate="{StaticResource CloudItemTemplateSelector}"

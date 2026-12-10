@@ -413,6 +413,7 @@
 
         <!-- Zeile 2: Liste -->
         <CollectionView Grid.Row="2"
+                        Style="{StaticResource CollectionViewFooter}"
                         x:Name="PinCollection"
                         ItemTemplate="{StaticResource NormalPinTemplate}"
                         SelectionMode="None"
