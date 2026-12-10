@@ -11,29 +11,23 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-
 namespace SnapDoc;
 
-/// <summary>
-/// ViewModel-Wrapper um <see cref="JsonDataModel"/> - das Gegenstueck zu
-/// PlanItem / PinItem / FotoItem, aber auf Projektebene.
-/// Haelt saemtliche Projektdaten, die Planlisten und die abgeleiteten
-/// Anzeigewerte fuer Flyout-Header, Footer und Projektseite.
-/// </summary>
 public partial class ProjectItem : ObservableObject
 {
     private JsonDataModel _model;
     private bool _suspendSave;
+    private ImageSource _titleImageSource;
+    private ImageSource _titleImageFullSource;
+    private string _thumbCachePath;
+    private string _fullCachePath;
     public string CustomIconsFolder => Or(_model.CustomIconsPath, "customicons");
     private static ProjectItem _current;
     public static ProjectItem Current => _current ??= new ProjectItem(GlobalJson.Data);
-
     public ProjectItem(JsonDataModel model)
     {
         InfoText = AppResources.kein_projekt_geladen;
-
         Attach(model);
-
         WeakReferenceMessenger.Default.Register<ProjectItem, RemoteDataChangedMessage>(this, (r, m) =>
         {
             if (m.Value == RemoteChangeType.PlanListUpdated)
@@ -41,51 +35,45 @@ public partial class ProjectItem : ObservableObject
             else if (m.Value == RemoteChangeType.ProjectDetailsUpdated)
                 MainThread.BeginInvokeOnMainThread(() => r.Attach(GlobalJson.Data));
         });
-
         WeakReferenceMessenger.Default.Register<ProjectItem, TitleImageChangedMessage>(this, async (r, m) =>
         {
-            if (GlobalJson.Data == null) return;
-
+            if (GlobalJson.Data == null)
+                return;
             string projectDir = Path.GetDirectoryName(GlobalJson.GetFilePath());
-            if (string.IsNullOrEmpty(projectDir)) return;
-
+            if (string.IsNullOrEmpty(projectDir))
+                return;
             await Helper.UpdateProjectTitleImageAsync(GlobalJson.Data, projectDir, m.OldFileName, m.NewFileName);
-
             MainThread.BeginInvokeOnMainThread(r.RefreshTitleImage);
         });
-
         WeakReferenceMessenger.Default.Register<ProjectItem, PinAddedMessage>(this, (r, m) =>
             MainThread.BeginInvokeOnMainThread(() => r.Notify(nameof(PinCountTotal))));
-
         WeakReferenceMessenger.Default.Register<ProjectItem, PlanDeletedMessage>(this, (r, m) =>
             MainThread.BeginInvokeOnMainThread(() =>
                 r.Notify(nameof(PlanCount), nameof(HasPlans), nameof(PinCountTotal))));
-
         SettingsService.Instance.PropertyChanged += OnSettingsChanged;
     }
 
-    /// <summary>Das darunterliegende Serialisierungs-Modell (fuer GlobalJson/SaveManager).</summary>
     public JsonDataModel Model => _model;
 
-    /// <summary>
-    /// Haengt das ViewModel an ein (neu geladenes) Modell. Nach GlobalJson.LoadFromFile()
-    /// aufrufen - danach aktualisieren sich alle Bindings automatisch.
-    /// </summary>
     public void Attach(JsonDataModel model)
     {
         _model?.PropertyChanged -= OnModelPropertyChanged;
         _model = model ?? new JsonDataModel();
         _model.PropertyChanged += OnModelPropertyChanged;
-
         RefreshAll();
     }
-
     private void OnModelPropertyChanged(object sender, PropertyChangedEventArgs e)
     {
-        // Aenderungen, die woanders direkt am Modell gemacht werden, in die UI durchreichen
         OnPropertyChanged(e.PropertyName);
-        RaiseComputed();
+        RaiseTextComputed();
+
+        if (e.PropertyName == nameof(JsonDataModel.TitleImage))
+            RefreshTitleImage();
     }
+
+    private void RaiseTextComputed() => Notify(
+    nameof(HeaderTitle), nameof(HeaderSubtitle), nameof(HasName),
+    nameof(FlyoutHeaderTitle), nameof(FlyoutHeaderDesc), nameof(CreationDateDisplay));
 
     private void OnSettingsChanged(object sender, PropertyChangedEventArgs e)
     {
@@ -93,67 +81,54 @@ public partial class ProjectItem : ObservableObject
             Notify(nameof(IsLoaded), nameof(ShowAddPdfButton),
             nameof(FlyoutHeaderTitle), nameof(FlyoutHeaderDesc));
     }
-
     public string ObjectName
     {
         get => _model.Object_name;
         set => SetOnModel(_model.Object_name, value, v => _model.Object_name = v, [nameof(HeaderTitle), nameof(FlyoutHeaderTitle), nameof(HasName)]);
     }
-
     public string ClientName
     {
         get => _model.Client_name;
         set => SetOnModel(_model.Client_name, value, v => _model.Client_name = v, [nameof(FlyoutHeaderDesc)]);
     }
-
     public string ObjectAddress
     {
         get => _model.Object_address;
         set => SetOnModel(_model.Object_address, value, v => _model.Object_address = v, [nameof(HeaderSubtitle)]);
     }
-
     public string WorkingTitle
     {
         get => _model.Working_title;
         set => SetOnModel(_model.Working_title, value, v => _model.Working_title = v, [nameof(HeaderSubtitle)]);
     }
-
     public string ProjectNr
     {
         get => _model.Project_nr;
         set => SetOnModel(_model.Project_nr, value, v => _model.Project_nr = v, [nameof(HeaderSubtitle)]);
     }
-
     public string ProjectManager
     {
         get => _model.Project_manager;
         set => SetOnModel(_model.Project_manager, value, v => _model.Project_manager = v);
     }
-
     public DateTime CreationDate
     {
         get => _model.Creation_date;
         set => SetOnModel(_model.Creation_date, value, v => _model.Creation_date = v, [nameof(CreationDateDisplay)]);
     }
-
     public string TitleImage
     {
         get => _model.TitleImage;
-        set => SetOnModel(_model.TitleImage, value, v => _model.TitleImage = v, [nameof(TitleImagePath), nameof(ThumbnailImagePath), nameof(TitleImageSource), nameof(TitleImageFullSource), nameof(HasTitleImage)]);
+        set => SetOnModel(_model.TitleImage, value, v => _model.TitleImage = v);
     }
 
     public string ProjectId => _model.ProjectId;
     public string CloudDriveId => _model.CloudDriveId;
     public string CloudFolderId => _model.CloudFolderId;
     public bool IsCloudLinked => !string.IsNullOrWhiteSpace(_model.CloudFolderId);
-
 #pragma warning disable CA1822
-    public string ProjectDirectory =>
-        string.IsNullOrWhiteSpace(SettingsService.Instance?.ProjectPath)
-            ? null
-            : Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath);
+    public string ProjectDirectory => string.IsNullOrWhiteSpace(SettingsService.Instance?.ProjectPath) ? null : Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath);
 #pragma warning restore CA1822
-
     public string PlanFolder => Or(_model.PlanPath, "plans");
     public string ImageFolder => Or(_model.ImagePath, "images");
     public string ThumbnailFolder => Or(_model.ThumbnailPath, "thumbnails");
@@ -167,36 +142,70 @@ public partial class ProjectItem : ObservableObject
     public string TitleImagePath => HasTitleImage ? ImagePathRaw : null;
     public string ThumbnailImagePath => HasTitleImage ? ThumbnailImagePathRaw : null;
 
-    /// <summary>Originalbild (volle Aufloesung) - fuer ProjectDetails. Null = Platzhalter per XAML.</summary>
+    private void InvalidateTitleImageCache()
+    {
+        _titleImageSource = null;
+        _titleImageFullSource = null;
+        _thumbCachePath = null;
+        _fullCachePath = null;
+    }
+
+    private static ImageSource CreateStreamSource(string path)
+    {
+        var bytes = File.ReadAllBytes(path);
+        return ImageSource.FromStream(() => new MemoryStream(bytes));
+    }
+
     public ImageSource TitleImageFullSource
     {
         get
         {
-            if (!HasTitleImage) return null;
-
+            if (!HasTitleImage)
+            {
+                _titleImageFullSource = null;
+                _fullCachePath = null;
+                return null;
+            }
             string path = File.Exists(ImagePathRaw) ? ImagePathRaw : ThumbnailImagePathRaw;
-            var bytes = File.ReadAllBytes(path);
-            return ImageSource.FromStream(() => new MemoryStream(bytes));
+            if (_titleImageFullSource == null || _fullCachePath != path)
+            {
+                _titleImageFullSource = CreateStreamSource(path);
+                _fullCachePath = path;
+            }
+            return _titleImageFullSource;
         }
     }
 
-    /// <summary>Thumbnail als Stream - umgeht den MAUI-Bildcache. Null = Platzhalter per XAML.</summary>
     public ImageSource TitleImageSource
     {
         get
         {
-            if (!HasTitleImage) return null;
-
-            var bytes = File.ReadAllBytes(ThumbnailImagePathRaw);
-            return ImageSource.FromStream(() => new MemoryStream(bytes));
+            if (!HasTitleImage)
+            {
+                _titleImageSource = null;
+                _thumbCachePath = null;
+                return null;
+            }
+            string path = ThumbnailImagePathRaw;
+            if (_titleImageSource == null || _thumbCachePath != path)
+            {
+                _titleImageSource = CreateStreamSource(path);
+                _thumbCachePath = path;
+            }
+            return _titleImageSource;
         }
     }
 
-    public void RefreshTitleImage() => Notify(nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath), nameof(TitleImageSource), nameof(TitleImageFullSource));
+    public void RefreshTitleImage()
+    {
+        InvalidateTitleImageCache();
+        Notify(nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath),
+               nameof(TitleImageSource), nameof(TitleImageFullSource));
+    }
+
     public static bool IsLoaded => SettingsService.Instance?.IsProjectLoaded == true;
     public bool HasName => !string.IsNullOrWhiteSpace(_model.Object_name);
     public string FlyoutHeaderTitle => IsLoaded && HasName ? _model.Object_name : SettingsService.FlyoutHeaderTitle;
-
     public string FlyoutHeaderDesc =>
         IsLoaded && HasName
         ? _model.Client_name ?? ""
@@ -226,9 +235,7 @@ public partial class ProjectItem : ObservableObject
     public int PinCountTotal => SyncOps.LivePlans(_model).Sum(p => SyncOps.LivePinCount(p.Value));
     public ObservableCollection<PlanItem> AllPlanItems { get; } = [];
     public ObservableCollection<PlanItem> PlanItems { get; } = [];
-
     [ObservableProperty] public partial string InfoText { get; set; }
-
     public bool ShowAddPdfButton => IsLoaded && AllPlanItems.Count == 0;
 
     public void ApplyFilterAndSorting()
@@ -236,13 +243,10 @@ public partial class ProjectItem : ObservableObject
         var filtered = AllPlanItems
             .Where(p => !SettingsService.Instance.IsHideInactivePlans || p.AllowExport)
             .ToList();
-
         PlanItems.Clear();
         foreach (var item in filtered)
             PlanItems.Add(item);
-
         InfoText = BuildInfoText();
-
         OnPropertyChanged(nameof(ShowAddPdfButton));
         RaiseComputed();
     }
@@ -251,36 +255,27 @@ public partial class ProjectItem : ObservableObject
     {
         if (!IsLoaded)
             return AppResources.kein_projekt_geladen;
-
         if (AllPlanItems.Count == 0)
             return AppResources.keine_pdf_seiten;
-
         if (SettingsService.Instance.IsHideInactivePlans && AllPlanItems.Count > PlanItems.Count)
             return $"{AppResources.ausgeblendete_plaene}: {AllPlanItems.Count - PlanItems.Count}";
-
         return AppResources.plaene_umsortieren_gedrueckt_halten_und_ziehen;
     }
 
-    /// <summary>Planliste und Shell-Routen komplett aus GlobalJson neu aufbauen.</summary>
     public void ReloadPlansFromData()
     {
         LoadDataToView.ClearAllPlansFromShell();
-
         if (_model?.Plans != null)
         {
             foreach (var plan in SyncOps.LivePlans(_model))
                 LoadDataToView.AddPlan(plan);
         }
-
         ApplyFilterAndSorting();
 
-        // Pruefen, ob der aktuell geoeffnete Plan geloescht wurde
         string currentRoute = Shell.Current?.CurrentState?.Location?.OriginalString;
         if (string.IsNullOrEmpty(currentRoute)) return;
-
         string currentPlanId = currentRoute.TrimStart('/');
         bool isPlanRoute = currentPlanId.StartsWith("webmap_") || currentPlanId.StartsWith("plan_");
-
         if (isPlanRoute &&
             (_model?.Plans == null ||
              !_model.Plans.TryGetValue(currentPlanId, out var openPlan) ||
@@ -291,7 +286,6 @@ public partial class ProjectItem : ObservableObject
     [RelayCommand]
     private static void Save() => SaveManager.NotifyDataChanged();
 
-    /// <summary>Setzt alle Projektdaten zurueck (Datenteil von LoadDataToView.ResetData).</summary>
     public void Reset()
     {
         _suspendSave = true;
@@ -311,7 +305,6 @@ public partial class ProjectItem : ObservableObject
             _model.CustomPinsPath = null;
             _model.TitleImage = null;
             _model.TitleImageSize = new Size(0, 0);
-
             AllPlanItems.Clear();
             PlanItems.Clear();
         }
@@ -319,29 +312,21 @@ public partial class ProjectItem : ObservableObject
         {
             _suspendSave = false;
         }
-
         RefreshAll();
     }
 
     private void SetOnModel<T>(T current, T value, Action<T> setter, string[] alsoNotify = null, [CallerMemberName] string propertyName = null)
     {
-        if (EqualityComparer<T>.Default.Equals(current, value)) return;
-
+        if (EqualityComparer<T>.Default.Equals(current, value))
+            return;
         setter(value);
-
-        if (!_suspendSave)
-            _model.Touch();
-
         OnPropertyChanged(propertyName);
-
         if (alsoNotify != null)
             foreach (var p in alsoNotify)
                 OnPropertyChanged(p);
-
         if (!_suspendSave)
-            SaveManager.NotifyDataChanged();   // Autosave beim Tippen/Aendern
+            SaveManager.NotifyDataChanged();   // Autosave beim Tippen/Aendern (wird in SaveManager 2 s entprellt)
     }
-
     private void Notify(params string[] propertyNames)
     {
         foreach (var p in propertyNames)
@@ -352,10 +337,10 @@ public partial class ProjectItem : ObservableObject
         nameof(HeaderTitle), nameof(HeaderSubtitle), nameof(HasName),
         nameof(FlyoutHeaderTitle), nameof(FlyoutHeaderDesc),
         nameof(IsLoaded), nameof(PlanCount), nameof(HasPlans), nameof(PinCountTotal),
-        nameof(IsCloudLinked), nameof(CreationDateDisplay),
-        nameof(HasTitleImage), nameof(TitleImagePath), nameof(ThumbnailImagePath),
-        nameof(TitleImageSource), nameof(TitleImageFullSource));
+        nameof(IsCloudLinked), nameof(CreationDateDisplay));
 
-    /// <summary>Alle Bindings neu auswerten (nach Attach/Reset/Load).</summary>
-    public void RefreshAll() => OnPropertyChanged(string.Empty);
+    public void RefreshAll()
+    {
+        OnPropertyChanged(string.Empty);
+    }
 }

@@ -110,26 +110,27 @@
                                         </Image>
                                     </Border>
 
-                                    <!-- Cloud-Marker dem Thumbnail (etwas eingerückt wegen Streifen) -->
-                                    <Border Grid.Column="0"
-                                            IsVisible="{Binding HasCloudSync}"
+                                    <!-- Cloud-Marker dem Thumbnail -->
+                                    <Border IsVisible="{Binding HasCloudSync}"
                                             HorizontalOptions="End"
                                             VerticalOptions="End"
                                             Margin="0,0,4,4"
-                                            WidthRequest="22" HeightRequest="22"
+                                            WidthRequest="24"
+                                            HeightRequest="24"
                                             Padding="0"
+                                            Stroke="Transparent"
                                             StrokeThickness="0"
-                                            StrokeShape="RoundRectangle 11"
-                                            BackgroundColor="White"
-                                            InputTransparent="True">
-                                        <Label Text="{x:Static local:MaterialIcons.Cloud}"
-                                               FontSize="14"
+                                            StrokeShape="RoundRectangle 12"
+                                            BackgroundColor="#80000000">
+                                        <Label InputTransparent="True"
+                                               HorizontalTextAlignment="Center"
+                                               VerticalTextAlignment="Center"
+                                               Text="{x:Static local:MaterialIcons.Cloud}"
                                                FontFamily="MaterialOutlined"
-                                               TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                               HorizontalOptions="Center"
-                                               VerticalOptions="Center"/>
+                                               FontSize="18"
+                                               TextColor="White"/>
                                     </Border>
-
+                                    
                                     <!-- Name + Datum -->
                                     <VerticalStackLayout Grid.Column="1"
                                                          Spacing="4"
@@ -205,16 +206,19 @@
 
                                 <!-- Busy-Overlay über dem Thumbnail (volle Deckkraft) -->
                                 <Border Grid.Column="0"
-                                        WidthRequest="34" HeightRequest="34"
-                                        HorizontalOptions="Center"
-                                        VerticalOptions="Center"
+                                        IsVisible="{Binding IsSyncChecked, Converter={StaticResource InvertedBoolConverter}}"
+                                        HorizontalOptions="End"
+                                        VerticalOptions="End"
+                                        Margin="0,0,4,4"
+                                        WidthRequest="24"
+                                        HeightRequest="24"
                                         Padding="0"
+                                        Stroke="Transparent"
                                         StrokeThickness="0"
-                                        StrokeShape="RoundRectangle 17"
-                                        BackgroundColor="#99000000"
-                                        InputTransparent="True"
-                                        IsVisible="{Binding IsSyncChecked, Converter={StaticResource InvertedBoolConverter}}">
-                                    <ActivityIndicator WidthRequest="24" HeightRequest="24"
+                                        StrokeShape="RoundRectangle 12"
+                                        BackgroundColor="#80000000">
+                                    <ActivityIndicator WidthRequest="18"
+                                                       HeightRequest="18"
                                                        Color="White"
                                                        HorizontalOptions="Center"
                                                        VerticalOptions="Center"
