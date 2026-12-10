@@ -14,6 +14,7 @@ public partial class ExportSettings : ContentPage
     private static readonly string[] iOSFileTypes = ["com.microsoft.word.doc", "org.openxmlformats.wordprocessingml.document"];
     private static readonly string[] AndroidFileTypes = ["application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
     private static readonly string[] WinUIFileTypes = [".doc", ".docx"];
+    private static readonly char[] AdditionalInvalidChars = ['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
     private static readonly ReportExporter ReportExporter = new();
     private bool _isCloudUploading;
 
@@ -53,15 +54,9 @@ public partial class ExportSettings : ContentPage
             return;
         }
 
-        string outputPath = Path.Combine(
-            Settings.DataDirectory,
-            SettingsService.Instance.ProjectPath,
-            SettingsService.Instance.ProjectPath + ".docx");
-
-        string templatePath = Path.Combine(
-            Settings.DataDirectory,
-            "templates",
-            SettingsService.Instance.SelectedTemplate);
+        string reportFileName = GetReportFileName();
+        string outputPath = Path.Combine(FileSystem.CacheDirectory, reportFileName);
+        string templatePath = Path.Combine(Settings.DataDirectory, "templates", SettingsService.Instance.SelectedTemplate);
 
         try
         {
@@ -92,7 +87,6 @@ public partial class ExportSettings : ContentPage
 
             // Datei teilen
             bool isShared = false;
-
             try
             {
                 await ShareFileAsync(outputPath);
@@ -101,12 +95,6 @@ public partial class ExportSettings : ContentPage
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Fehler beim Teilen des Berichts: {ex}");
-            }
-            finally
-            {
-                // Temporäre DOCX-Datei immer löschen
-                if (File.Exists(outputPath))
-                    File.Delete(outputPath);
             }
 
             // Zur vorherigen Seite zurück
@@ -139,15 +127,9 @@ public partial class ExportSettings : ContentPage
             return;
         }
 
-        string outputPath = Path.Combine(
-            Settings.DataDirectory,
-            SettingsService.Instance.ProjectPath,
-            SettingsService.Instance.ProjectPath + ".docx");
-
-        string templatePath = Path.Combine(
-            Settings.DataDirectory,
-            "templates",
-            SettingsService.Instance.SelectedTemplate);
+        string reportFileName = GetReportFileName();
+        string outputPath = Path.Combine(FileSystem.CacheDirectory, reportFileName);
+        string templatePath = Path.Combine(Settings.DataDirectory, "templates", SettingsService.Instance.SelectedTemplate);
 
         try
         {
@@ -161,8 +143,6 @@ public partial class ExportSettings : ContentPage
             if (!exportResult.Success)
             {
                 DeleteTemporaryReport(outputPath);
-
-                await BusyService.HideAsync();
                 await ShowExportErrorAsync(exportResult);
                 return;
             }
@@ -177,13 +157,8 @@ public partial class ExportSettings : ContentPage
 
             try
             {
-                await using var saveStream = new FileStream(
-                    outputPath,
-                    FileMode.Open,
-                    FileAccess.Read,
-                    FileShare.Read);
-
-                var fileSaveResult = await FileSaver.Default.SaveAsync(SettingsService.Instance.ProjectPath + ".docx", saveStream);
+                await using var saveStream = new FileStream(outputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                var fileSaveResult = await FileSaver.Default.SaveAsync(reportFileName, saveStream);
 
                 isSaved = fileSaveResult.IsSuccessful;
 
@@ -232,15 +207,13 @@ public partial class ExportSettings : ContentPage
             }
 
             // 1. Zielordner + Dateiname wählen (null = abgebrochen)
-            string defaultName = SettingsService.Instance.ProjectPath + ".docx";
-            var target = await CloudPickerPage.PickExportFolderAsync(defaultName);
+            string reportFileName = GetReportFileName();
+            string outputPath = Path.Combine(FileSystem.CacheDirectory, reportFileName);
+            string templatePath = Path.Combine(Settings.DataDirectory, "templates", SettingsService.Instance.SelectedTemplate);
+
+            var target = await CloudPickerPage.PickExportFolderAsync(reportFileName);
             if (target == null)
                 return;
-
-            // Lokale Datei bleibt beim Projektnamen, hochgeladen wird mit dem gewählten Namen
-            string localFileName = SettingsService.Instance.ProjectPath + ".docx";
-            string outputPath = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath, localFileName);
-            string templatePath = Path.Combine(Settings.DataDirectory, "templates", SettingsService.Instance.SelectedTemplate);
 
             string uploadError = null;
             try
@@ -406,18 +379,26 @@ public partial class ExportSettings : ContentPage
 
     private async void OnHelpClicked(object sender, EventArgs e)
     {
-        await using var source = await FileSystem.OpenAppPackageFileAsync("report_template_help.pdf");
-        var filePath = Path.Combine(FileSystem.CacheDirectory, "report_template_help.pdf");
-        await using (var target = File.Create(filePath))
+        try
         {
-            await source.CopyToAsync(target);
-        }
+            var filePath = Path.Combine(FileSystem.CacheDirectory, "report_template_help.pdf");
 
-        await Launcher.Default.OpenAsync(
-            new OpenFileRequest
+            if (!File.Exists(filePath))
+            {
+                await using var source = await FileSystem.OpenAppPackageFileAsync("report_template_help.pdf");
+                await using var target = File.Create(filePath);
+                await source.CopyToAsync(target);
+            }
+
+            await Launcher.Default.OpenAsync(new OpenFileRequest
             {
                 File = new ReadOnlyFile(filePath)
             });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Hilfe konnte nicht geöffnet werden: {ex}");
+        }
     }
 
     private static Task<ReportExportResult> CreateReportAsync(string templatePath, string outputPath)
@@ -494,5 +475,24 @@ public partial class ExportSettings : ContentPage
                 outputPath)
             });
         await ShowExportErrorAsync(result);
+    }
+
+    private static string GetReportFileName()
+    {
+        string name = GlobalJson.Data.Object_name;
+
+        if (string.IsNullOrWhiteSpace(name))
+            name = SettingsService.Instance.ProjectPath;
+
+        char[] invalidChars = Path.GetInvalidFileNameChars();
+
+        name = new string([.. name.Select(c => invalidChars.Contains(c) || AdditionalInvalidChars.Contains(c) || char.IsControl(c) ? '_' : c)])
+            .Trim()
+            .TrimEnd('.', ' ');
+
+        if (string.IsNullOrEmpty(name))
+            name = SettingsService.Instance.ProjectPath;
+
+        return name + ".docx";
     }
 }
