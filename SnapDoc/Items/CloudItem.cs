@@ -9,18 +9,14 @@ public partial class CloudItem : ObservableObject
     public string Name { get; set; } = string.Empty;
     public bool IsFolder { get; set; }
     public string DriveId { get; set; } = string.Empty;
-    public bool IsBackNavigation => Id == "..";
-    public bool ShowChevron => IsFolder && !IsBackNavigation && !(IsProject && OpensAsProject);
     public DateTimeOffset? LastModified { get; set; }
     public RemoteProjectDto? RemoteProject { get; set; }
     public bool IsCheckable { get; set; }
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Icon), nameof(ShowChevron), nameof(ShowSubtitle), nameof(LastModifiedText), nameof(ItemOpacity))]
-    public partial bool IsProject { get; set; }
-    public bool DimWhenProject { get; set; }
-    public double ItemOpacity => IsProject && DimWhenProject ? 0.5 : 1.0;
     public bool OpensAsProject { get; set; }
-    public bool ShowSubtitle => !IsFolder || IsProject;
+    public bool DimWhenProject { get; set; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Icon), nameof(ShowChevron), nameof(ShowSubtitle), nameof(LastModifiedText), nameof(ItemOpacity), nameof(ShowDownloadIcon))]
+    public partial bool IsProject { get; set; }
     [ObservableProperty] public partial bool? IsChecked { get; set; }
     [ObservableProperty] public partial string? ObjectName { get; set; }
 
@@ -29,6 +25,13 @@ public partial class CloudItem : ObservableObject
         OnPropertyChanged(nameof(DisplayName));
     }
 
+    public bool IsBackNavigation => Id == "..";
+    private bool IsTerminalProject => IsProject && OpensAsProject;
+    public bool ShowChevron => IsFolder && !IsBackNavigation && !IsTerminalProject;
+    public bool ShowDownloadIcon => IsTerminalProject && !DimWhenProject;
+    public bool ShowSubtitle => !IsFolder || IsProject;
+    public double ItemOpacity => IsProject && DimWhenProject ? 0.5 : 1.0;
+
     // Gibt das Datum und die Uhrzeit formatiert zurück
     public string LastModifiedText => LastModified.HasValue
         ? LastModified.Value.ToLocalTime().ToString("dd.MM.yyyy | HH:mm")
@@ -36,8 +39,8 @@ public partial class CloudItem : ObservableObject
 
     public string Icon => IsBackNavigation
         ? MaterialIcons.Subdirectory_arrow_left
-        : IsProject
-            ? MaterialIcons.Topic
+        : IsTerminalProject
+            ? MaterialIcons.Home_work
             : IsFolder
                 ? MaterialIcons.Folder
                 : FileIcon;

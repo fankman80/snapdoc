@@ -2,8 +2,6 @@
 <ContentPage xmlns:views="clr-namespace:SnapDoc.Views"
              xmlns:controls="clr-namespace:SnapDoc.Controls"             
              xmlns:local="clr-namespace:SnapDoc"
-             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-             Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
              SafeAreaEdges="None"
              Shell.NavBarIsVisible="False"
              x:Class="SnapDoc.Views.EditorView"

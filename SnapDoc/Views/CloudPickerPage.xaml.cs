@@ -396,12 +396,10 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private async void OnItemSelected(object? sender, SelectionChangedEventArgs e)
+    private async void OnItemTapped(object? sender, TappedEventArgs e)
     {
-        if (e.CurrentSelection.Count == 0 || e.CurrentSelection[0] is not CloudItem selectedItem)
+        if (e.Parameter is not CloudItem selectedItem)
             return;
-        if (sender is CollectionView cv)
-            cv.SelectedItem = null;
 
         if (selectedItem.IsFolder && ProjectsAreTerminal)
         {

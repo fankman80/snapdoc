@@ -6,7 +6,6 @@
              xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
              x:Class="SnapDoc.Views.HomeScreen"
              x:DataType="views:HomeScreen"
-             Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
              Shell.BackgroundColor="#5c5c5c"
              BackgroundColor="#5c5c5c"
              SafeAreaEdges="None">

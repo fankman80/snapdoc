@@ -4,8 +4,9 @@
        xmlns:model="clr-namespace:SnapDoc.ViewModels"
        xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
        xmlns:local="clr-namespace:SnapDoc"
-       Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-       Shell.ForegroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+       Shell.TitleColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+       Shell.ForegroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"       
+       Shell.BackgroundColor="{AppThemeBinding Light={DynamicResource TitleColorLight}, Dark={DynamicResource TitleColorDark}}"
        Shell.FlyoutBehavior="{OnIdiom Desktop=Locked, Default=Flyout}"
        FlyoutBackgroundColor="{OnIdiom Desktop={AppThemeBinding Light=White,
                                                                 Dark=Black}, 
