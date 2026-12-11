@@ -112,6 +112,8 @@ public static class DefaultPlaceholders
         Number(r, "pin_longitude", ScopeKind.Pin, c => c.Scope.Pin!.Longitude);
         Number(r, "pin_ch1903X", ScopeKind.Pin, c => c.Scope.Pin!.Ch1903X);
         Number(r, "pin_ch1903Y", ScopeKind.Pin, c => c.Scope.Pin!.Ch1903Y);
+        Number(r, "pin_wgs84Altitude", ScopeKind.Pin, c => c.Scope.Pin!.Wgs84EllipsoidalAltitude);
+        Number(r, "pin_besselAltitude", ScopeKind.Pin, c => c.Scope.Pin!.Ch1903BesselAltitude);
         Number(r, "pin_geoAccuracy", ScopeKind.Pin, c => c.Scope.Pin!.GeoAccuracy);
         Number(r, "photo_width", ScopeKind.Photo, c => c.Scope.Photo!.ImageSize.Width);
         Number(r, "photo_height", ScopeKind.Photo, c => c.Scope.Photo!.ImageSize.Height);

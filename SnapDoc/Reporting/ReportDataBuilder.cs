@@ -129,7 +129,11 @@ public static class ReportDataBuilder
             ColorHex: colorHex,
             MapImageFile: mapImage,
             Photos: photos,
-            ModifiedAt: pin.ModifiedAt);
+            ModifiedAt: pin.ModifiedAt)
+            {
+                Wgs84EllipsoidalAltitude = geo?.WGS84?.EllipsoidalAltitude,
+                Ch1903BesselAltitude = geo?.CH1903?.BesselAltitude
+            };
     }
 
     private static ExportOptions BuildOptions(JsonDataModel data, SettingsService s)

@@ -135,6 +135,14 @@ public class GeoLocData
         Timestamp = wgs84.Timestamp;
         Accuracy = wgs84.Accuracy ?? 0;
         WGS84 = new LocationWGS84(wgs84.Latitude, wgs84.Longitude);
+
+        if (wgs84.AltitudeReferenceSystem == AltitudeReferenceSystem.Ellipsoid &&
+            wgs84.Altitude is double height &&
+            double.IsFinite(height) &&
+            height != 0)
+        {
+            WGS84.EllipsoidalAltitude = height;
+        }
     }
 
     public DateTimeOffset Timestamp { get; set; }
@@ -149,8 +157,15 @@ public class GeoLocData
     {
         if (WGS84 == null) return;
 
-        (double e, double n) = await Helper.Wgs84ToLv95Async(WGS84.Latitude, WGS84.Longitude);
-        CH1903 = new LocationCH1903(e, n);
+        var (e, n, besselAltitude) = await Helper.Wgs84ToLv95Async(
+            WGS84.Latitude,
+            WGS84.Longitude,
+            WGS84.EllipsoidalAltitude);
+
+        CH1903 = new LocationCH1903(e, n)
+        {
+            BesselAltitude = besselAltitude
+        };
     }
 }
 
@@ -158,7 +173,8 @@ public class LocationCH1903(double x, double y)
 {
     public double X { get; set; } = x;
     public double Y { get; set; } = y;
-
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? BesselAltitude { get; set; }
     public override string ToString()
     {
         return $"East: {X}, North: {Y}";
@@ -169,6 +185,8 @@ public class LocationWGS84(double latitude, double longitude)
 {
     public double Latitude { get; set; } = latitude;
     public double Longitude { get; set; } = longitude;
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? EllipsoidalAltitude { get; set; }
 
     public override string ToString()
     {

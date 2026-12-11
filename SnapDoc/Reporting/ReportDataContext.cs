@@ -85,7 +85,11 @@ public sealed record ExportPin(
     string ColorHex,
     string? MapImageFile,
     IReadOnlyList<ExportFoto> Photos,
-    DateTimeOffset ModifiedAt);
+    DateTimeOffset ModifiedAt)
+    {
+        public double? Wgs84EllipsoidalAltitude { get; init; }
+        public double? Ch1903BesselAltitude { get; init; }
+    }
 
 public sealed record ExportPriority(
     string Name,

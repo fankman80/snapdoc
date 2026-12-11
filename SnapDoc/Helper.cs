@@ -264,43 +264,55 @@ public class Helper
         data.SaveTo(outputStream);
     }
 
-
     private static readonly HttpClient _httpClient = new();
-    public static async Task<(double E, double N)> Wgs84ToLv95Async(double latitude, double longitude)
+    public static async Task<(double E, double N, double? BesselAltitude)> Wgs84ToLv95Async(double latitude, double longitude, double? ellipsoidalAltitude = null)
     {
+        string url = FormattableString.Invariant($"https://geodesy.geo.admin.ch/reframe/wgs84tolv95?easting={longitude:R}&northing={latitude:R}&format=json");
+        bool useHeight = ellipsoidalAltitude is double height && double.IsFinite(height);
+
+        if (useHeight)
+            url += FormattableString.Invariant($"&altitude={ellipsoidalAltitude.Value:R}");
+
         try
         {
-            string url = $"https://geodesy.geo.admin.ch/reframe/wgs84tolv95?easting={longitude}&northing={latitude}";
-            var response = await _httpClient.GetAsync(url);
+            using var response = await _httpClient.GetAsync(url);
             response.EnsureSuccessStatusCode();
 
-            var json = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
             var root = doc.RootElement;
 
-            double e, n;
+            double e = ReadCoordinate(root, "easting");
+            double n = ReadCoordinate(root, "northing");
+            double? besselAltitude = useHeight ? ReadCoordinate(root, "altitude") : null;
 
-            if (root.TryGetProperty("easting", out var eProp) && root.TryGetProperty("northing", out var nProp))
-            {
-                e = eProp.GetDouble();
-                n = nProp.GetDouble();
-            }
-            else if (root.TryGetProperty("coordinates", out var coords) && coords.GetArrayLength() >= 2)
-            {
-                e = coords[0].GetDouble();
-                n = coords[1].GetDouble();
-            }
-            else
-            {
-                throw new Exception("Unbekanntes REFRAME-Format");
-            }
+            System.Diagnostics.Debug.WriteLine(useHeight ? "[Geo] REFRAME 3D erfolgreich." : "[Geo] REFRAME 2D erfolgreich.");
 
-            return (e, n);
+            return (e, n, besselAltitude);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException)
         {
-            Console.WriteLine($"REFRAME fehlgeschlagen ({ex.Message}), Fallback auf Näherungsformel...");
-            return Wgs84ToLv95Approx(latitude, longitude);
+            System.Diagnostics.Debug.WriteLine($"[Geo] REFRAME fehlgeschlagen: {ex.GetType().Name}. Offline-Näherung verwendet.");
+            var (e, n) = Wgs84ToLv95Approx(latitude, longitude);
+            return (e, n, null);
+        }
+
+        static double ReadCoordinate(JsonElement root, string name)
+        {
+            if (root.ValueKind == JsonValueKind.Object &&
+                root.TryGetProperty(name, out var property))
+            {
+                double value;
+                bool parsed = property.ValueKind switch
+                {
+                    JsonValueKind.Number => property.TryGetDouble(out value),
+                    JsonValueKind.String => double.TryParse(property.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out value),
+                    _ => double.TryParse(null as string, out value)
+                };
+
+                if (parsed && double.IsFinite(value))
+                    return value;
+            }
+            throw new JsonException($"REFRAME lieferte keinen gültigen Wert für '{name}'.");
         }
     }
 
