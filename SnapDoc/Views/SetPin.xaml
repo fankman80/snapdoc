@@ -194,16 +194,33 @@
                 <!-- Priorität -->
                 <Border Style="{StaticResource CardBorder}" Padding="2">
                     <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="0">
-                        <Button Grid.Column="0"
-                                Padding="0"
-                                Text="{x:Static local:MaterialIcons.Traffic}"
-                                FontSize="28"
-                                FontFamily="MaterialOutlined"
-                                TextColor="{Binding Pin.PriorityColor}"
-                                BackgroundColor="Transparent"
-                                VerticalOptions="Center"
-                                ToolTipProperties.Text="{x:Static res:AppResources.farbe_waehlen}"
-                                Clicked="OnPriorityColorClicked" />
+                        <!-- Prioritätsfarbe mit anklickbarem Ampelsymbol -->
+                        <Grid Grid.Column="0"
+                              WidthRequest="44"
+                              HeightRequest="44"
+                              VerticalOptions="Center">
+
+                            <!-- Sichtbares Symbol -->
+                            <Label Text="{x:Static local:MaterialIcons.Palette}"
+                                   FontFamily="MaterialOutlined"
+                                   FontSize="26"
+                                   TextColor="{Binding Pin.PriorityColor}"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center"
+                                   InputTransparent="True" />
+
+                            <!-- Unsichtbarer nativer Farbwähler -->
+                            <toolkit:ColorPicker
+                                    x:Name="PriorityColorPicker"
+                                    SelectedColor="{Binding Pin.PriorityColor, Mode=OneWay}"
+                                    SupportsAlpha="False"
+                                    Title="{x:Static res:AppResources.farbe_waehlen}"
+                                    SelectedColorChanged="OnPriorityColorChanged"
+                                    Opacity="0.01"
+                                    InputTransparent="False"
+                                    HorizontalOptions="Fill"
+                                    VerticalOptions="Fill" />
+                        </Grid>
                         <Label Grid.Column="1"
                                Text="{x:Static res:AppResources.prioritaet}"
                                VerticalOptions="Center"/>

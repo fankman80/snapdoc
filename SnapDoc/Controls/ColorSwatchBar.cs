@@ -1,7 +1,6 @@
 #nullable disable
-using CommunityToolkit.Maui.Extensions;
-using SnapDoc.Services;
-using SnapDoc.Views;
+using CommunityToolkit.Maui.Views;
+using SnapDoc.Resources.Languages;
 
 namespace SnapDoc.Controls;
 
@@ -105,19 +104,54 @@ public partial class ColorSwatchBar : ContentView
             _row.Children.Add(swatch);
         }
 
-        // Eigener Farbwähler (Regenbogen-Verlauf)
-        _customSwatch = CreateSwatch(Colors.Transparent);
-        _customSwatch.Background = new LinearGradientBrush(
-        [
-            new GradientStop(Color.FromArgb("#FF0000"), 0.00f),   // Rot
-            new GradientStop(Color.FromArgb("#FF8000"), 0.17f),   // Orange
-            new GradientStop(Color.FromArgb("#FFE000"), 0.33f),   // Gelb
-            new GradientStop(Color.FromArgb("#00C040"), 0.50f),   // Grün
-            new GradientStop(Color.FromArgb("#00A0FF"), 0.67f),   // Hellblau
-            new GradientStop(Color.FromArgb("#2040FF"), 0.83f),   // Blau
-            new GradientStop(Color.FromArgb("#C000FF"), 1.00f)    // Violett
-        ], new Point(0, 0.5), new Point(1, 0.5));
-        AddTap(_customSwatch, OpenCustomPicker);
+        // Eigener Farbwähler: rundes Symbol mit Toolkit-Picker darüber
+        var colorPicker = new ColorPicker
+        {
+            SupportsAlpha = true,
+            Title = AppResources.farbe_waehlen,
+            Opacity = 0.01,
+            InputTransparent = false,
+            HorizontalOptions = LayoutOptions.Fill,
+            VerticalOptions = LayoutOptions.Fill
+        };
+
+        // Auch nach einem Klick auf einen Palettenpunkt zeigt der Picker
+        // beim Öffnen die aktuelle Farbe der Leiste.
+        colorPicker.SetBinding(ColorPicker.SelectedColorProperty,
+            new Binding(nameof(SelectedColor), mode: BindingMode.OneWay, source: this)
+            {
+                TargetNullValue = Colors.Black
+            });
+
+        colorPicker.SelectedColorChanged += (_, _) =>
+        {
+            var color = colorPicker.SelectedColor;
+
+            // Änderungen aus dem Binding nicht nochmals als Benutzerauswahl melden.
+            if (color == null || Equals(color, SelectedColor ?? Colors.Black))
+                return;
+
+            SelectedColor = color;
+            ColorChanged?.Invoke(this, EventArgs.Empty);
+        };
+
+        var icon = new Label
+        {
+            Text = MaterialIcons.Palette, 
+            Padding = 0,
+            FontFamily = "MaterialOutlined",
+            FontSize = 20,
+            TextColor = Colors.White,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            InputTransparent = true
+        };
+
+        var content = new Grid();
+        content.Children.Add(icon);
+        content.Children.Add(colorPicker);
+
+        _customSwatch = CreateSwatch(Color.FromArgb("#555555"), content);
         _row.Children.Add(_customSwatch);
 
         UpdateSelection();
@@ -151,23 +185,6 @@ public partial class ColorSwatchBar : ContentView
         ColorChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private async void OpenCustomPicker()
-    {
-        var current = SelectedColor ?? Colors.Black;
-        var popup = new PopupColorPicker(current,
-            fillOpacity: (byte)(current.Alpha * 255),
-            fillOpacityVisibility: true);
-
-        var result = await PopupTracker.RunAsync(() =>
-            Shell.Current.ShowPopupAsync<ColorPickerReturn>(popup, Settings.PopupOptions));
-
-        if (result?.Result == null) return;
-
-        SelectedColor = Color.FromArgb(result.Result.ColorHex)
-                             .WithAlpha(result.Result.FillOpacity / 255f);
-        ColorChanged?.Invoke(this, EventArgs.Empty);
-    }
-
     private void UpdateSelection()
     {
         var c = SelectedColor ?? Colors.Black;
@@ -184,7 +201,7 @@ public partial class ColorSwatchBar : ContentView
         if (_noneSwatch != null)
             Mark(_noneSwatch, isNone);
 
-        Mark(_customSwatch, !matched);
+        Mark(_customSwatch, !matched, selectedStrokeThickness: 2.5);
 
         ScrollToSelected();
     }
@@ -196,18 +213,19 @@ public partial class ColorSwatchBar : ContentView
         var c = SelectedColor ?? Colors.Black;
         Border target = c.Alpha <= 0.001f && _noneSwatch != null
             ? _noneSwatch
-            : _swatches.FirstOrDefault(s => SameRgb(s.Color, c)).Border ?? _customSwatch;
+            : _swatches.FirstOrDefault(s => SameRgb(s.Color, c)).Border;
 
         if (target != null)
             Dispatcher.Dispatch(async () =>
                 await _scroll.ScrollToAsync(target, ScrollToPosition.MakeVisible, false));
     }
 
-    private static void Mark(Border border, bool selected)
+    private static void Mark(Border border, bool selected, double selectedStrokeThickness = 3)
     {
         if (border == null) return;
+
         border.Stroke = selected ? Accent : Color.FromArgb("#55FFFFFF");
-        border.StrokeThickness = selected ? 3 : 1.5;
+        border.StrokeThickness = selected ? selectedStrokeThickness : 1.5;
         border.Scale = selected ? 1.12 : 1.0;
     }
 

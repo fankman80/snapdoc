@@ -37,15 +37,6 @@ public partial class PopupPlanEdit : Popup<PlanEditReturn>, INotifyPropertyChang
         catch (InvalidOperationException) { }
     }
 
-    private async void OnColorPickerClicked(object sender, EventArgs e)
-    {
-        var popup = new PopupColorPicker(SelectedColor, fillOpacity: (byte)(SelectedColor.Alpha * 255), fillOpacityVisibility: true);
-        var result = await Shell.Current.ShowPopupAsync<ColorPickerReturn>(popup, Settings.PopupOptions);
-        if (result?.Result == null) return;
-
-        SelectedColor = Color.FromArgb(result.Result.ColorHex).WithAlpha(1.0f / 255.0f * result.Result.FillOpacity);
-    }
-
     private void PlanRotateLeft(object sender, EventArgs e)
     {
         PlanRotate -= 90;

@@ -340,19 +340,6 @@ public partial class PopupIconEdit : Popup<string>, INotifyPropertyChanged
     }
 
     // ------------------------------------------------------------------
-    //  Farbwahl
-    // ------------------------------------------------------------------
-
-    private async void OnColorPickerClicked(object sender, EventArgs e)
-    {
-        var popup = new PopupColorPicker(SelectedColor);
-        var result = await Shell.Current.ShowPopupAsync<ColorPickerReturn>(popup, Settings.PopupOptions);
-
-        if (result.Result != null)
-            SelectedColor = Color.FromArgb(result.Result.ColorHex);
-    }
-
-    // ------------------------------------------------------------------
     //  Schliessen
     // ------------------------------------------------------------------
 

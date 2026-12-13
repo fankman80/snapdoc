@@ -17,24 +17,16 @@
             <controls:BorderedEditor
                 x:Name="desc_entry"
                 Placeholder="{x:Static res:AppResources.beschreibung}"/>
-            <Grid>
-                <Border HeightRequest="44"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 8">
-                    <Image Source="pattern.png" Aspect="Center"/>
-                </Border>
-                <Border BackgroundColor="{Binding SelectedColor}"
-                        HeightRequest="44"                        
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 8"/>
-                <Button BorderWidth="1"
-                        HeightRequest="44"
-                        BorderColor="Black"
-                        BackgroundColor="Transparent"
-                        Text="{x:Static res:AppResources.planfarbe}"
-                        TextColor="{Binding SelectedColor, Converter={StaticResource ColorToColorForTextConverter}}"
-                        Clicked="OnColorPickerClicked"/>
-            </Grid>
+
+            <HorizontalStackLayout>
+                <toolkit:ColorPicker
+                    SelectedColor="{Binding SelectedColor}"
+                    SupportsAlpha="True"
+                    Title="{x:Static res:AppResources.planfarbe}"/>
+                <Label Text="{x:Static res:AppResources.planfarbe}"
+                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
             <controls:Switch x:Name="allow_export"
                             LabelText="{x:Static res:AppResources.plan_exportieren}"
                             HeightRequest="44"                             

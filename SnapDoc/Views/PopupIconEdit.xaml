@@ -93,13 +93,6 @@
                     </Grid>
                 </VerticalStackLayout>
 
-                <Button Text="{x:Static res:AppResources.farbe_waehlen}"
-                        BorderWidth="1"
-                        BorderColor="Black"
-                        BackgroundColor="{Binding SelectedColor}"
-                        TextColor="{Binding SelectedColor, Converter={StaticResource ColorToColorForTextConverter}}"
-                        Clicked="OnColorPickerClicked"/>
-
                 <VerticalStackLayout>
                     <controls:RangeSlider
                          LabelText="{x:Static res:AppResources.voreinstellung_skalierung}"
@@ -109,8 +102,17 @@
                          Step="0.01"
                          MinimumValueDisplayFormat="{}{0:0} %"
                          LabelCalculation="*100"
-                         LowerValue="{Binding IconScale}">
-                    </controls:RangeSlider>
+                         LowerValue="{Binding IconScale}"/>
+
+                    <HorizontalStackLayout>
+                        <toolkit:ColorPicker
+                            SelectedColor="{Binding SelectedColor}"   
+                            SupportsAlpha="False"
+                            Title="{x:Static res:AppResources.planfarbe}"/>
+                        <Label Text="{x:Static res:AppResources.farbe_waehlen}"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>                    
+                    
                     <controls:Switch x:Name="allowRotate"
                                     LabelText="{x:Static res:AppResources.rotation_sperren}"
                                     HorizontalOptions="Start"

@@ -575,34 +575,27 @@ public partial class SetPin : ContentPage, IQueryAttributable
         ApplyPriorityChange(PriorityService.Rename(oldKey, newKey));
     }
 
-    private async void OnPriorityColorClicked(object sender, EventArgs e)
+    private void OnPriorityColorChanged(object sender, EventArgs e)
     {
-        if (Pin == null) return;
+        if (Pin == null)
+            return;
 
         string key = Pin.PriorityKey;
 
-        // Keine Priorität gewählt -> zuerst neue erstellen
         if (string.IsNullOrEmpty(key))
-        {
-            string newKey = await AskPriorityNameAsync(null);
-            if (string.IsNullOrEmpty(newKey)) return;
+            return;
 
-            key = PriorityService.AddOrGet(newKey).Key;
-            ApplyPriorityChange(key);
-        }
+        var color = PriorityColorPicker.SelectedColor;
 
-        var initial = Color.FromArgb(PriorityService.ColorOf(key) ?? PriorityService.DefaultColor);
+        if (color == null)
+            return;
 
-        var result = await this.ShowPopupAsync<ColorPickerReturn>(
-            new PopupColorPicker(initial),
-            Settings.PopupOptions);
-
-        if (result?.Result == null) return;
-
-        PriorityService.SetColor(key, result.Result.ColorHex);
+        PriorityService.SetColor(key, color.ToArgbHex());
 
         SettingsService.Instance.SaveSettings();
+
         Pin.RefreshPriorityColor();
+
         SaveManager.NotifyDataChanged();
     }
 
