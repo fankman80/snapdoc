@@ -5,12 +5,6 @@ namespace SnapDoc;
 //  Rueckgabetypen der Popups (reine DTOs)
 // =====================================================================
 
-public class ColorPickerReturn(string colorHex, byte fillOpacity)
-{
-    public string ColorHex { get; set; } = colorHex;
-    public byte FillOpacity { get; set; } = fillOpacity;
-}
-
 public class PopupStyleReturn(
     string borderColorHex, string fillColorHex, string textColorHex, int width,
     string strokeStyle, bool isHatchEffect, float hatchStrokeWidth, float hatchStrokeSpace,
