@@ -51,15 +51,18 @@
             <HorizontalStackLayout Spacing="0">
                 <Border WidthRequest="80"
                         HeightRequest="30"
+                        Padding="0"
                         StrokeShape="RoundRectangle 4"
                         StrokeThickness="1">
                     <Grid IsClippedToBounds="True">
                         <Image Source="pattern.png"
                                Aspect="Center"
                                InputTransparent="True" />
-                        <BoxView x:Name="PreviewSwatch" />
+                        <ContentView x:Name="PreviewSwatch"
+                                     InputTransparent="True" />
                     </Grid>
                 </Border>
+
                 <local:BorderlessEntry Text="{Binding HexText, Mode=TwoWay}"
                                        HorizontalTextAlignment="Center"
                                        Placeholder="#RRGGBB"
