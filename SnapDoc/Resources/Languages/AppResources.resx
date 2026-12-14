@@ -1502,4 +1502,7 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   <data name="eine_datei_uebernehmen" xml:space="preserve">
     <value>1 Datei übernehmen</value>
   </data>
+  <data name="benutzerdefinierte_farben" xml:space="preserve">
+    <value>Benutzerdefinierte Farben</value>
+  </data>
 </root>

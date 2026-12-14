@@ -200,26 +200,17 @@
                               HeightRequest="44"
                               VerticalOptions="Center">
 
-                            <!-- Sichtbares Symbol -->
-                            <Label Text="{x:Static local:MaterialIcons.Palette}"
-                                   FontFamily="MaterialOutlined"
-                                   FontSize="26"
-                                   TextColor="{Binding Pin.PriorityColor}"
-                                   HorizontalOptions="Center"
-                                   VerticalOptions="Center"
-                                   InputTransparent="True" />
-
-                            <!-- Unsichtbarer nativer Farbwähler -->
-                            <toolkit:ColorPicker
-                                    x:Name="PriorityColorPicker"
-                                    SelectedColor="{Binding Pin.PriorityColor, Mode=OneWay}"
-                                    SupportsAlpha="False"
-                                    Title="{x:Static res:AppResources.farbe_waehlen}"
-                                    SelectedColorChanged="OnPriorityColorChanged"
-                                    Opacity="0.01"
-                                    InputTransparent="False"
-                                    HorizontalOptions="Fill"
-                                    VerticalOptions="Fill" />
+                            <Button Text="{x:Static local:MaterialIcons.Palette}"
+                                    FontFamily="MaterialOutlined"
+                                    FontSize="26"
+                                    TextColor="{Binding Pin.PriorityColor, Mode=OneWay}"
+                                    BackgroundColor="Transparent"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center"
+                                    BorderWidth="0"
+                                    Padding="0"
+                                    ToolTipProperties.Text="{x:Static res:AppResources.farbe_waehlen}"
+                                    Clicked="OnColorPickerClicked" />
                         </Grid>
                         <Label Grid.Column="1"
                                Text="{x:Static res:AppResources.prioritaet}"
@@ -241,7 +232,7 @@
                                 Text="{x:Static local:MaterialIcons.Edit_note}"
                                 FontSize="35"
                                 FontFamily="MaterialOutlined"
-                                TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                                TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}" 
                                 BackgroundColor="Transparent"
                                 VerticalOptions="Center"
                                 ToolTipProperties.Text="{x:Static res:AppResources.text_bearbeiten}"

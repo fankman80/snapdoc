@@ -105,14 +105,27 @@
                          LowerValue="{Binding IconScale}"/>
 
                     <HorizontalStackLayout>
-                        <toolkit:ColorPicker
-                            SelectedColor="{Binding SelectedColor}"   
-                            SupportsAlpha="False"
-                            Title="{x:Static res:AppResources.planfarbe}"/>
+                        <Border WidthRequest="48"
+                                HeightRequest="38"
+                                Padding="0"
+                                StrokeShape="RoundRectangle 6"
+                                StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}">
+                            <Grid IsClippedToBounds="True">
+                                <Image Source="pattern.png"
+                                       Aspect="Center"
+                                       InputTransparent="True" />
+                                <Button BackgroundColor="{Binding SelectedColor}"
+                                        BorderWidth="0"
+                                        Padding="0"
+                                        SemanticProperties.Description="{x:Static res:AppResources.farbe_waehlen}"
+                                        Clicked="OnColorPickerClicked" />
+                            </Grid>
+                        </Border>
                         <Label Text="{x:Static res:AppResources.farbe_waehlen}"
                                VerticalOptions="Center" />
-                    </HorizontalStackLayout>                    
-                    
+                    </HorizontalStackLayout>
+
                     <controls:Switch x:Name="allowRotate"
                                     LabelText="{x:Static res:AppResources.rotation_sperren}"
                                     HorizontalOptions="Start"

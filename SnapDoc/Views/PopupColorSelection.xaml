@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns:graphics="clr-namespace:Microsoft.Maui.Graphics;assembly=Microsoft.Maui.Graphics"
+               xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
+               xmlns:views="clr-namespace:SnapDoc.Views"
+               xmlns:local="clr-namespace:SnapDoc"
+               BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
+               x:Class="SnapDoc.Views.PopupColorSelection"
+               Padding="16"
+               x:TypeArguments="graphics:Color"
+               x:Name="PopupRoot">
+
+    <Grid WidthRequest="320"
+          BindingContext="{x:Reference PopupRoot}"
+          x:DataType="views:PopupColorSelection">
+        <VerticalStackLayout Spacing="12">
+            <Label x:Name="TitleLabel" FontSize="16" FontAttributes="Bold" />
+            
+            <Border StrokeShape="RoundRectangle 6"
+                    StrokeThickness="0">
+                <Grid x:Name="Spectrum"
+                      HeightRequest="130"
+                      IsClippedToBounds="True">
+                    <GraphicsView x:Name="SpectrumPointer" />
+                </Grid>
+            </Border>
+
+            <Grid HeightRequest="32">
+                <Border HeightRequest="8"
+                        VerticalOptions="Center"
+                        InputTransparent="True"
+                        StrokeShape="RoundRectangle 4"
+                        StrokeThickness="0"
+                        Margin="0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FF0000" Offset="0" />
+                            <GradientStop Color="#FFFF00" Offset="0.166667" />
+                            <GradientStop Color="#00FF00" Offset="0.333333" />
+                            <GradientStop Color="#00FFFF" Offset="0.5" />
+                            <GradientStop Color="#0000FF" Offset="0.666667" />
+                            <GradientStop Color="#FF00FF" Offset="0.833333" />
+                            <GradientStop Color="#FF0000" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Slider x:Name="HueSlider"
+                        VerticalOptions="Center"
+                        Minimum="0"
+                        Maximum="359.999"
+                        MinimumTrackColor="Transparent"
+                        MaximumTrackColor="Transparent"
+                        ThumbColor="{AppThemeBinding Light=#17262C, Dark=#F4F7F8}" />
+            </Grid>
+            
+            <VerticalStackLayout x:Name="OpacityPanel" IsVisible="False">
+                <Label x:Name="OpacityLabel" />
+                <Slider x:Name="OpacitySlider" Minimum="0" Maximum="1"/>
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Spacing="10">
+                <Border WidthRequest="80"
+                        HeightRequest="28"
+                        StrokeShape="RoundRectangle 7"
+                        StrokeThickness="1">
+                    <Grid IsClippedToBounds="True">
+                        <Image Source="pattern.png"
+                                   Aspect="Center"
+                                   InputTransparent="True" />
+                        <BoxView x:Name="PreviewSwatch" />
+                    </Grid>
+                </Border>
+                <local:BorderlessEntry Text="{Binding HexText, Mode=TwoWay}"
+                                       Placeholder="#RRGGBB"
+                                       BackgroundColor="Transparent"
+                                       WidthRequest="120"
+                                       VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout Spacing="4">
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="12">
+                    <Label Grid.Column="0"
+                           Text="{x:Static res:AppResources.benutzerdefinierte_farben}"
+                           VerticalOptions="Center" />
+
+                    <Button IsEnabled="{Binding CanAddFavorite}"
+                            Grid.Column="1"
+                            Text="{x:Static local:MaterialIcons.Add}"
+                            FontFamily="MaterialOutlined"
+                            FontSize="26"
+                            WidthRequest="28"
+                            HeightRequest="28"
+                            MinimumWidthRequest="28"
+                            MinimumHeightRequest="28"
+                            Padding="0"
+                            CornerRadius="6"
+                            BorderWidth="1"
+                            BorderColor="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                            Background="Transparent"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            Clicked="OnAddFavoriteClicked" />
+                </Grid>
+
+                <FlexLayout Direction="Row"
+                            Wrap="Wrap"
+                            JustifyContent="Start"
+                            AlignItems="Center"
+                            AlignContent="Start"
+                            HorizontalOptions="Fill"
+                            Padding="2,6,0,0"
+                            BindableLayout.ItemsSource="{Binding FavoriteColors}">
+
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="local:FavoriteColorItem">
+                            <Grid WidthRequest="30"
+                                  HeightRequest="30"
+                                  Margin="0">
+                                <!-- Der Ring belegt immer denselben Platz. -->
+                                <Border IsVisible="{Binding IsSelected}"
+                                        StrokeShape="RoundRectangle 15"
+                                        StrokeThickness="1"
+                                        Stroke="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                                        InputTransparent="True" />
+
+                                <Button WidthRequest="22"
+                                        HeightRequest="22"
+                                        MinimumWidthRequest="22"
+                                        MinimumHeightRequest="22"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center"
+                                        Padding="0"
+                                        CornerRadius="11"
+                                        BorderWidth="1"
+                                        BorderColor="#66808080"
+                                        BackgroundColor="{Binding Color}"
+                                        ToolTipProperties.Text="{Binding Hex}"
+                                        Clicked="OnFavoriteClicked" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,*">
+                <Button Grid.Column="0"
+                        Text="{x:Static res:AppResources.abbrechen}"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                        Clicked="OnCancelClicked" />
+                <Button Grid.Column="1"
+                        IsEnabled="{Binding IsHexValid}"
+                        Text="{x:Static res:AppResources.ok}"
+                        BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                        TextColor="{DynamicResource PrimaryDarkText}"
+                        Clicked="OnApplyClicked" />
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+</toolkit:Popup>

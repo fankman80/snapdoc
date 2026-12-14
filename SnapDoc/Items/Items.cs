@@ -471,3 +471,24 @@ public class RatioItem
     public required string Name { get; set; }
     public double Value { get; set; }
 }
+
+public sealed class FavoriteColorItem(Color color, string hex) : BindableObject
+{
+    public Color Color { get; } = color;
+    public string Hex { get; } = hex;
+
+    private bool _isSelected;
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+                return;
+
+            _isSelected = value;
+            OnPropertyChanged();
+        }
+    }
+}

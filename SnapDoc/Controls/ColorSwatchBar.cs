@@ -1,11 +1,15 @@
 #nullable disable
-using CommunityToolkit.Maui.Views;
 using SnapDoc.Resources.Languages;
+using CommunityToolkit.Maui.Extensions;
+using SnapDoc.Services;
+using SnapDoc.Views;
 
 namespace SnapDoc.Controls;
 
 public partial class ColorSwatchBar : ContentView
 {
+    private bool _isColorPickerOpen;
+
     public static readonly string[] Palette =
     [
         "#FFFFFF", "#000000", "#E53935", "#FB8C00", "#FDD835",
@@ -104,40 +108,9 @@ public partial class ColorSwatchBar : ContentView
             _row.Children.Add(swatch);
         }
 
-        // Eigener Farbwähler: rundes Symbol mit Toolkit-Picker darüber
-        var colorPicker = new ColorPicker
-        {
-            SupportsAlpha = true,
-            Title = AppResources.farbe_waehlen,
-            Opacity = 0.01,
-            InputTransparent = false,
-            HorizontalOptions = LayoutOptions.Fill,
-            VerticalOptions = LayoutOptions.Fill
-        };
-
-        // Auch nach einem Klick auf einen Palettenpunkt zeigt der Picker
-        // beim Öffnen die aktuelle Farbe der Leiste.
-        colorPicker.SetBinding(ColorPicker.SelectedColorProperty,
-            new Binding(nameof(SelectedColor), mode: BindingMode.OneWay, source: this)
-            {
-                TargetNullValue = Colors.Black
-            });
-
-        colorPicker.SelectedColorChanged += (_, _) =>
-        {
-            var color = colorPicker.SelectedColor;
-
-            // Änderungen aus dem Binding nicht nochmals als Benutzerauswahl melden.
-            if (color == null || Equals(color, SelectedColor ?? Colors.Black))
-                return;
-
-            SelectedColor = color;
-            ColorChanged?.Invoke(this, EventArgs.Empty);
-        };
-
         var icon = new Label
         {
-            Text = MaterialIcons.Palette, 
+            Text = MaterialIcons.Palette,
             Padding = 0,
             FontFamily = "MaterialOutlined",
             FontSize = 20,
@@ -147,13 +120,13 @@ public partial class ColorSwatchBar : ContentView
             InputTransparent = true
         };
 
-        var content = new Grid();
-        content.Children.Add(icon);
-        content.Children.Add(colorPicker);
+        _customSwatch = CreateSwatch(Color.FromArgb("#555555"), icon);
 
-        _customSwatch = CreateSwatch(Color.FromArgb("#555555"), content);
+        SemanticProperties.SetDescription(_customSwatch, AppResources.farbe_waehlen);
+        ToolTipProperties.SetText(_customSwatch, AppResources.farbe_waehlen);
+
+        AddTap(_customSwatch, OpenCustomPicker);
         _row.Children.Add(_customSwatch);
-
         UpdateSelection();
     }
 
@@ -233,4 +206,34 @@ public partial class ColorSwatchBar : ContentView
         Math.Abs(a.Red - b.Red) < 0.01f &&
         Math.Abs(a.Green - b.Green) < 0.01f &&
         Math.Abs(a.Blue - b.Blue) < 0.01f;
+
+    private async void OpenCustomPicker()
+    {
+        if (_isColorPickerOpen || Shell.Current is not { } shell)
+            return;
+
+        _isColorPickerOpen = true;
+
+        try
+        {
+            var current = SelectedColor ?? Colors.Black;
+            var popup = new PopupColorSelection(
+                current,
+                AppResources.farbe_waehlen,
+                showOpacity: true);
+
+            var result = await PopupTracker.RunAsync(() =>
+                shell.ShowPopupAsync<Color>(popup, Settings.PopupOptions));
+
+            if (result?.Result is not Color color || Equals(color, current))
+                return;
+
+            SelectedColor = color;
+            ColorChanged?.Invoke(this, EventArgs.Empty);
+        }
+        finally
+        {
+            _isColorPickerOpen = false;
+        }
+    }
 }

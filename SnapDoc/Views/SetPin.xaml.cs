@@ -18,7 +18,7 @@ public partial class SetPin : ContentPage, IQueryAttributable
     private string PinId;
     private CancellationTokenSource _imageLoadingCts;
     private ObservableCollection<FotoItem> fotos = [];
-
+    private bool _isPriorityColorPickerOpen;
     public ObservableCollection<FotoItem> Fotos
     {
         get => fotos;
@@ -79,8 +79,6 @@ public partial class SetPin : ContentPage, IQueryAttributable
         _imageLoadingCts?.Cancel();
         _imageLoadingCts?.Dispose();
         _imageLoadingCts = null;
-
-        Pin?.Dispose();
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -93,6 +91,16 @@ public partial class SetPin : ContentPage, IQueryAttributable
 
         if (SyncOps.TryGetLivePlan(PlanId, out var plan) && SyncOps.TryGetLivePin(plan, PinId, out var pinModel))
             Pin = new PinItem(pinModel);
+    }
+
+    protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
+    {
+        base.OnNavigatedFrom(args);
+
+        if (args.IsDestinationPageACommunityToolkitPopupPage())
+            return;
+
+        Pin?.Dispose();
     }
 
     private void FotoLoader()
@@ -575,28 +583,48 @@ public partial class SetPin : ContentPage, IQueryAttributable
         ApplyPriorityChange(PriorityService.Rename(oldKey, newKey));
     }
 
-    private void OnPriorityColorChanged(object sender, EventArgs e)
+    private async void OnColorPickerClicked(object sender, EventArgs e)
     {
-        if (Pin == null)
+        if (_isPriorityColorPickerOpen || Pin is not { } pin)
             return;
 
-        string key = Pin.PriorityKey;
-
+        var key = pin.PriorityKey;
         if (string.IsNullOrEmpty(key))
+        {
+            OnPriorityEditClicked(sender, e);
             return;
+        }
 
-        var color = PriorityColorPicker.SelectedColor;
+        var planId = PlanId;
+        var pinId = PinId;
+        _isPriorityColorPickerOpen = true;
 
-        if (color == null)
-            return;
+        try
+        {
+            var initial = Color.FromArgb(PriorityService.ColorOf(key) ?? PriorityService.DefaultColor).WithAlpha(1f);
+            var popup = new PopupColorSelection(initial, AppResources.farbe_waehlen, showOpacity: false);
+            var result = await this.ShowPopupAsync<Color>(popup, Settings.PopupOptions);
 
-        PriorityService.SetColor(key, color.ToArgbHex());
+            if (result?.Result is not Color selectedColor)
+                return;
 
-        SettingsService.Instance.SaveSettings();
+            if (PlanId != planId || PinId != pinId || Pin is not { } currentPin || currentPin.PriorityKey != key)
+                return;
 
-        Pin.RefreshPriorityColor();
+            var color = selectedColor.WithAlpha(1f);
+            if (Equals(color, initial))
+                return;
 
-        SaveManager.NotifyDataChanged();
+            var hex = color.ToArgbHex();
+            PriorityService.SetColor(key, hex);
+            SettingsService.Instance.SaveSettings();
+            currentPin.RefreshPriorityColor();
+            SaveManager.NotifyDataChanged();
+        }
+        finally
+        {
+            _isPriorityColorPickerOpen = false;
+        }
     }
 
     // =================================================================

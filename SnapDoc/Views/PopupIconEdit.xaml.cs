@@ -3,6 +3,7 @@ using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
 using SkiaSharp;
 using SkiaSharp.Views.Maui;
+using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
 using SnapDoc.Services.Cloud;
 using System.Collections.ObjectModel;
@@ -448,6 +449,15 @@ public partial class PopupIconEdit : Popup<string>, INotifyPropertyChanged
         }
 
         e.Handled = true;
+    }
+
+    private async void OnColorPickerClicked(object sender, EventArgs e)
+    {
+        var popup = new PopupColorSelection(SelectedColor ?? Colors.Black, AppResources.farbe_waehlen, showOpacity: false);
+        var result = await Shell.Current.ShowPopupAsync<Color>(popup, Settings.PopupOptions);
+
+        if (result?.Result is Color selectedColor)
+            SelectedColor = selectedColor;
     }
 
     private void UpdateAnchorFromTouch(SKPoint p, float pad, float imgW, float imgH)

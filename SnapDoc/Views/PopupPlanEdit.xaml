@@ -18,32 +18,47 @@
                 x:Name="desc_entry"
                 Placeholder="{x:Static res:AppResources.beschreibung}"/>
 
-            <HorizontalStackLayout>
-                <toolkit:ColorPicker
-                    SelectedColor="{Binding SelectedColor}"
-                    SupportsAlpha="True"
-                    Title="{x:Static res:AppResources.planfarbe}"/>
-                <Label Text="{x:Static res:AppResources.planfarbe}"
-                       VerticalOptions="Center" />
-            </HorizontalStackLayout>
-
             <controls:Switch x:Name="allow_export"
-                            LabelText="{x:Static res:AppResources.plan_exportieren}"
-                            HeightRequest="44"                             
-                            HorizontalOptions="Start"
-                            VerticalOptions="Center"
-                            BorderColorOff ="Transparent"
-                            KnobColorOn="White"
-                            KnobColorOff="White"
-                            SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                            SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
+                             LabelText="{x:Static res:AppResources.plan_exportieren}"
+                             HeightRequest="44"                             
+                             HorizontalOptions="Start"
+                             VerticalOptions="Center"
+                             BorderColorOff ="Transparent"
+                             KnobColorOn="White"
+                             KnobColorOff="White"
+                             SwitchColorOn="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                             SwitchColorOff="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
 
+            <Grid ColumnDefinitions="*,50,50">
+                <Label Grid.Column="0"
+                       Text="{x:Static res:AppResources.planfarbe}"
+                       VerticalOptions="Center" />
+                <Border Grid.Column="1"
+                        Grid.ColumnSpan="2"
+                        HeightRequest="44"
+                        Padding="0"
+                        StrokeShape="RoundRectangle 6"
+                        StrokeThickness="1"
+                        Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}">
+                    <Grid IsClippedToBounds="True">
+                        <Image Source="pattern.png"
+                                Aspect="Center"
+                                InputTransparent="True" />
+                        <Button BackgroundColor="{Binding SelectedColor}"
+                                BorderWidth="0"
+                                Padding="0"
+                                SemanticProperties.Description="{x:Static res:AppResources.planfarbe}"
+                                Clicked="OnColorPickerClicked" />
+                    </Grid>
+                </Border>
+            </Grid>  
+                
             <Grid ColumnDefinitions="*,50,50">
                 <controls:LocalizedLabel Grid.Column="0"
                                          VerticalTextAlignment="Center"
                                          ResourceKey="plan_drehung"
                                          Value="{Binding PlanRotate}"
-                                         ValueFormat="{}: {0}°"/>
+                                         ValueFormat="{}: {0}°"/>                
                 <Button Grid.Column="1"
                         Padding="0"
                         BackgroundColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"

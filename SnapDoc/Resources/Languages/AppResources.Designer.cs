@@ -376,6 +376,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Benutzerdefinierte Farben ähnelt.
+        /// </summary>
+        internal static string benutzerdefinierte_farben {
+            get {
+                return ResourceManager.GetString("benutzerdefinierte_farben", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Berechtigung fehlt ähnelt.
         /// </summary>
         internal static string berechtigung_fehlt {

@@ -1502,4 +1502,7 @@ Do you want to replace the existing template?</value>
   <data name="eine_datei_uebernehmen" xml:space="preserve">
     <value>Import 1 file</value>
   </data>
+  <data name="benutzerdefinierte_farben" xml:space="preserve">
+    <value>Custom colors</value>
+  </data>
 </root>
