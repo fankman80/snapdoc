@@ -265,8 +265,8 @@ public partial class SettingsService : ObservableObject
 
     [ObservableProperty, Persist] public partial List<string> ColorList { get; set; } =
     [
-        "#009900","#CAFE96","#000000","#7F00FF","#0365DD","#7FBFFF","#7D5F00","#DF7100","#FFBF00",
-        "#C565E3","#FABAFC","#79F3F3","#0032CC","#FF0000","#FFFF00","#DFDFDF"
+        "#FFFFFF", "#9E9E9E", "#000000", "#E53935", "#DF7100", "#FFBF00", "#CAFE96", "#009900", "#1BB0CE", "#7FBFFF",
+        "#0365DD", "#7F00FF", "#C565E3"
     ];
 
     // --- Drawing-Style Templates ---

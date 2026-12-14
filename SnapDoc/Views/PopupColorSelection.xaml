@@ -14,16 +14,7 @@
           x:DataType="views:PopupColorSelection">
         <VerticalStackLayout Spacing="12">
             <Label x:Name="TitleLabel" FontSize="16" FontAttributes="Bold" />
-            
-            <Border StrokeShape="RoundRectangle 6"
-                    StrokeThickness="0">
-                <Grid x:Name="Spectrum"
-                      HeightRequest="130"
-                      IsClippedToBounds="True">
-                    <GraphicsView x:Name="SpectrumPointer" />
-                </Grid>
-            </Border>
-
+            <GraphicsView x:Name="SpectrumPointer" ZIndex="1" />
             <Grid HeightRequest="32">
                 <Border HeightRequest="8"
                         VerticalOptions="Center"
@@ -59,13 +50,13 @@
 
             <HorizontalStackLayout Spacing="10">
                 <Border WidthRequest="80"
-                        HeightRequest="28"
-                        StrokeShape="RoundRectangle 7"
+                        HeightRequest="30"
+                        StrokeShape="RoundRectangle 4"
                         StrokeThickness="1">
                     <Grid IsClippedToBounds="True">
                         <Image Source="pattern.png"
-                                   Aspect="Center"
-                                   InputTransparent="True" />
+                               Aspect="Center"
+                               InputTransparent="True" />
                         <BoxView x:Name="PreviewSwatch" />
                     </Grid>
                 </Border>
@@ -82,8 +73,8 @@
                            Text="{x:Static res:AppResources.benutzerdefinierte_farben}"
                            VerticalOptions="Center" />
 
-                    <Button IsEnabled="{Binding CanAddFavorite}"
-                            Grid.Column="1"
+                    <Button Grid.Column="1"
+                            IsVisible="{Binding CanAddFavorite}"
                             Text="{x:Static local:MaterialIcons.Add}"
                             FontFamily="MaterialOutlined"
                             FontSize="26"
@@ -98,6 +89,23 @@
                             Background="Transparent"
                             TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
                             Clicked="OnAddFavoriteClicked" />
+
+                    <Button Grid.Column="1"
+                            IsVisible="{Binding CanRemoveFavorite}"
+                            Text="{x:Static local:MaterialIcons.Delete}"
+                            FontFamily="MaterialOutlined"
+                            FontSize="20"
+                            WidthRequest="28"
+                            HeightRequest="28"
+                            MinimumWidthRequest="28"
+                            MinimumHeightRequest="28"
+                            Padding="0"
+                            CornerRadius="6"
+                            BorderWidth="1"
+                            BorderColor="{AppThemeBinding Light={StaticResource CardStrokeLight}, Dark={StaticResource CardStrokeDark}}"
+                            Background="Transparent"
+                            TextColor="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                            Clicked="OnRemoveFavoriteClicked" />
                 </Grid>
 
                 <FlexLayout Direction="Row"

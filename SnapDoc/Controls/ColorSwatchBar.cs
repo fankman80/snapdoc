@@ -9,13 +9,8 @@ namespace SnapDoc.Controls;
 public partial class ColorSwatchBar : ContentView
 {
     private bool _isColorPickerOpen;
-
-    public static readonly string[] Palette =
-    [
-        "#FFFFFF", "#000000", "#E53935", "#FB8C00", "#FDD835",
-        "#43A047", "#1BB0CE", "#1E88E5", "#8E24AA", "#9E9E9E"
-    ];
-
+    private bool _isListeningForPaletteChanges;
+    private List<string> _builtPalette;
     public static readonly BindableProperty SelectedColorProperty = BindableProperty.Create(
         nameof(SelectedColor), typeof(Color), typeof(ColorSwatchBar), Colors.Black, BindingMode.TwoWay,
         propertyChanged: (b, _, _) => ((ColorSwatchBar)b).UpdateSelection());
@@ -74,9 +69,12 @@ public partial class ColorSwatchBar : ContentView
 
         Content = _scroll;
         Build();
+
+        Loaded += OnSwatchBarLoaded;
+        Unloaded += OnSwatchBarUnloaded;
     }
 
-    private void Build()
+    private void Build(bool scrollToSelection = true)
     {
         _row.Children.Clear();
         _swatches.Clear();
@@ -99,9 +97,27 @@ public partial class ColorSwatchBar : ContentView
             _row.Children.Add(_noneSwatch);
         }
 
-        foreach (var hex in Palette)
+        _builtPalette = SettingsService.Instance.ColorList;
+
+        foreach (var hex in _builtPalette)
         {
-            var color = Color.FromArgb(hex);
+            if (string.IsNullOrWhiteSpace(hex))
+                continue;
+
+            Color color;
+            try
+            {
+                color = Color.FromRgba(hex).WithAlpha(1f);
+            }
+            catch (FormatException)
+            {
+                continue;
+            }
+            catch (ArgumentException)
+            {
+                continue;
+            }
+
             var swatch = CreateSwatch(color);
             AddTap(swatch, () => Pick(color));
             _swatches.Add((swatch, color));
@@ -127,7 +143,7 @@ public partial class ColorSwatchBar : ContentView
 
         AddTap(_customSwatch, OpenCustomPicker);
         _row.Children.Add(_customSwatch);
-        UpdateSelection();
+        UpdateSelection(scrollToSelection);
     }
 
     private static Border CreateSwatch(Color color, View content = null) => new()
@@ -158,7 +174,7 @@ public partial class ColorSwatchBar : ContentView
         ColorChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void UpdateSelection()
+    private void UpdateSelection(bool scrollToSelection = true)
     {
         var c = SelectedColor ?? Colors.Black;
         bool isNone = c.Alpha <= 0.001f;
@@ -176,7 +192,8 @@ public partial class ColorSwatchBar : ContentView
 
         Mark(_customSwatch, !matched, selectedStrokeThickness: 2.5);
 
-        ScrollToSelected();
+        if (scrollToSelection && !_isColorPickerOpen)
+            ScrollToSelected();
     }
 
     private void ScrollToSelected()
@@ -188,12 +205,20 @@ public partial class ColorSwatchBar : ContentView
             ? _noneSwatch
             : _swatches.FirstOrDefault(s => SameRgb(s.Color, c)).Border;
 
-        if (target != null)
-            Dispatcher.Dispatch(async () =>
-                await _scroll.ScrollToAsync(target, ScrollToPosition.MakeVisible, false));
+        if (target == null)
+            return;
+
+        Dispatcher.Dispatch(async () =>
+        {
+            // Build() kann den Farbkreis inzwischen entfernt haben.
+            if (_scroll.Handler == null || !_row.Children.Contains(target))
+                return;
+
+            await _scroll.ScrollToAsync(target, ScrollToPosition.MakeVisible, false);
+        });
     }
 
-    private static void Mark(Border border, bool selected, double selectedStrokeThickness = 3)
+    private static void Mark(Border border, bool selected, double selectedStrokeThickness = 2)
     {
         if (border == null) return;
 
@@ -212,16 +237,14 @@ public partial class ColorSwatchBar : ContentView
         if (_isColorPickerOpen || Shell.Current is not { } shell)
             return;
 
+        var paletteBefore = SettingsService.Instance.ColorList;
+
         _isColorPickerOpen = true;
 
         try
         {
             var current = SelectedColor ?? Colors.Black;
-            var popup = new PopupColorSelection(
-                current,
-                AppResources.farbe_waehlen,
-                showOpacity: true);
-
+            var popup = new PopupColorSelection(current, AppResources.farbe_waehlen, showOpacity: true);
             var result = await PopupTracker.RunAsync(() =>
                 shell.ShowPopupAsync<Color>(popup, Settings.PopupOptions));
 
@@ -234,6 +257,53 @@ public partial class ColorSwatchBar : ContentView
         finally
         {
             _isColorPickerOpen = false;
+
+            if (!ReferenceEquals(paletteBefore, SettingsService.Instance.ColorList))
+                Build(scrollToSelection: false);
         }
+    }
+
+    private void OnSwatchBarLoaded(object sender, EventArgs e)
+    {
+        if (!_isListeningForPaletteChanges)
+        {
+            SettingsService.Instance.PropertyChanged += OnSettingsPropertyChanged;
+            _isListeningForPaletteChanges = true;
+        }
+
+        // Änderungen nachholen, die passiert sind, während die Leiste nicht geladen war.
+        RefreshPaletteIfChanged();
+    }
+
+    private void OnSwatchBarUnloaded(object sender, EventArgs e)
+    {
+        if (!_isListeningForPaletteChanges)
+            return;
+
+        _isListeningForPaletteChanges = false;
+        SettingsService.Instance.PropertyChanged -= OnSettingsPropertyChanged;
+    }
+
+    private void OnSettingsPropertyChanged(
+        object sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(SettingsService.ColorList))
+            return;
+
+        Dispatcher.Dispatch(() =>
+        {
+            if (_isListeningForPaletteChanges)
+                RefreshPaletteIfChanged();
+        });
+    }
+
+    private void RefreshPaletteIfChanged()
+    {
+        // Beim eigenen Picker übernimmt der bestehende finally-Block den Neuaufbau.
+        if (_isColorPickerOpen ||
+            ReferenceEquals(_builtPalette, SettingsService.Instance.ColorList))
+            return;
+
+        Build(scrollToSelection: false);
     }
 }

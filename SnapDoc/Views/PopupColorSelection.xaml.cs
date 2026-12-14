@@ -15,7 +15,6 @@ public sealed partial class PopupColorSelection : Popup<Color>
     private Color _working;
     private double _hue, _saturation, _value;
     private bool _updating, _closing;
-
     private string _hexText = string.Empty;
     public string HexText
     {
@@ -44,6 +43,7 @@ public sealed partial class PopupColorSelection : Popup<Color>
         OnPropertyChanged(nameof(HexText));
         OnPropertyChanged(nameof(IsHexValid));
         OnPropertyChanged(nameof(CanAddFavorite));
+        OnPropertyChanged(nameof(CanRemoveFavorite));
         return true;
     }
 
@@ -57,7 +57,7 @@ public sealed partial class PopupColorSelection : Popup<Color>
         return digits.Length == 6 && digits.All(Uri.IsHexDigit);
     }
     public bool CanAddFavorite => IsHexValid && !ContainsFavorite(RgbHex(_working));
-
+    public bool CanRemoveFavorite => IsHexValid && ContainsFavorite(RgbHex(_working));
 
     public PopupColorSelection(Color initialColor, string title, bool showOpacity = false)
     {
@@ -66,11 +66,12 @@ public sealed partial class PopupColorSelection : Popup<Color>
         _showOpacity = showOpacity;
         InitializeComponent();
 
+        var inset = SpectrumMarker.Inset;
+        SpectrumPointer.Margin = new Thickness(-inset);
         var display = DeviceDisplay.Current.MainDisplayInfo;
-        if (display.Density > 0)
-        {
-            Spectrum.HeightRequest = Math.Clamp(display.Height / display.Density - 420, 72, 130);
-        }
+        var fieldHeight = display.Density > 0 ? Math.Clamp(display.Height / display.Density - 420, 72, 130) : 130;
+
+        SpectrumPointer.HeightRequest = fieldHeight + 2 * inset;
 
         TitleLabel.Text = title;
         OpacityPanel.IsVisible = showOpacity;
@@ -131,14 +132,22 @@ public sealed partial class PopupColorSelection : Popup<Color>
 
     private void OnSpectrumInteraction(object? sender, TouchEventArgs e)
     {
-        if (e.Touches.Length == 0 || SpectrumPointer.Width <= 0 || SpectrumPointer.Height <= 0)
+        if (e.Touches.Length == 0)
+            return;
+
+        float inset = SpectrumMarker.Inset;
+        double width = SpectrumPointer.Width - 2 * inset;
+        double height = SpectrumPointer.Height - 2 * inset;
+
+        if (width <= 0 || height <= 0)
             return;
 
         var point = e.Touches[0];
-        _saturation = Math.Clamp(point.X / SpectrumPointer.Width, 0, 1);
-        _value = 1 - Math.Clamp(point.Y / SpectrumPointer.Height, 0, 1);
+        _saturation = Math.Clamp((point.X - inset) / width, 0, 1);
+        _value = 1 - Math.Clamp((point.Y - inset) / height, 0, 1);
+
         _working = FromHsv(_hue, _saturation, _value, _working.Alpha);
-        RenderPreview();
+        RenderPreview(updateHexText: true);
     }
 
     private void RenderPreview(bool updateHexText = true)
@@ -165,6 +174,7 @@ public sealed partial class PopupColorSelection : Popup<Color>
                 item.Hex, hex, StringComparison.OrdinalIgnoreCase);
 
         OnPropertyChanged(nameof(CanAddFavorite));
+        OnPropertyChanged(nameof(CanRemoveFavorite));
     }
 
     private void LoadFavorites()
@@ -204,6 +214,49 @@ public sealed partial class PopupColorSelection : Popup<Color>
 
         AddFavoriteSwatch(color);
         SyncSelection();
+    }
+
+    private void OnRemoveFavoriteClicked(object? sender, EventArgs e)
+    {
+        if (!CanRemoveFavorite)
+            return;
+
+        var hex = RgbHex(_working);
+        var item = FavoriteColors.FirstOrDefault(item =>
+            string.Equals(item.Hex, hex, StringComparison.OrdinalIgnoreCase));
+
+        if (item is null)
+            return;
+
+        var settings = SettingsService.Instance;
+        settings.ColorList = [.. settings.ColorList.Where(value =>
+        !MatchesFavoriteRgb(value, hex))];
+        settings.SaveSettings();
+
+        FavoriteColors.Remove(item);
+        SyncSelection();
+    }
+
+    private static bool MatchesFavoriteRgb(string? value, string hex)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return false;
+
+        try
+        {
+            return string.Equals(
+                RgbHex(Color.FromRgba(value)),
+                hex,
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 
     private async void OnCancelClicked(object? sender, EventArgs e) => await FinishAsync(null);
@@ -258,22 +311,26 @@ public sealed partial class PopupColorSelection : Popup<Color>
         }
 
         public float Saturation, Value;
-
+        public const float Inset = 14f;
         public void Draw(ICanvas canvas, RectF bounds)
         {
-            if (bounds.Width < 18 || bounds.Height < 18)
+            var field = new RectF(
+                bounds.X + Inset,
+                bounds.Y + Inset,
+                bounds.Width - 2 * Inset,
+                bounds.Height - 2 * Inset);
+
+            if (field.Width < 4 || field.Height < 4)
                 return;
 
-            // Horizontal: Weiss → voller Farbton.
-            canvas.SetFillPaint(_saturationPaint, bounds);
-            canvas.FillRoundedRectangle(bounds, 10);
+            canvas.SetFillPaint(_saturationPaint, field);
+            canvas.FillRoundedRectangle(field, 6);
 
-            // Vertikal: oben unverändert, unten Schwarz.
-            canvas.SetFillPaint(_valuePaint, bounds);
-            canvas.FillRoundedRectangle(bounds, 10);
+            canvas.SetFillPaint(_valuePaint, field);
+            canvas.FillRoundedRectangle(field, 6);
 
-            float x = bounds.Left + Math.Clamp(Saturation, 0f, 1f) * bounds.Width;
-            float y = bounds.Top + (1f - Math.Clamp(Value, 0f, 1f)) * bounds.Height;
+            float x = field.Left + Math.Clamp(Saturation, 0f, 1f) * field.Width;
+            float y = field.Top + (1f - Math.Clamp(Value, 0f, 1f)) * field.Height;
 
             canvas.StrokeColor = Colors.Black;
             canvas.StrokeSize = 3;
