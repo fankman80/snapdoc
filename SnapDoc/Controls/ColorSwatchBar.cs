@@ -42,19 +42,21 @@ public partial class ColorSwatchBar : ContentView
 
     private readonly ScrollView _scroll;
     private readonly HorizontalStackLayout _row;
-    private readonly List<(Border Border, Color Color)> _swatches = [];
-    private Border _noneSwatch;
-    private Border _customSwatch;
+    private sealed record Swatch(Grid Host, Border Ring);
+    private const double DotSize = 30;
+    private const double RingSize = 41;
+    private readonly List<(Swatch Swatch, Color Color)> _swatches = [];
+    private Swatch _noneSwatch;
+    private Swatch _customSwatch;
 
     public ColorSwatchBar()
     {
         _row = new HorizontalStackLayout
         {
-            Spacing = 10,
-            // 20 = seitlicher Abstand des BottomSheets, 6 oben/unten für die Vergrösserung (Scale 1.12)
+            Spacing = 0,
             Padding = DeviceInfo.Platform == DevicePlatform.WinUI
-                ? new Thickness(20, 6, 20, 16)   // Platz für den Scrollbalken
-                : new Thickness(20, 6)
+                ? new Thickness(20, 2, 20, 16) // Platz für den Scrollbalken
+                : new Thickness(20, 2)
         };
 
         _scroll = new ScrollView
@@ -92,9 +94,10 @@ public partial class ColorSwatchBar : ContentView
                 HorizontalOptions = LayoutOptions.Center,
                 VerticalOptions = LayoutOptions.Center
             };
+
             _noneSwatch = CreateSwatch(Colors.White, slash);
-            AddTap(_noneSwatch, () => Pick(null));
-            _row.Children.Add(_noneSwatch);
+            AddTap(_noneSwatch.Host, () => Pick(null));
+            _row.Children.Add(_noneSwatch.Host);
         }
 
         _builtPalette = SettingsService.Instance.ColorList;
@@ -119,9 +122,9 @@ public partial class ColorSwatchBar : ContentView
             }
 
             var swatch = CreateSwatch(color);
-            AddTap(swatch, () => Pick(color));
+            AddTap(swatch.Host, () => Pick(color));
             _swatches.Add((swatch, color));
-            _row.Children.Add(swatch);
+            _row.Children.Add(swatch.Host);
         }
 
         var icon = new Label
@@ -137,26 +140,50 @@ public partial class ColorSwatchBar : ContentView
         };
 
         _customSwatch = CreateSwatch(Color.FromArgb("#555555"), icon);
+        SemanticProperties.SetDescription(_customSwatch.Host, AppResources.farbe_waehlen);
+        ToolTipProperties.SetText(_customSwatch.Host, AppResources.farbe_waehlen);
+        AddTap(_customSwatch.Host, OpenCustomPicker);
+        _row.Children.Add(_customSwatch.Host);
 
-        SemanticProperties.SetDescription(_customSwatch, AppResources.farbe_waehlen);
-        ToolTipProperties.SetText(_customSwatch, AppResources.farbe_waehlen);
-
-        AddTap(_customSwatch, OpenCustomPicker);
-        _row.Children.Add(_customSwatch);
         UpdateSelection(scrollToSelection);
     }
 
-    private static Border CreateSwatch(Color color, View content = null) => new()
+    private static Swatch CreateSwatch(Color color, View content = null)
     {
-        WidthRequest = 32,
-        HeightRequest = 32,
-        Padding = 0,
-        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 16 },
-        StrokeThickness = 1.5,
-        Stroke = Color.FromArgb("#55FFFFFF"),
-        BackgroundColor = color,
-        Content = content
-    };
+        var ring = new Border
+        {
+            WidthRequest = RingSize,
+            HeightRequest = RingSize,
+            Padding = 0,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = RingSize / 2 },
+            StrokeThickness = 1.5,
+            BackgroundColor = Colors.Transparent,
+            IsVisible = false,
+            InputTransparent = true
+        };
+
+        ring.SetDynamicResource(Border.StrokeProperty, "Primary");
+
+        var dot = new Border
+        {
+            WidthRequest = DotSize,
+            HeightRequest = DotSize,
+            Padding = 0,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = DotSize / 2 },
+            StrokeThickness = 1,
+            Stroke = Color.FromArgb("#55FFFFFF"),
+            BackgroundColor = color,
+            Content = content
+        };
+
+        var host = new Grid { WidthRequest = RingSize, HeightRequest = RingSize };
+        host.Children.Add(ring);
+        host.Children.Add(dot);
+
+        return new Swatch(host, ring);
+    }
 
     private static void AddTap(View view, Action action)
     {
@@ -180,17 +207,17 @@ public partial class ColorSwatchBar : ContentView
         bool isNone = c.Alpha <= 0.001f;
         bool matched = isNone && _noneSwatch != null;
 
-        foreach (var (border, color) in _swatches)
+        foreach (var (swatch, color) in _swatches)
         {
             bool sel = !isNone && SameRgb(color, c);
             matched |= sel;
-            Mark(border, sel);
+            Mark(swatch, sel);
         }
 
         if (_noneSwatch != null)
             Mark(_noneSwatch, isNone);
 
-        Mark(_customSwatch, !matched, selectedStrokeThickness: 2.5);
+        Mark(_customSwatch, !matched);
 
         if (scrollToSelection && !_isColorPickerOpen)
             ScrollToSelected();
@@ -201,30 +228,26 @@ public partial class ColorSwatchBar : ContentView
         if (_scroll?.Handler == null) return;   // vor dem ersten Layout nichts tun
 
         var c = SelectedColor ?? Colors.Black;
-        Border target = c.Alpha <= 0.001f && _noneSwatch != null
+        Swatch target = c.Alpha <= 0.001f && _noneSwatch != null
             ? _noneSwatch
-            : _swatches.FirstOrDefault(s => SameRgb(s.Color, c)).Border;
+            : _swatches.FirstOrDefault(s => SameRgb(s.Color, c)).Swatch;
 
         if (target == null)
             return;
 
         Dispatcher.Dispatch(async () =>
         {
-            // Build() kann den Farbkreis inzwischen entfernt haben.
-            if (_scroll.Handler == null || !_row.Children.Contains(target))
+            if (_scroll.Handler == null || !_row.Children.Contains(target.Host))
                 return;
 
-            await _scroll.ScrollToAsync(target, ScrollToPosition.MakeVisible, false);
+            await _scroll.ScrollToAsync(target.Host, ScrollToPosition.MakeVisible, false);
         });
     }
 
-    private static void Mark(Border border, bool selected, double selectedStrokeThickness = 2)
+    private static void Mark(Swatch swatch, bool selected)
     {
-        if (border == null) return;
-
-        border.Stroke = selected ? Accent : Color.FromArgb("#55FFFFFF");
-        border.StrokeThickness = selected ? selectedStrokeThickness : 1.5;
-        border.Scale = selected ? 1.12 : 1.0;
+        if (swatch == null) return;
+        swatch.Ring.IsVisible = selected;
     }
 
     private static bool SameRgb(Color a, Color b) =>
