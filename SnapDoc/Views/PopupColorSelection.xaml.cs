@@ -156,7 +156,7 @@ public sealed partial class PopupColorSelection : Popup<Color>
         _marker.Value = (float)_value;
         SpectrumPointer.Invalidate();
 
-        PreviewSwatch.Color = _working;
+        PreviewSwatch.BackgroundColor = _working;
 
         if (updateHexText)
             SetHexText(RgbHex(_working));
