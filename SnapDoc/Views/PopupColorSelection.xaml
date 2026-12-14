@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <toolkit:Popup xmlns:graphics="clr-namespace:Microsoft.Maui.Graphics;assembly=Microsoft.Maui.Graphics"
+               xmlns:views="clr-namespace:SnapDoc.Views"               
                xmlns:res="clr-namespace:SnapDoc.Resources.Languages"
-               xmlns:views="clr-namespace:SnapDoc.Views"
                xmlns:local="clr-namespace:SnapDoc"
                BackgroundColor="{AppThemeBinding Light={DynamicResource PrimaryBackground}, Dark={DynamicResource PrimaryBackgroundDark}}"
-               x:Class="SnapDoc.Views.PopupColorSelection"
-               Padding="16"
+               HorizontalOptions="Center"
+               x:Name="PopupRoot"
                x:TypeArguments="graphics:Color"
-               x:Name="PopupRoot">
+               x:Class="SnapDoc.Views.PopupColorSelection">
 
     <Grid WidthRequest="320"
           BindingContext="{x:Reference PopupRoot}"
           x:DataType="views:PopupColorSelection">
         <VerticalStackLayout Spacing="12">
-            <Label x:Name="TitleLabel" FontSize="16" FontAttributes="Bold" />
+            <Label x:Name="TitleLabel" FontAttributes="Bold" />
             <GraphicsView x:Name="SpectrumPointer" ZIndex="1" />
             <Grid HeightRequest="32">
                 <Border HeightRequest="8"
@@ -48,7 +48,7 @@
                 <Slider x:Name="OpacitySlider" Minimum="0" Maximum="1"/>
             </VerticalStackLayout>
 
-            <HorizontalStackLayout Spacing="10">
+            <HorizontalStackLayout Spacing="0">
                 <Border WidthRequest="80"
                         HeightRequest="30"
                         StrokeShape="RoundRectangle 4"
@@ -61,10 +61,17 @@
                     </Grid>
                 </Border>
                 <local:BorderlessEntry Text="{Binding HexText, Mode=TwoWay}"
+                                       HorizontalTextAlignment="Center"
                                        Placeholder="#RRGGBB"
+                                       Margin="10,0,0,0"
                                        BackgroundColor="Transparent"
-                                       WidthRequest="120"
                                        VerticalOptions="Center" />
+                <Label Text="{x:Static local:MaterialIcons.Edit}"
+                       HorizontalTextAlignment="Start"
+                       HorizontalOptions="Start"
+                       VerticalOptions="Center"
+                       FontFamily="MaterialOutlined"
+                       FontSize="20"/>
             </HorizontalStackLayout>
 
             <VerticalStackLayout Spacing="4">
