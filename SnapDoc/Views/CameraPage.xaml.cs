@@ -2,7 +2,6 @@ using CommunityToolkit.Maui.Core;
 using Microsoft.Maui.Layouts;
 using SkiaSharp;
 using SnapDoc.Services;
-using System.Diagnostics;
 
 namespace SnapDoc.Views;
 
@@ -18,6 +17,12 @@ public partial class CameraPage : ContentPage
     ];
 
     private const double RatioTolerance = 0.05;
+
+#if ANDROID
+    // Android: Vorschau und Foto kommen immer aus einem 16:9-Bild und werden
+    // beide mittig auf das gewählte Format beschnitten (Sucher = Foto).
+    private const double AndroidCaptureRatio = 16.0 / 9.0;
+#endif
 
     private string? _tempFilePath = string.Empty;
     private double _userSelectedRatio = 4.0 / 3.0;
@@ -40,6 +45,11 @@ public partial class CameraPage : ContentPage
         InitializeComponent();
         previewArea.SizeChanged += (_, _) => UpdateCameraLayout();
         cameraView.ErrorOccurred += OnCameraErrorOccurred;
+
+#if ANDROID
+        // Vorschau füllend darstellen (mittig beschnitten) statt eingepasst mit schwarzen Rändern
+        cameraView.HandlerChanged += (_, _) => ApplyPreviewFill();
+#endif
     }
 
     // ------------------------------------------------------------------
@@ -59,9 +69,8 @@ public partial class CameraPage : ContentPage
             await InitializeCameraAsync();
         }
         catch (OperationCanceledException) { }
-        catch (Exception ex)
+        catch (Exception)
         {
-            Debug.WriteLine($"Init-Fehler: {ex.GetType().Name}: {ex.Message}");
             await ShowCameraUnavailableAsync();
         }
     }
@@ -126,9 +135,12 @@ public partial class CameraPage : ContentPage
 
         UpdateCameraLayout();
         PopulateRatioButtons(camera);
-
         ApplyZoomRange(camera);
         ApplyTorch();
+
+#if ANDROID
+        Dispatcher.Dispatch(ApplyPreviewFill);
+#endif
     }
 
     private async Task StartPreviewAsync()
@@ -139,28 +151,51 @@ public partial class CameraPage : ContentPage
             await cameraView.StartCameraPreview(cts.Token);
         }
         catch (OperationCanceledException) { }
-        catch (InvalidOperationException ex)
-        {
-            Debug.WriteLine($"StartCameraPreview: {ex.Message}");
-        }
+        catch (InvalidOperationException){ }
     }
 
     private void OnCameraErrorOccurred(object? sender, ErrorOccurredEventArgs e)
     {
-        Debug.WriteLine($"Kamera-Fehler: {e.Exception.GetType().Name}: {e.Exception.Message}");
         MainThread.BeginInvokeOnMainThread(async () => await ShowCameraUnavailableAsync());
     }
 
     private async Task ShowCameraUnavailableAsync()
     {
-        if (_isErrorShown) return;
+        if (_isErrorShown)
+            return;
         _isErrorShown = true;
 
-        await DisplayAlertAsync("Kamera nicht verfügbar",
-            "Die Kamera konnte nicht gestartet werden. Bitte prüfe, ob sie aktiviert ist und nicht von einer anderen App verwendet wird.",
-            "OK");
         await Shell.Current.GoToAsync("..");
     }
+
+    // ------------------------------------------------------------------
+    // Android: Vorschau füllend darstellen
+    // ------------------------------------------------------------------
+
+#if ANDROID
+    private void ApplyPreviewFill()
+    {
+        var root = cameraView.Handler?.PlatformView as Android.Views.View;
+        var previewView = FindPreviewView(root);
+        previewView?.SetScaleType(AndroidX.Camera.View.PreviewView.ScaleType.FillCenter!);
+    }
+
+    private static AndroidX.Camera.View.PreviewView? FindPreviewView(Android.Views.View? view)
+    {
+        if (view is AndroidX.Camera.View.PreviewView pv)
+            return pv;
+
+        if (view is Android.Views.ViewGroup group)
+        {
+            for (int i = 0; i < group.ChildCount; i++)
+            {
+                if (FindPreviewView(group.GetChildAt(i)) is { } found)
+                    return found;
+            }
+        }
+        return null;
+    }
+#endif
 
     // ------------------------------------------------------------------
     // Geraeteausrichtung
@@ -179,10 +214,7 @@ public partial class CameraPage : ContentPage
             if (!Accelerometer.Default.IsMonitoring)
                 Accelerometer.Default.Start(SensorSpeed.UI);
         }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Accelerometer-Start fehlgeschlagen: {ex.Message}");
-        }
+        catch (Exception) { }
     }
 
     private void StopOrientationTracking()
@@ -193,10 +225,7 @@ public partial class CameraPage : ContentPage
             if (Accelerometer.Default.IsMonitoring)
                 Accelerometer.Default.Stop();
         }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Accelerometer-Stop fehlgeschlagen: {ex.Message}");
-        }
+        catch (Exception) { }
     }
 
     private void OnAccelerometerReadingChanged(object? sender, AccelerometerChangedEventArgs e)
@@ -251,8 +280,7 @@ public partial class CameraPage : ContentPage
     // Aufloesung / Seitenverhaeltnis
     // ------------------------------------------------------------------
 
-    private static double NormalizeRatio(double w, double h)
-        => Math.Max(w, h) / Math.Min(w, h);
+    private static double NormalizeRatio(double w, double h) => Math.Max(w, h) / Math.Min(w, h);
 
     private static IEnumerable<Size> ValidResolutions(CameraInfo camera) => camera.SupportedResolutions?.Where(r => r.Width > 0 && r.Height > 0) ?? [];
 
@@ -262,9 +290,8 @@ public partial class CameraPage : ContentPage
         if (valid.Count == 0) return 4.0 / 3.0;
 
 #if ANDROID
-        const double previewRatio = 16.0 / 9.0;
-        if (valid.Any(r => Math.Abs(NormalizeRatio(r.Width, r.Height) - previewRatio) < RatioTolerance))
-            return previewRatio;
+        if (valid.Any(r => Math.Abs(NormalizeRatio(r.Width, r.Height) - AndroidCaptureRatio) < RatioTolerance))
+            return AndroidCaptureRatio;
 #endif
 
         var largest = valid.OrderByDescending(r => r.Width * r.Height).First();
@@ -284,10 +311,24 @@ public partial class CameraPage : ContentPage
         return _userSelectedRatio < 1.0 ? 1.0 / _userSelectedRatio : _userSelectedRatio;
     }
 
+    /// <summary>
+    /// Android: immer die grösste 16:9-Auflösung, damit Foto und Vorschau dieselbe
+    /// Bildfläche haben; das Zielformat entsteht durch mittigen Zuschnitt.
+    /// Andere Plattformen: grösste Auflösung mit passendem Verhältnis, sonst die grösste.
+    /// </summary>
     private Size SelectResolution(CameraInfo camera, double userRatio)
     {
         var valid = ValidResolutions(camera).ToList();
         if (valid.Count == 0) return new Size(1920, 1080);
+
+#if ANDROID
+        var wide = valid
+            .Where(r => Math.Abs(NormalizeRatio(r.Width, r.Height) - AndroidCaptureRatio) < RatioTolerance)
+            .OrderByDescending(r => r.Width * r.Height)
+            .FirstOrDefault();
+        if (wide.Width > 0)
+            return wide;
+#endif
 
         double target = userRatio == -1.0
             ? ((Width > 0 && Height > 0) ? NormalizeRatio(Width, Height) : 4.0 / 3.0)
@@ -314,7 +355,8 @@ public partial class CameraPage : ContentPage
     {
         double width = previewArea.Width;
         double height = previewArea.Height;
-        if (width <= 0 || height <= 0) return;
+        if (width <= 0 || height <= 0)
+            return;
 
         bool isPortrait = height > width;
         double userRatio = ResolveUserRatio();
@@ -346,16 +388,31 @@ public partial class CameraPage : ContentPage
         });
     }
 
+    /// <summary>
+    /// Android: Da jedes Format aus dem 16:9-Bild zugeschnitten wird, sind alle Formate
+    /// bis 16:9 möglich - auch wenn die Kamera keine passende native Auflösung hat.
+    /// Andere Plattformen: nur Formate mit passender Kamera-Auflösung.
+    /// </summary>
     private void PopulateRatioButtons(CameraInfo camera)
     {
         var ratios = ValidResolutions(camera)
             .Select(r => NormalizeRatio(r.Width, r.Height))
             .ToList();
 
+#if ANDROID
+        bool hasWide = ratios.Any(r => Math.Abs(r - AndroidCaptureRatio) < RatioTolerance);
+        var available = NominalRatios
+            .Where(n => hasWide
+                ? n.Value <= AndroidCaptureRatio + RatioTolerance
+                : ratios.Any(r => Math.Abs(r - n.Value) < RatioTolerance))
+            .Select(n => new CameraRatio { Name = n.Name, Value = n.Value })
+            .ToList();
+#else
         var available = NominalRatios
             .Where(n => ratios.Any(r => Math.Abs(r - n.Value) < RatioTolerance))
             .Select(n => new CameraRatio { Name = n.Name, Value = n.Value })
             .ToList();
+#endif
 
         if (available.Count > 0 &&
             !available.Any(r => Math.Abs(r.Value - _userSelectedRatio) < RatioTolerance))
@@ -465,18 +522,16 @@ public partial class CameraPage : ContentPage
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             using var stream = await cameraView.CaptureImage(cts.Token).WaitAsync(cts.Token);
 
+            // Auf Android ist GetCaptureRatio() 16:9 -> NormalizeImage schneidet mittig
+            // auf das gewählte Format zu, genau wie FillCenter den Sucher beschneidet.
             _tempFilePath = await SavePhotoToCache(stream, ResolveUserRatio(), GetCaptureRatio(), captureRotation);
             ShowCapturedImage(_tempFilePath!, captureRotation);
             ToggleUI(isPreview: true);
             cameraView.StopCameraPreview();
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) { }
+        catch (Exception)
         {
-            Debug.WriteLine("Aufnahme abgebrochen (Timeout oder Seite verlassen).");
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Capture error: {ex.GetType().Name}: {ex.Message}");
             await RestartPreview();
         }
         finally
@@ -544,7 +599,11 @@ public partial class CameraPage : ContentPage
                     changed = true;
                 }
 
-                if (Math.Abs(captureRatio - targetRatio) > RatioTolerance)
+                // Zuschnitt anhand des tatsächlichen Bildes prüfen (nicht nur der
+                // angeforderten Auflösung), falls die Kamera ein anderes Format liefert.
+                double actualRatio = NormalizeRatio(bitmap.Width, bitmap.Height);
+                if (Math.Abs(captureRatio - targetRatio) > RatioTolerance ||
+                    Math.Abs(actualRatio - targetRatio) > RatioTolerance)
                 {
                     var cropped = CropToRatio(bitmap, targetRatio);
                     if (cropped != null)
@@ -566,10 +625,7 @@ public partial class CameraPage : ContentPage
                 bitmap.Dispose();
             }
         }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"NormalizeImage failed: {ex.Message}");
-        }
+        catch (Exception) { }
     }
 
     private static void Replace(ref SKBitmap current, SKBitmap next)
@@ -767,7 +823,11 @@ public partial class CameraPage : ContentPage
 
         if (cameraView.SelectedCamera is { } cam)
         {
-            cameraView.ImageCaptureResolution = SelectResolution(cam, val);
+            // Auf Android bleibt die Auflösung 16:9 -> kein Neustart der Vorschau nötig
+            var resolution = SelectResolution(cam, val);
+            if (cameraView.ImageCaptureResolution != resolution)
+                cameraView.ImageCaptureResolution = resolution;
+
             UpdateCameraLayout();
         }
     }
