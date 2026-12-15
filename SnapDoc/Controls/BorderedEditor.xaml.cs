@@ -6,6 +6,7 @@ namespace SnapDoc.Controls;
 public partial class BorderedEditor : ContentView
 {
     public event EventHandler<TextChangedEventArgs>? TextChanged;
+
     public static readonly BindableProperty TextProperty = BindableProperty.Create(nameof(Text), typeof(string), typeof(BorderedEditor), defaultBindingMode: BindingMode.TwoWay, propertyChanged: OnTextChanged);
     public static readonly BindableProperty PlaceholderProperty = BindableProperty.Create(nameof(Placeholder), typeof(string), typeof(BorderedEditor), string.Empty);
     public static readonly BindableProperty PlaceholderColorProperty = BindableProperty.Create(nameof(PlaceholderColor), typeof(Color), typeof(BorderedEditor), Colors.Gray, propertyChanged: OnVisualPropertyChanged);
@@ -43,15 +44,17 @@ public partial class BorderedEditor : ContentView
         this.Loaded += (s, e) =>
         {
             Application.Current?.RequestedThemeChanged += OnThemeChanged;
-
             UpdateFloatingLabelState(animate: false);
             BorderCanvas?.InvalidateSurface();
+#if WINDOWS
+            // Nochmals setzen, falls MAUI den ManipulationMode beim Anhängen der Gesten überschrieben hat
+            ApplyWindowsManipulationMode();
+#endif
         };
 
         this.Unloaded += (s, e) =>
         {
             Application.Current?.RequestedThemeChanged -= OnThemeChanged;
-
             FloatingLabel.CancelAnimations();
         };
 
@@ -60,11 +63,13 @@ public partial class BorderedEditor : ContentView
             UpdateFloatingLabelState(animate: false);
             BorderCanvas?.InvalidateSurface();
         };
+
+        ResizeHandle.HandlerChanging += OnResizeHandleHandlerChanging;
+        ResizeHandle.HandlerChanged += OnResizeHandleHandlerChanged;
     }
 
     private void OnThemeChanged(object? sender, AppThemeChangedEventArgs e)
     {
-        // Dispatch: AppThemeBindings werden erst nach dem Event aktualisiert
         Dispatcher.Dispatch(() =>
         {
             UpdateFloatingLabelState(animate: false);
@@ -94,10 +99,8 @@ public partial class BorderedEditor : ContentView
     {
         var info = e.Info;
         var canvas = e.Surface.Canvas;
-
         canvas.Clear();
 
-        // Aktuellen Zustand auslesen
         bool isFocused = InnerEditor.IsFocused;
         bool hasText = !string.IsNullOrEmpty(InnerEditor.Text);
         bool shouldFloat = isFocused || hasText;
@@ -113,7 +116,6 @@ public partial class BorderedEditor : ContentView
         float w = info.Width;
         float h = info.Height;
 
-        // Hintergrund NUR innerhalb der Umrandung
         using (var backgroundPaint = new SKPaint
         {
             Style = SKPaintStyle.Fill,
@@ -125,7 +127,6 @@ public partial class BorderedEditor : ContentView
                 new SKRect(hs, hs, w - hs, h - hs),
                 cornerRadius,
                 cornerRadius);
-
             canvas.DrawRoundRect(backgroundRect, backgroundPaint);
         }
 
@@ -149,25 +150,19 @@ public partial class BorderedEditor : ContentView
 
             float dipGapStart = 10f - 2f;
             float dipGapEnd = 10f + (float)(actualLabelWidth * 0.8) + 2f;
-
             float gapStart = dipGapStart * scale;
             float gapEnd = dipGapEnd * scale;
 
             pathBuilder.MoveTo(r + hs, hs);
             pathBuilder.LineTo(gapStart, hs);
-
             pathBuilder.MoveTo(gapEnd, hs);
             pathBuilder.LineTo(w - r - hs, hs);
-
             pathBuilder.ArcTo(new SKRect(w - 2 * r - hs, hs, w - hs, 2 * r + hs), 270, 90, false);
             pathBuilder.LineTo(w - hs, h - r - hs);
-
             pathBuilder.ArcTo(new SKRect(w - 2 * r - hs, h - 2 * r - hs, w - hs, h - hs), 0, 90, false);
             pathBuilder.LineTo(r + hs, h - hs);
-
             pathBuilder.ArcTo(new SKRect(hs, h - 2 * r - hs, 2 * r + hs, h - hs), 90, 90, false);
             pathBuilder.LineTo(hs, r + hs);
-
             pathBuilder.ArcTo(new SKRect(hs, hs, 2 * r + hs, 2 * r + hs), 180, 90, false);
         }
         else
@@ -291,7 +286,6 @@ public partial class BorderedEditor : ContentView
     protected override void OnBindingContextChanged()
     {
         base.OnBindingContextChanged();
-
         UpdateFloatingLabelState(animate: false);
         BorderCanvas?.InvalidateSurface();
     }
@@ -299,13 +293,20 @@ public partial class BorderedEditor : ContentView
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
-
         Dispatcher.Dispatch(() =>
         {
             UpdateFloatingLabelState(animate: false);
             BorderCanvas?.InvalidateSurface();
         });
     }
+
+    private void OnFrameTapped(object? sender, TappedEventArgs e)
+    {
+        if (!InnerEditor.IsFocused)
+            InnerEditor.Focus();
+    }
+
+    // ───────────────────────── Grösse ändern ─────────────────────────
 
     private double _resizeStartHeight;
     private double _baseMinimumHeight = double.NaN;
@@ -315,26 +316,152 @@ public partial class BorderedEditor : ContentView
         switch (e.StatusType)
         {
             case GestureStatus.Started:
-                // Beim ersten Ziehen die in XAML gesetzte Mindesthöhe merken (Standard ist -1)
                 if (double.IsNaN(_baseMinimumHeight))
                     _baseMinimumHeight = Math.Max(MinimumHeightRequest, 0);
 
                 _resizeStartHeight = Height;
+#if WINDOWS
+                LockParentScroll();
+#endif
                 break;
 
             case GestureStatus.Running:
                 double max = MaximumHeightRequest > 0 ? MaximumHeightRequest : double.PositiveInfinity;
                 max = Math.Max(max, _baseMinimumHeight);
-
-                // Nur die Mindesthöhe ändern: Ist der Text länger, wächst das Feld trotzdem weiter
                 MinimumHeightRequest = Math.Clamp(_resizeStartHeight + e.TotalY, _baseMinimumHeight, max);
+                break;
+
+            case GestureStatus.Completed:
+            case GestureStatus.Canceled:
+#if WINDOWS
+                UnlockParentScroll();
+#endif
                 break;
         }
     }
 
-    private void OnFrameTapped(object? sender, TappedEventArgs e)
+    // ─────────────── Native Anbindung des Griffs (pro Plattform) ───────────────
+
+    private void OnResizeHandleHandlerChanging(object? sender, HandlerChangingEventArgs e)
     {
-        if (!InnerEditor.IsFocused)
-            InnerEditor.Focus();
+#if ANDROID
+        if (e.OldHandler?.PlatformView is Android.Views.View oldView)
+            oldView.Touch -= OnResizeHandleNativeTouch;
+#elif IOS || MACCATALYST
+        if (e.OldHandler?.PlatformView is UIKit.UIView oldView && _touchDownRecognizer is not null)
+        {
+            oldView.RemoveGestureRecognizer(_touchDownRecognizer);
+            _touchDownRecognizer = null;
+        }
+#endif
     }
+
+    private void OnResizeHandleHandlerChanged(object? sender, EventArgs e)
+    {
+#if ANDROID
+        if (ResizeHandle.Handler?.PlatformView is Android.Views.View v)
+            v.Touch += OnResizeHandleNativeTouch;
+#elif IOS || MACCATALYST
+        if (ResizeHandle.Handler?.PlatformView is UIKit.UIView v)
+        {
+            _touchDownRecognizer = new UIKit.UILongPressGestureRecognizer(OnResizeHandleNativeTouch)
+            {
+                // Sofort beim Aufsetzen auslösen, nicht erst nach einem langen Druck
+                MinimumPressDuration = 0,
+                // Berührungen nicht abfangen, damit der Pan von MAUI weiterläuft
+                CancelsTouchesInView = false,
+                DelaysTouchesBegan = false,
+                DelaysTouchesEnded = false,
+                // Parallel zum Pan von MAUI erkennen
+                ShouldRecognizeSimultaneously = (_, _) => true
+            };
+            v.AddGestureRecognizer(_touchDownRecognizer);
+        }
+#elif WINDOWS
+        ApplyWindowsManipulationMode();
+#endif
+    }
+
+#if ANDROID
+    private static void OnResizeHandleNativeTouch(object? sender, Android.Views.View.TouchEventArgs e)
+    {
+        if (sender is Android.Views.View v && e.Event?.ActionMasked == Android.Views.MotionEventActions.Down)
+            v.Parent?.RequestDisallowInterceptTouchEvent(true);
+    }
+#endif
+
+#if IOS
+    private UIKit.UILongPressGestureRecognizer? _touchDownRecognizer;
+    private UIKit.UIScrollView? _nativeScroll;
+    private bool _nativeScrollWasEnabled;
+
+    private void OnResizeHandleNativeTouch(UIKit.UILongPressGestureRecognizer recognizer)
+    {
+        switch (recognizer.State)
+        {
+            case UIKit.UIGestureRecognizerState.Began:
+                // Finger runter: übergeordnete ScrollView sperren, bevor sie die Geste übernimmt
+                _nativeScroll = FindNativeScrollView(recognizer.View);
+                if (_nativeScroll is not null)
+                {
+                    _nativeScrollWasEnabled = _nativeScroll.ScrollEnabled;
+                    _nativeScroll.ScrollEnabled = false;
+                }
+                break;
+
+            case UIKit.UIGestureRecognizerState.Ended:
+            case UIKit.UIGestureRecognizerState.Cancelled:
+            case UIKit.UIGestureRecognizerState.Failed:
+                // Finger hoch: Scrollen wieder freigeben
+                if (_nativeScroll is not null)
+                {
+                    _nativeScroll.ScrollEnabled = _nativeScrollWasEnabled;
+                    _nativeScroll = null;
+                }
+                break;
+        }
+    }
+
+    private static UIKit.UIScrollView? FindNativeScrollView(UIKit.UIView? view)
+    {
+        var s = view?.Superview;
+        while (s is not null and not UIKit.UIScrollView)
+            s = s.Superview;
+        return s as UIKit.UIScrollView;
+    }
+#endif
+
+#if WINDOWS
+    private ScrollView? _parentScroll;
+    private ScrollOrientation _savedScrollOrientation;
+
+    private void ApplyWindowsManipulationMode()
+    {
+        if (ResizeHandle.Handler?.PlatformView is Microsoft.UI.Xaml.UIElement el)
+            el.ManipulationMode = Microsoft.UI.Xaml.Input.ManipulationModes.TranslateX | Microsoft.UI.Xaml.Input.ManipulationModes.TranslateY;
+    }
+
+    private void LockParentScroll()
+    {
+        _parentScroll ??= FindParentScrollView();
+        if (_parentScroll is null)
+            return;
+
+        _savedScrollOrientation = _parentScroll.Orientation;
+        _parentScroll.Orientation = ScrollOrientation.Neither;
+    }
+
+    private void UnlockParentScroll()
+    {
+        _parentScroll?.Orientation = _savedScrollOrientation;
+    }
+
+    private ScrollView? FindParentScrollView()
+    {
+        Element? p = Parent;
+        while (p is not null and not ScrollView)
+            p = p.Parent;
+        return p as ScrollView;
+    }
+#endif
 }

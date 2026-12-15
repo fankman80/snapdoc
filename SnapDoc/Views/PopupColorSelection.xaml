@@ -52,7 +52,7 @@
                         MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
             </VerticalStackLayout>
 
-            <HorizontalStackLayout Spacing="0">
+            <HorizontalStackLayout Spacing="6">
                 <Border WidthRequest="80"
                         HeightRequest="30"
                         Padding="0"
@@ -67,18 +67,26 @@
                     </Grid>
                 </Border>
 
-                <local:BorderlessEntry Text="{Binding HexText, Mode=TwoWay}"
-                                       HorizontalTextAlignment="Center"
-                                       Placeholder="#RRGGBB"
-                                       Margin="10,0,0,0"
-                                       BackgroundColor="Transparent"
-                                       VerticalOptions="Center" />
-                <Label Text="{x:Static local:MaterialIcons.Edit}"
-                       HorizontalTextAlignment="Start"
-                       HorizontalOptions="Start"
-                       VerticalOptions="Center"
-                       FontFamily="MaterialOutlined"
-                       FontSize="20"/>
+                <Border WidthRequest="100"
+                        HeightRequest="30"
+                        Padding="0"
+                        StrokeShape="RoundRectangle 4"
+                        StrokeThickness="1">
+                    <Grid>
+                        <local:BorderlessEntry Text="{Binding HexText, Mode=TwoWay}"
+                                               HorizontalTextAlignment="Start"
+                                               Placeholder="#RRGGBB"
+                                               Margin="8,0,0,0"
+                                               BackgroundColor="Transparent"
+                                               VerticalOptions="Center" />
+                        <Label Text="{x:Static local:MaterialIcons.Edit}"
+                               Margin="0,0,8,0"
+                               HorizontalOptions="End"
+                               VerticalOptions="Center"
+                               FontFamily="MaterialOutlined"
+                               FontSize="20"/>
+                    </Grid>
+                </Border>
             </HorizontalStackLayout>
 
             <VerticalStackLayout Spacing="4">
