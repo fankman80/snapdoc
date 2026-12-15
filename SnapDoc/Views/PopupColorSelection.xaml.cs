@@ -59,7 +59,7 @@ public sealed partial class PopupColorSelection : Popup<Color>
     public bool CanAddFavorite => IsHexValid && !ContainsFavorite(RgbHex(_working));
     public bool CanRemoveFavorite => IsHexValid && ContainsFavorite(RgbHex(_working));
 
-    public PopupColorSelection(Color initialColor, string title, bool showOpacity = false)
+    public PopupColorSelection(Color initialColor, string? title, bool showOpacity = false)
     {
         ArgumentNullException.ThrowIfNull(initialColor);
         _working = initialColor;
@@ -74,6 +74,7 @@ public sealed partial class PopupColorSelection : Popup<Color>
         SpectrumPointer.HeightRequest = fieldHeight + 2 * inset;
 
         TitleLabel.Text = title;
+        TitleLabel.IsVisible = !string.IsNullOrWhiteSpace(title);
         OpacityPanel.IsVisible = showOpacity;
 
         SpectrumPointer.Drawable = _marker;

@@ -1505,4 +1505,13 @@ Do you want to replace the existing template?</value>
   <data name="benutzerdefinierte_farben" xml:space="preserve">
     <value>Custom colors</value>
   </data>
+  <data name="iconfarbe_waehlen" xml:space="preserve">
+    <value>Choose icon color</value>
+  </data>
+  <data name="prioritaetsfarbe_waehlen" xml:space="preserve">
+    <value>Choose priority color</value>
+  </data>
+  <data name="planfarbe_waehlen" xml:space="preserve">
+    <value>Choose plan color</value>
+  </data>
 </root>

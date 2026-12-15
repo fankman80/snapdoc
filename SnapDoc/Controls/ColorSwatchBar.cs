@@ -267,7 +267,7 @@ public partial class ColorSwatchBar : ContentView
         try
         {
             var current = SelectedColor ?? Colors.Black;
-            var popup = new PopupColorSelection(current, AppResources.farbe_waehlen, showOpacity: true);
+            var popup = new PopupColorSelection(current, title: null, showOpacity: true);
             var result = await PopupTracker.RunAsync(() =>
                 shell.ShowPopupAsync<Color>(popup, Settings.PopupOptions));
 

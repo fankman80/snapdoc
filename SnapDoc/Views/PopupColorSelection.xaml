@@ -40,12 +40,16 @@
                         Maximum="359.999"
                         MinimumTrackColor="Transparent"
                         MaximumTrackColor="Transparent"
-                        ThumbColor="{AppThemeBinding Light=#17262C, Dark=#F4F7F8}" />
+                        ThumbColor="{AppThemeBinding Light=Black, Dark=White}" />
             </Grid>
             
             <VerticalStackLayout x:Name="OpacityPanel" IsVisible="False">
                 <Label x:Name="OpacityLabel" />
-                <Slider x:Name="OpacitySlider" Minimum="0" Maximum="1"/>
+                <Slider x:Name="OpacitySlider"
+                        Minimum="0"
+                        Maximum="1"
+                        MinimumTrackColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                        MaximumTrackColor="{AppThemeBinding Light=LightGray, Dark=Gray}"/>
             </VerticalStackLayout>
 
             <HorizontalStackLayout Spacing="0">

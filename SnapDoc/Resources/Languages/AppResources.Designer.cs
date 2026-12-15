@@ -1681,6 +1681,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Iconfarbe wählen ähnelt.
+        /// </summary>
+        internal static string iconfarbe_waehlen {
+            get {
+                return ResourceManager.GetString("iconfarbe_waehlen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Auf SharePoint hochladen ähnelt.
         /// </summary>
         internal static string in_cloud_hochladen {
@@ -2923,6 +2932,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Planfarbe wählen ähnelt.
+        /// </summary>
+        internal static string planfarbe_waehlen {
+            get {
+                return ResourceManager.GetString("planfarbe_waehlen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Planliste mit Vorschau ähnelt.
         /// </summary>
         internal static string planliste_mit_vorschau {
@@ -3009,6 +3027,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string prioritaet {
             get {
                 return ResourceManager.GetString("prioritaet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Prioritätsfarbe wählen ähnelt.
+        /// </summary>
+        internal static string prioritaetsfarbe_waehlen {
+            get {
+                return ResourceManager.GetString("prioritaetsfarbe_waehlen", resourceCulture);
             }
         }
         

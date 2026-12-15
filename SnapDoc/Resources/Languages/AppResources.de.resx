@@ -1505,4 +1505,13 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   <data name="benutzerdefinierte_farben" xml:space="preserve">
     <value>Benutzerdefinierte Farben</value>
   </data>
+  <data name="iconfarbe_waehlen" xml:space="preserve">
+    <value>Iconfarbe wählen</value>
+  </data>
+  <data name="prioritaetsfarbe_waehlen" xml:space="preserve">
+    <value>Prioritätsfarbe wählen</value>
+  </data>
+  <data name="planfarbe_waehlen" xml:space="preserve">
+    <value>Planfarbe wählen</value>
+  </data>
 </root>

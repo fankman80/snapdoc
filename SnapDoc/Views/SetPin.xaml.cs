@@ -602,7 +602,7 @@ public partial class SetPin : ContentPage, IQueryAttributable
         try
         {
             var initial = Color.FromArgb(PriorityService.ColorOf(key) ?? PriorityService.DefaultColor).WithAlpha(1f);
-            var popup = new PopupColorSelection(initial, AppResources.farbe_waehlen, showOpacity: false);
+            var popup = new PopupColorSelection(initial, AppResources.prioritaetsfarbe_waehlen, showOpacity: false);
             var result = await this.ShowPopupAsync<Color>(popup, Settings.PopupOptions);
 
             if (result?.Result is not Color selectedColor)

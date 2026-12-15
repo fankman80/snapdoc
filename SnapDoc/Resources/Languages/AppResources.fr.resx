@@ -1505,4 +1505,13 @@ Voulez-vous remplacer le modèle existant ?</value>
   <data name="benutzerdefinierte_farben" xml:space="preserve">
     <value>Couleurs personnalisées</value>
   </data>
+  <data name="iconfarbe_waehlen" xml:space="preserve">
+    <value>Choisir la couleur de l'icône</value>
+  </data>
+  <data name="prioritaetsfarbe_waehlen" xml:space="preserve">
+    <value>Choisir la couleur de priorité</value>
+  </data>
+  <data name="planfarbe_waehlen" xml:space="preserve">
+    <value>Choisir la couleur du plan</value>
+  </data>
 </root>

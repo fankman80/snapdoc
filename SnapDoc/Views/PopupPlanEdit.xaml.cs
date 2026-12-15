@@ -39,7 +39,7 @@ public partial class PopupPlanEdit : Popup<PlanEditReturn>, INotifyPropertyChang
 
     private async void OnColorPickerClicked(object sender, EventArgs e)
     {
-        var popup = new PopupColorSelection(SelectedColor ?? Colors.Black, AppResources.planfarbe, showOpacity: true);
+        var popup = new PopupColorSelection(SelectedColor ?? Colors.Black, AppResources.planfarbe_waehlen, showOpacity: true);
         var result = await Shell.Current.ShowPopupAsync<Color>(popup, Settings.PopupOptions);
 
         if (result?.Result is Color selectedColor)

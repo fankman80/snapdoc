@@ -453,7 +453,7 @@ public partial class PopupIconEdit : Popup<string>, INotifyPropertyChanged
 
     private async void OnColorPickerClicked(object sender, EventArgs e)
     {
-        var popup = new PopupColorSelection(SelectedColor ?? Colors.Black, AppResources.farbe_waehlen, showOpacity: false);
+        var popup = new PopupColorSelection(SelectedColor ?? Colors.Black, AppResources.iconfarbe_waehlen, showOpacity: false);
         var result = await Shell.Current.ShowPopupAsync<Color>(popup, Settings.PopupOptions);
 
         if (result?.Result is Color selectedColor)
