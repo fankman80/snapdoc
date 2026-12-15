@@ -75,9 +75,7 @@
                       IsClippedToBounds="True"
                       HorizontalOptions="Center"
                       VerticalOptions="Center">
-                    <toolkit:CameraView x:Name="cameraView"
-                                        MediaCaptured="OnMediaCaptured"
-                                        MediaCaptureFailed="OnMediaCaptureFailed">
+                    <toolkit:CameraView x:Name="cameraView">
                         <toolkit:CameraView.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnContainerTapped" />
                         </toolkit:CameraView.GestureRecognizers>

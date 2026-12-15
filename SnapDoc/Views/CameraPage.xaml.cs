@@ -18,6 +18,7 @@ public partial class CameraPage : ContentPage
     ];
 
     private const double RatioTolerance = 0.05;
+
     private string? _tempFilePath = string.Empty;
     private double _userSelectedRatio = 4.0 / 3.0;
     private CameraFlashMode _currentFlashMode = (CameraFlashMode)SettingsService.Instance.FlashMode;
@@ -30,15 +31,15 @@ public partial class CameraPage : ContentPage
     private IReadOnlyList<CameraInfo> _cameras = [];
     private bool _isStarted = false;
     private bool _isCapturing = false;
-    private TaskCompletionSource<Stream?>? _captureTcs;
+    private bool _isErrorShown = false;
     private int _deviceRotation = 0;
     private int _previewRotation = 0;
 
     public CameraPage()
     {
         InitializeComponent();
-
         previewArea.SizeChanged += (_, _) => UpdateCameraLayout();
+        cameraView.ErrorOccurred += OnCameraErrorOccurred;
     }
 
     // ------------------------------------------------------------------
@@ -48,7 +49,7 @@ public partial class CameraPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
+        _isErrorShown = false;
         OrientationLock.LockPortrait();
         StartOrientationTracking();
         ApplyControlRotation(animate: false);
@@ -57,25 +58,20 @@ public partial class CameraPage : ContentPage
         {
             await InitializeCameraAsync();
         }
+        catch (OperationCanceledException) { }
         catch (Exception ex)
         {
             Debug.WriteLine($"Init-Fehler: {ex.GetType().Name}: {ex.Message}");
-            await DisplayAlertAsync("Kamera nicht verfügbar",
-                "Die Kamera konnte nicht gestartet werden. Bitte prüfe, ob sie aktiviert ist und nicht von einer anderen App verwendet wird.",
-                "OK");
-            await Shell.Current.GoToAsync("..");
+            await ShowCameraUnavailableAsync();
         }
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-
         cameraView.IsTorchOn = false;
-
         StopOrientationTracking();
         OrientationLock.Unlock();
-
         CameraResultService.SetResult(null);
         cameraView.StopCameraPreview();
         _isStarted = false;
@@ -86,9 +82,12 @@ public partial class CameraPage : ContentPage
         if (_isStarted) return;
 
         var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
+        bool permissionWasRequested = false;
         if (status != PermissionStatus.Granted)
+        {
             status = await Permissions.RequestAsync<Permissions.Camera>();
-
+            permissionWasRequested = true;
+        }
         if (status != PermissionStatus.Granted)
             return;
 
@@ -105,60 +104,62 @@ public partial class CameraPage : ContentPage
         switchCameraButton.IsVisible = _cameras.Count > 1;
 
         var camera = _cameras.FirstOrDefault(c => c.Position == CameraPosition.Rear) ?? _cameras[0];
-
         _isStarted = true;
-        await ApplyCameraAsync(camera);
+        ApplyCamera(camera);
+
+        if (permissionWasRequested)
+            await StartPreviewAsync();
     }
 
-    /// <summary>
-    /// Erststart: nur Properties setzen - das Toolkit startet die Preview selbst.
-    /// Kamerawechsel: Stop, warten, Properties setzen, warten, Start.
-    /// </summary>
-    private async Task ApplyCameraAsync(CameraInfo camera, bool isSwitch = false)
+    private void ApplyCamera(CameraInfo camera)
+    {
+        _userSelectedRatio = GetBestRatio(camera);
+
+        cameraView.SelectedCamera = camera;
+        cameraView.ImageCaptureResolution = SelectResolution(camera, _userSelectedRatio);
+        cameraView.CameraFlashMode = _currentFlashMode;
+        UpdateFlashButtonUI();
+
+        _isTorchOn = false;
+        torchButton.IsVisible = camera.IsFlashSupported;
+        UpdateTorchUI();
+
+        UpdateCameraLayout();
+        PopulateRatioButtons(camera);
+
+        ApplyZoomRange(camera);
+        ApplyTorch();
+    }
+
+    private async Task StartPreviewAsync()
     {
         try
         {
-            if (isSwitch)
-            {
-                cameraView.StopCameraPreview();
-                await Task.Delay(300);
-            }
-
-            _userSelectedRatio = GetBestRatio(camera);
-
-            cameraView.SelectedCamera = camera;
-            cameraView.ImageCaptureResolution = SelectResolution(camera, _userSelectedRatio);
-            cameraView.CameraFlashMode = _currentFlashMode;
-
-            UpdateFlashButtonUI();
-            _isTorchOn = false;
-            torchButton.IsVisible = camera.IsFlashSupported;
-            UpdateTorchUI();
-            UpdateCameraLayout();
-
-            if (isSwitch)
-            {
-                await Task.Delay(300);
-                try
-                {
-                    await cameraView.StartCameraPreview(CancellationToken.None)
-                                    .WaitAsync(TimeSpan.FromSeconds(5));
-                }
-                catch (TimeoutException)
-                {
-                    Debug.WriteLine("StartCameraPreview hat nach 5 s nicht zurückgekehrt.");
-                }
-            }
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await cameraView.StartCameraPreview(cts.Token);
         }
-        catch (Exception ex)
+        catch (OperationCanceledException) { }
+        catch (InvalidOperationException ex)
         {
-            Debug.WriteLine($"Start-Fehler ({camera.Position}): {ex.GetType().Name}: {ex.Message}");
+            Debug.WriteLine($"StartCameraPreview: {ex.Message}");
         }
+    }
 
-        await Task.Delay(700);
-        PopulateRatioButtons(camera);
-        await ConfigureZoomAsync(camera);
-        ApplyTorch();
+    private void OnCameraErrorOccurred(object? sender, ErrorOccurredEventArgs e)
+    {
+        Debug.WriteLine($"Kamera-Fehler: {e.Exception.GetType().Name}: {e.Exception.Message}");
+        MainThread.BeginInvokeOnMainThread(async () => await ShowCameraUnavailableAsync());
+    }
+
+    private async Task ShowCameraUnavailableAsync()
+    {
+        if (_isErrorShown) return;
+        _isErrorShown = true;
+
+        await DisplayAlertAsync("Kamera nicht verfügbar",
+            "Die Kamera konnte nicht gestartet werden. Bitte prüfe, ob sie aktiviert ist und nicht von einer anderen App verwendet wird.",
+            "OK");
+        await Shell.Current.GoToAsync("..");
     }
 
     // ------------------------------------------------------------------
@@ -198,20 +199,13 @@ public partial class CameraPage : ContentPage
         }
     }
 
-    /// <summary>
-    /// Ermittelt die Ausrichtung aus der Schwerkraft in der Displayebene.
-    /// Mit Hysterese (35-55 Grad), damit die Icons an der Grenze nicht flackern.
-    /// Liegt das Geraet flach oder steht es auf dem Kopf, bleibt der letzte Zustand.
-    /// </summary>
     private void OnAccelerometerReadingChanged(object? sender, AccelerometerChangedEventArgs e)
     {
         var a = e.Reading.Acceleration;
         double x = a.X, y = a.Y;
 
-        // Geraet liegt (fast) flach -> keine verlaessliche Aussage.
         if (Math.Sqrt(x * x + y * y) < 0.5) return;
 
-        // 0 = aufrecht, +90 = rechte Kante oben, -90 = linke Kante oben.
         double angle = Math.Atan2(x, y) * 180.0 / Math.PI;
 
         int candidate = _deviceRotation;
@@ -260,15 +254,8 @@ public partial class CameraPage : ContentPage
     private static double NormalizeRatio(double w, double h)
         => Math.Max(w, h) / Math.Min(w, h);
 
-    private static IEnumerable<Size> ValidResolutions(CameraInfo camera)
-        => camera.SupportedResolutions?.Where(r => r.Width > 0 && r.Height > 0) ?? [];
+    private static IEnumerable<Size> ValidResolutions(CameraInfo camera) => camera.SupportedResolutions?.Where(r => r.Width > 0 && r.Height > 0) ?? [];
 
-    /// <summary>
-    /// Das beste Format fuer das Geraet:
-    /// Android: 16:9, weil der Preview-Stream des Toolkits dort immer 16:9 ist -
-    ///          nur so zeigt der Sucher exakt, was aufgenommen wird.
-    /// iOS/Windows: das Verhaeltnis der groessten Sensoraufloesung (meist 4:3).
-    /// </summary>
     private static double GetBestRatio(CameraInfo camera)
     {
         var valid = ValidResolutions(camera).ToList();
@@ -287,9 +274,6 @@ public partial class CameraPage : ContentPage
         return Math.Abs(Value - ratio) < RatioTolerance ? Value : ratio;
     }
 
-    /// <summary>
-    /// Loest den Ratio-Wert auf. -1.0 bedeutet "Bildschirmformat". Rueckgabe immer >= 1.0.
-    /// </summary>
     private double ResolveUserRatio()
     {
         if (_userSelectedRatio == -1.0)
@@ -300,10 +284,6 @@ public partial class CameraPage : ContentPage
         return _userSelectedRatio < 1.0 ? 1.0 / _userSelectedRatio : _userSelectedRatio;
     }
 
-    /// <summary>
-    /// Groesste Aufloesung mit passendem Seitenverhaeltnis; sonst die groesste ueberhaupt.
-    /// Gibt nie Size.Zero zurueck.
-    /// </summary>
     private Size SelectResolution(CameraInfo camera, double userRatio)
     {
         var valid = ValidResolutions(camera).ToList();
@@ -330,10 +310,6 @@ public partial class CameraPage : ContentPage
         return NormalizeRatio(res.Width, res.Height);
     }
 
-    /// <summary>
-    /// Passt die Vorschau in die Flaeche unter der Top-Bar ein und verankert sie oben.
-    /// Da die Seite im Hochformat gesperrt ist, ist das praktisch immer der Hochformat-Fall.
-    /// </summary>
     private void UpdateCameraLayout()
     {
         double width = previewArea.Width;
@@ -370,9 +346,6 @@ public partial class CameraPage : ContentPage
         });
     }
 
-    /// <summary>
-    /// Ein Button pro nominalem Verhaeltnis, das die Kamera tatsaechlich anbietet.
-    /// </summary>
     private void PopulateRatioButtons(CameraInfo camera)
     {
         var ratios = ValidResolutions(camera)
@@ -401,10 +374,6 @@ public partial class CameraPage : ContentPage
         });
     }
 
-    /// <summary>
-    /// Eingeklappt: nur das aktive Format (gelb). Ausgeklappt: alle Formate
-    /// nebeneinander; der Blitz-Button wird dann ausgeblendet.
-    /// </summary>
     private void UpdateRatioPickerUI(bool animate = true)
     {
         foreach (var child in ratioContainer.Children)
@@ -435,53 +404,18 @@ public partial class CameraPage : ContentPage
     // Zoom
     // ------------------------------------------------------------------
 
-    /// <summary>
-    /// Versucht nach dem Start echte Zoom-Grenzen zu bekommen. Liefert das Toolkit
-    /// weiterhin 1 - 1, bleibt der Slider ausgeblendet.
-    /// </summary>
-    private async Task ConfigureZoomAsync(CameraInfo camera)
-    {
-        ApplyZoomRange(camera);
-        if (_isZoomSupported) return;
-
-        try
-        {
-            var services = cameraView.Handler?.MauiContext?.Services;
-            if (services?.GetService(typeof(ICameraProvider)) is not ICameraProvider provider)
-                return;
-
-            await provider.RefreshAvailableCameras(CancellationToken.None);
-            var refreshed = provider.AvailableCameras;
-            var match = refreshed?.FirstOrDefault(c => c.Position == camera.Position && c.Name == camera.Name);
-
-            if (match == null || match.MaximumZoomFactor <= match.MinimumZoomFactor)
-                return;
-
-            _cameras = refreshed!;
-            cameraView.SelectedCamera = match;
-            cameraView.ImageCaptureResolution = SelectResolution(match, _userSelectedRatio);
-            ApplyZoomRange(match);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Zoom-Refresh fehlgeschlagen: {ex.Message}");
-        }
-    }
-
     private void ApplyZoomRange(CameraInfo camera)
     {
         _suppressZoomEvents = true;
         try
         {
             _isZoomSupported = camera.MaximumZoomFactor > camera.MinimumZoomFactor;
-
             if (_isZoomSupported)
             {
                 customZoomSlider.Minimum = camera.MinimumZoomFactor;
                 customZoomSlider.Maximum = Math.Min(camera.MaximumZoomFactor, 10);
                 customZoomSlider.Value = camera.MinimumZoomFactor;
             }
-
             cameraView.ZoomFactor = camera.MinimumZoomFactor;
         }
         finally
@@ -493,7 +427,6 @@ public partial class CameraPage : ContentPage
     private void OnZoomSliderValueChanged(object? sender, ValueChangedEventArgs e)
     {
         if (_suppressZoomEvents || !_isZoomSupported) return;
-
         cameraView.ZoomFactor = (float)e.NewValue;
         ShowZoomSliderWithTimeout();
     }
@@ -526,50 +459,31 @@ public partial class CameraPage : ContentPage
 
         int captureRotation = _deviceRotation;
         var flashTask = FlashAsync();
-        var tcs = new TaskCompletionSource<Stream?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _captureTcs = tcs;
-
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-        using var timeoutRegistration = cts.Token.Register(() => tcs.TrySetResult(null));
 
         try
         {
-            _ = RunCaptureAsync(tcs, cts.Token);
-
-            using var stream = await tcs.Task;
-            if (stream == null)
-                return;
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            using var stream = await cameraView.CaptureImage(cts.Token).WaitAsync(cts.Token);
 
             _tempFilePath = await SavePhotoToCache(stream, ResolveUserRatio(), GetCaptureRatio(), captureRotation);
-
             ShowCapturedImage(_tempFilePath!, captureRotation);
             ToggleUI(isPreview: true);
             cameraView.StopCameraPreview();
         }
+        catch (OperationCanceledException)
+        {
+            Debug.WriteLine("Aufnahme abgebrochen (Timeout oder Seite verlassen).");
+        }
         catch (Exception ex)
         {
-            Debug.WriteLine($"Capture error: {ex.Message}");
+            Debug.WriteLine($"Capture error: {ex.GetType().Name}: {ex.Message}");
             await RestartPreview();
         }
         finally
         {
-            _captureTcs = null;
             await flashTask;
             flashOverlay.IsVisible = false;
             _isCapturing = false;
-        }
-    }
-
-    private async Task RunCaptureAsync(TaskCompletionSource<Stream?> tcs, CancellationToken token)
-    {
-        try
-        {
-            await cameraView.CaptureImage(token);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"CaptureImage: {ex.GetType().Name}: {ex.Message}");
-            tcs.TrySetResult(null);
         }
     }
 
@@ -579,15 +493,6 @@ public partial class CameraPage : ContentPage
         flashOverlay.IsVisible = true;
         await flashOverlay.FadeToAsync(0, 250);
         flashOverlay.IsVisible = false;
-    }
-
-    private void OnMediaCaptured(object? sender, MediaCapturedEventArgs e)
-        => _captureTcs?.TrySetResult(e.Media);
-
-    private void OnMediaCaptureFailed(object? sender, MediaCaptureFailedEventArgs e)
-    {
-        Debug.WriteLine($"Capture failed: {e.FailureReason}");
-        _captureTcs?.TrySetResult(null);
     }
 
     private static async Task<string?> SavePhotoToCache(Stream photoStream, double targetRatio, double captureRatio, int deviceRotation)
@@ -606,13 +511,6 @@ public partial class CameraPage : ContentPage
     // Bildnachbearbeitung (EXIF, Drehung, Zuschnitt)
     // ------------------------------------------------------------------
 
-    /// <summary>
-    /// 1. EXIF-Ausrichtung in die Pixel uebernehmen.
-    /// 2. Fehlende Drehung ergaenzen (Seite ist auf Hochformat gesperrt -
-    ///    je nach Plattform dreht das Toolkit das Querformatbild nicht selbst).
-    /// 3. Bei Bedarf auf das Zielverhaeltnis zuschneiden.
-    /// Die Datei wird nur neu geschrieben, wenn sich tatsaechlich etwas geaendert hat.
-    /// </summary>
     private static void NormalizeImage(string path, double targetRatio, double captureRatio, int deviceRotation)
     {
         try
@@ -681,11 +579,6 @@ public partial class CameraPage : ContentPage
         current = next;
     }
 
-    /// <summary>
-    /// Wurde im Querformat ausgeloest, das Bild ist aber hochkant,
-    /// hat das Toolkit nicht gedreht -> Gegenrotation liefern.
-    /// Bei 1:1 ist das nicht erkennbar; dann wird angenommen, dass nicht gedreht wurde.
-    /// </summary>
     private static int GetMissingRotation(int width, int height, int deviceRotation)
     {
         if (deviceRotation == 0) return 0;
@@ -709,9 +602,6 @@ public partial class CameraPage : ContentPage
         _ => src
     };
 
-    /// <summary>
-    /// Dreht (im Uhrzeigersinn, Vielfache von 90) und spiegelt optional horizontal.
-    /// </summary>
     private static SKBitmap Transform(SKBitmap src, int degrees, bool flipH = false)
     {
         bool swap = Math.Abs(degrees) % 180 == 90;
@@ -727,13 +617,10 @@ public partial class CameraPage : ContentPage
         canvas.RotateDegrees(degrees);
         canvas.Translate(-src.Width / 2f, -src.Height / 2f);
         canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default);
+
         return dst;
     }
 
-    /// <summary>
-    /// Schneidet mittig auf das gewuenschte Seitenverhaeltnis zu (>= 1.0).
-    /// Gibt null zurueck, wenn nichts zu tun ist.
-    /// </summary>
     private static SKBitmap? CropToRatio(SKBitmap original, double resolvedRatio)
     {
         if (resolvedRatio <= 0) return null;
@@ -781,11 +668,6 @@ public partial class CameraPage : ContentPage
         LayoutPreviewImage();
     }
 
-    /// <summary>
-    /// Querformatbilder werden gedreht dargestellt - so sieht der Benutzer das Foto
-    /// genau so, wie er es im Sucher gesehen hat. Dafuer bekommt das Image vertauschte
-    /// Masse und wird zentriert um 90 Grad gedreht.
-    /// </summary>
     private void LayoutPreviewImage()
     {
         double w = previewHost.Width > 0 ? previewHost.Width : previewHost.WidthRequest;
@@ -802,19 +684,7 @@ public partial class CameraPage : ContentPage
         previewImage.Rotation = _previewRotation;
     }
 
-    private async Task RestartPreview()
-    {
-        try
-        {
-            cameraView.StopCameraPreview();
-            await Task.Delay(100);
-            await cameraView.StartCameraPreview(CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"Restart error: {ex.Message}");
-        }
-    }
+    private Task RestartPreview() => StartPreviewAsync();
 
     // ------------------------------------------------------------------
     // UI-Aktionen
@@ -849,24 +719,19 @@ public partial class CameraPage : ContentPage
     // ------------------------------------------------------------------
     // Taschenlampe
     // ------------------------------------------------------------------
+
     private void OnTorchClicked(object? sender, EventArgs e)
     {
         _isTorchOn = !_isTorchOn;
         ApplyTorch();
     }
 
-    /// <summary>
-    /// Setzt Licht und Blitz passend zum aktuellen Zustand.
-    /// Bei eingeschaltetem Licht wird der Blitz fuer die Aufnahme deaktiviert,
-    /// die gespeicherte Blitz-Einstellung bleibt aber unveraendert.
-    /// </summary>
     private void ApplyTorch()
     {
         bool supported = cameraView.SelectedCamera?.IsFlashSupported == true;
         if (!supported) _isTorchOn = false;
 
         bool on = _isTorchOn && !_isInPreviewMode;
-
         cameraView.IsTorchOn = on;
         cameraView.CameraFlashMode = on ? CameraFlashMode.Off : _currentFlashMode;
 
@@ -885,9 +750,6 @@ public partial class CameraPage : ContentPage
         flashButton.Opacity = _isTorchOn ? 0.4 : 1.0;
     }
 
-    /// <summary>
-    /// Manuelle Auswahl gilt nur fuer die laufende Sitzung.
-    /// </summary>
     private void OnRatioClicked(object? sender, EventArgs e)
     {
         if (sender is not Button btn || btn.CommandParameter is not double val) return;
@@ -918,7 +780,6 @@ public partial class CameraPage : ContentPage
             File.Delete(_tempFilePath);
 
         _tempFilePath = string.Empty;
-
         ToggleUI(isPreview: false);
         await RestartPreview();
         ApplyTorch();
@@ -932,21 +793,21 @@ public partial class CameraPage : ContentPage
 
     private async void OnCloseClicked(object? s, EventArgs e) => await Shell.Current.GoToAsync("..");
 
-    private async void OnSwitchCameraClicked(object? sender, EventArgs e)
+    private void OnSwitchCameraClicked(object? sender, EventArgs e)
     {
-        if (_cameras.Count <= 1)
+        if (_cameras.Count <= 1 || _isCapturing)
             return;
 
         var currentPosition = cameraView.SelectedCamera?.Position ?? CameraPosition.Rear;
         var next = _cameras.FirstOrDefault(c => c.Position != currentPosition) ?? _cameras[0];
 
-        await ApplyCameraAsync(next, isSwitch: true);
+        // Das Toolkit startet die Vorschau bei einem Wechsel von SelectedCamera selbst neu
+        ApplyCamera(next);
     }
 
     private void ToggleUI(bool isPreview)
     {
         _isInPreviewMode = isPreview;
-
         previewImageLayer.IsVisible = isPreview;
         previewButtons.IsVisible = isPreview;
         liveButtons.IsVisible = !isPreview;
