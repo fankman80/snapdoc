@@ -47,8 +47,8 @@
         <Grid x:Name="ResizeHandle"
               IsVisible="{Binding IsResizable, Source={x:Reference this}}"
               BackgroundColor="Transparent"
-              WidthRequest="50"
-              HeightRequest="30"
+              WidthRequest="32"
+              HeightRequest="32"
               HorizontalOptions="End"
               VerticalOptions="End">
             <Grid.GestureRecognizers>
