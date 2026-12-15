@@ -20,6 +20,7 @@
         <Label Text="{x:Static res:AppResources.linienbreite}" Style="{StaticResource SectionLabel}" />
         <ScrollView x:Name="WidthScroll"
                     Orientation="Horizontal"
+                    VerticalScrollBarVisibility="Never"
                     Margin="-20,0">
             <HorizontalStackLayout x:Name="WidthPresets" Spacing="8"
                                    Padding="{OnPlatform Default='20,2', WinUI='20,2,20,14'}" />
@@ -30,6 +31,7 @@
             <Label Text="{x:Static res:AppResources.linienart}" Style="{StaticResource SectionLabel}" />
             <ScrollView x:Name="PatternScroll"
                         Orientation="Horizontal"
+                        VerticalScrollBarVisibility="Never"
                         Margin="-20,0">
                 <HorizontalStackLayout x:Name="PatternPresets" Spacing="8"
                                        Padding="{OnPlatform Default='20,2', WinUI='20,2,20,14'}" />

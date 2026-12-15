@@ -31,7 +31,8 @@
           SafeAreaEdges="Container">
 
         <!-- Scrollbarer Inhalt -->
-        <ScrollView Grid.Row="0">
+        <ScrollView Grid.Row="0"
+                    VerticalScrollBarVisibility="Never">
             <VerticalStackLayout Padding="0" Spacing="10">
                 <!-- ===================================================== -->
                 <!-- Sektion 1: Export-Vorlage                             -->

@@ -267,6 +267,7 @@
                         Style="{StaticResource CollectionViewFooter}"
                         ItemTemplate="{StaticResource GalleryGridTemplate}"
                         ItemsUpdatingScrollMode="KeepItemsInView"
+                        VerticalScrollBarVisibility="Never"
                         CanReorderItems="False"
                         SelectionMode="None">
             <CollectionView.ItemsLayout>

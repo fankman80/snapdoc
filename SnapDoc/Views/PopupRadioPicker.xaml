@@ -8,39 +8,41 @@
                x:DataType="views:PopupRadioPicker"
                x:Class="SnapDoc.Views.PopupRadioPicker">
 
-    <Grid Padding="6,6,6,0"
+    <Grid Padding="6,0"
+          RowDefinitions="Auto,Auto,Auto"
+          RowSpacing="0"
           WidthRequest="240"
           VerticalOptions="Center">
-        <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
-            <Label Grid.Row="0"
-                   Text="{Binding ListTitle}"
-                   IsVisible="{Binding ListTitle, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
-                   FontAttributes="Bold"
-                   Margin="0,0,0,6"/>            
-            <ScrollView Grid.Row="1"
-                        MaximumHeightRequest="400">
-                <VerticalStackLayout x:Name="RadioGroupContainer"
-                                     Spacing="0"
-                                     HorizontalOptions="Start"
-                                     RadioButtonGroup.GroupName="PickerGroup">
-                    <BindableLayout.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                            <RadioButton Content="{Binding .}"
-                                         Value="{Binding .}"
-                                         BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                                         CheckedChanged="OnRadioButtonCheckedChanged"/>
-                        </DataTemplate>
-                    </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
-            </ScrollView>
+        <Label Grid.Row="0"
+                Text="{Binding ListTitle}"
+                IsVisible="{Binding ListTitle, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                FontAttributes="Bold"
+                Margin="0,0,0,6"/>
 
-            <Button Grid.Row="2"
-                    HorizontalOptions="End"
-                    Text="{x:Static res:AppResources.abbrechen}"
-                    FontAttributes="Bold"
-                    BackgroundColor="Transparent" 
-                    TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
-                    Clicked="OnCancelClicked" />
-        </Grid>
+        <ScrollView Grid.Row="1"
+                    VerticalScrollBarVisibility="Never"
+                    MaximumHeightRequest="400">
+            <VerticalStackLayout x:Name="RadioGroupContainer"
+                                    Spacing="0"
+                                    HorizontalOptions="Start"
+                                    RadioButtonGroup.GroupName="PickerGroup">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <RadioButton Content="{Binding .}"
+                                        Value="{Binding .}"
+                                        BorderColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                                        CheckedChanged="OnRadioButtonCheckedChanged"/>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="2"
+                HorizontalOptions="End"
+                Text="{x:Static res:AppResources.abbrechen}"
+                FontAttributes="Bold"
+                BackgroundColor="Transparent" 
+                TextColor="{AppThemeBinding Light={DynamicResource Primary}, Dark={DynamicResource PrimaryDark}}"
+                Clicked="OnCancelClicked" />
     </Grid>
 </toolkit:Popup>

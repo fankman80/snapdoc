@@ -315,6 +315,7 @@
                           VerticalOptions="Start">
                         <CollectionView Grid.Row="0"
                                         x:Name="PlanCollectionView"
+                                        VerticalScrollBarVisibility="Never"
                                         ItemTemplate="{StaticResource PlanListTemplate}"
                                         ItemsSource="{Binding PlanItems}"
                                         SelectionMode="None"

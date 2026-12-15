@@ -152,7 +152,9 @@
                     Clicked="OnTitleEditClicked"/>
         </Grid>
 
-        <ScrollView Grid.Row="1" Margin="10">
+        <ScrollView Grid.Row="1"
+                    Margin="10"
+                    VerticalScrollBarVisibility="Never">
             <VerticalStackLayout Spacing="6">
                 <controls:BorderedEntry
                     Text="{Binding ObjectName, Mode=TwoWay}"

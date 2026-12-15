@@ -41,6 +41,7 @@
     <Grid SafeAreaEdges="Container">
         <Grid Margin="0" RowDefinitions="*,Auto">
             <CollectionView x:Name="fileListView"
+                            VerticalScrollBarVisibility="Never"
                             Grid.Row="0"
                             SelectionMode="None"
                             ItemsUpdatingScrollMode="KeepItemsInView">

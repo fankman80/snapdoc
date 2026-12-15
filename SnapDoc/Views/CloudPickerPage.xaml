@@ -249,6 +249,7 @@
                         ItemsSource="{Binding CloudGroups, Source={x:Reference Name=ThisPage}}"
                         IsGrouped="True"
                         ItemTemplate="{StaticResource CloudItemTemplateSelector}"
+                        VerticalScrollBarVisibility="Never"
                         GroupHeaderTemplate="{StaticResource CloudGroupHeaderTemplateSelector}"
                         SelectionMode="None">
             <CollectionView.ItemsLayout>

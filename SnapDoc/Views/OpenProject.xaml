@@ -65,6 +65,7 @@
 
         <!-- Zeile 1: Projektliste -->
         <CollectionView x:Name="FileListView" Grid.Row="1"
+                        VerticalScrollBarVisibility="Never"
                         SelectionMode="None"
                         ItemsUpdatingScrollMode="KeepScrollOffset"
                         Scrolled="OnFileListScrolled">

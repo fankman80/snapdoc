@@ -70,11 +70,13 @@
 
         <ScrollView Grid.Row="3"
                     VerticalOptions="Start"
+                    VerticalScrollBarVisibility="Never"
                     MaximumHeightRequest="800"
                     IsVisible="{Binding IsNotDuplicateAtLocation}">
             <CollectionView ItemsSource="{Binding PlanItems}"
                             CanReorderItems="False"
                             SelectionMode="None"
+                            VerticalScrollBarVisibility="Never"
                             ItemsUpdatingScrollMode="KeepItemsInView">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="local:PlanItem">

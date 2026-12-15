@@ -10,7 +10,10 @@
     <Grid x:DataType="services:SettingsService" BindingContext="{x:Static services:SettingsService.Instance}"
           WidthRequest="320"
           RowDefinitions="*, Auto">
-        <ScrollView Grid.Row="0" VerticalOptions="Start" MaximumHeightRequest="800">
+        <ScrollView Grid.Row="0"
+                    VerticalScrollBarVisibility="Never"
+                    VerticalOptions="Start"
+                    MaximumHeightRequest="800">
             <VerticalStackLayout Spacing="14">
                 <controls:RangeSlider
                     LabelText="{x:Static res:AppResources.pingroesse_limitieren}"

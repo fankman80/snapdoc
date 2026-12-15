@@ -97,7 +97,9 @@
         <!-- ============ LEISTEN ============ -->
         <VerticalStackLayout x:Name="Bars" Grid.Row="1" Spacing="0">
             <!-- Optionsleiste -->
-            <ScrollView x:Name="OptionBarScroll" Style="{StaticResource BarScroll}">
+            <ScrollView x:Name="OptionBarScroll"
+                        Style="{StaticResource BarScroll}"
+                        VerticalScrollBarVisibility="Never">
                 <Grid x:Name="OptionBarHost">
                     <HorizontalStackLayout Spacing="8" Padding="12,8" HorizontalOptions="Center">
 
@@ -185,7 +187,9 @@
             </ScrollView>
 
             <!-- Werkzeugleiste -->
-            <ScrollView x:Name="ToolBarScroll" Style="{StaticResource BarScroll}">
+            <ScrollView x:Name="ToolBarScroll"
+                        Style="{StaticResource BarScroll}"
+                        VerticalScrollBarVisibility="Never">
                 <Grid x:Name="ToolBarHost">
                     <HorizontalStackLayout Spacing="4" Padding="8,4,8,8" HorizontalOptions="Center">
 

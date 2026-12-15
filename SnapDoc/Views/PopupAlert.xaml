@@ -18,7 +18,7 @@
               Stroke="{AppThemeBinding Light=LightSlateGray, Dark=LightGray}"
               X2="316" />
         <ScrollView Grid.Row="2"
-                    VerticalScrollBarVisibility="Default">
+                    VerticalScrollBarVisibility="Never">
             <Label x:Name="titleText"
                    HorizontalOptions="Fill"
                    VerticalOptions="Start"
