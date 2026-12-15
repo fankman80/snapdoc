@@ -160,10 +160,14 @@
 
                 <controls:BorderedEditor
                     Text="{Binding ClientName, Mode=TwoWay}"
+                    IsResizable="True"
+                    MinimumHeightRequest="80"
                     Placeholder="{x:Static res:AppResources.kunde_bauherrschaft}"/>
 
                 <controls:BorderedEditor
                     Text="{Binding ObjectAddress, Mode=TwoWay}"
+                    IsResizable="True"
+                    MinimumHeightRequest="80"
                     Placeholder="{x:Static res:AppResources.adresse}"/>
 
                 <controls:BorderedEntry

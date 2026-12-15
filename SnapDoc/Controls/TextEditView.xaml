@@ -30,6 +30,7 @@
     <VerticalStackLayout x:Name="Root" x:DataType="controls:TextEditView" Spacing="6">
         <!-- Text -->
         <controls:BorderedEditor x:Name="TextInput"
+                                 IsResizable="True"
                                  Text="{Binding InputTxt}"
                                  BackgroundColor="Transparent"
                                  TextColor="White"

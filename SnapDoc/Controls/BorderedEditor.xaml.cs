@@ -19,6 +19,7 @@ public partial class BorderedEditor : ContentView
     public static readonly BindableProperty TextColorProperty = BindableProperty.Create(nameof(TextColor), typeof(Color), typeof(BorderedEditor), default(Color));
     public static readonly BindableProperty FontSizeProperty = BindableProperty.Create(nameof(FontSize), typeof(double?), typeof(BorderedEditor), default(double?));
     public static readonly BindableProperty FontFamilyProperty = BindableProperty.Create(nameof(FontFamily), typeof(string), typeof(BorderedEditor), default(string));
+    public static readonly BindableProperty IsResizableProperty = BindableProperty.Create(nameof(IsResizable), typeof(bool), typeof(BorderedEditor), false, propertyChanged: OnVisualPropertyChanged);
 
     public string Text { get => (string)GetValue(TextProperty); set => SetValue(TextProperty, value); }
     public string Placeholder { get => (string)GetValue(PlaceholderProperty); set => SetValue(PlaceholderProperty, value); }
@@ -33,6 +34,7 @@ public partial class BorderedEditor : ContentView
     public Color TextColor { get => (Color)GetValue(TextColorProperty); set => SetValue(TextColorProperty, value); }
     public double? FontSize { get => (double?)GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
     public string FontFamily { get => (string)GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
+    public bool IsResizable { get => (bool)GetValue(IsResizableProperty); set => SetValue(IsResizableProperty, value); }
 
     public BorderedEditor()
     {
@@ -183,6 +185,27 @@ public partial class BorderedEditor : ContentView
 
         using var path = pathBuilder.Detach();
         canvas.DrawPath(path, paint);
+
+        if (IsResizable)
+        {
+            using var gripPaint = new SKPaint
+            {
+                Style = SKPaintStyle.Stroke,
+                Color = currentBorderColor.ToSKColor(),
+                StrokeWidth = 1.5f * scale,
+                IsAntialias = true,
+                StrokeCap = SKStrokeCap.Round
+            };
+
+            float inset = 5f * scale;
+            float step = 5f * scale;
+            float right = w - hs - inset;
+            float bottom = h - hs - inset;
+
+            // Zwei diagonale Linien wie bei einer klassischen Ziehecke
+            for (int i = 1; i <= 2; i++)
+                canvas.DrawLine(right - i * step, bottom, right, bottom - i * step, gripPaint);
+        }
     }
 
     private void UpdateFloatingLabelState(bool animate)
@@ -282,6 +305,31 @@ public partial class BorderedEditor : ContentView
             UpdateFloatingLabelState(animate: false);
             BorderCanvas?.InvalidateSurface();
         });
+    }
+
+    private double _resizeStartHeight;
+    private double _baseMinimumHeight = double.NaN;
+
+    private void OnResizeHandlePanUpdated(object? sender, PanUpdatedEventArgs e)
+    {
+        switch (e.StatusType)
+        {
+            case GestureStatus.Started:
+                // Beim ersten Ziehen die in XAML gesetzte Mindesthöhe merken (Standard ist -1)
+                if (double.IsNaN(_baseMinimumHeight))
+                    _baseMinimumHeight = Math.Max(MinimumHeightRequest, 0);
+
+                _resizeStartHeight = Height;
+                break;
+
+            case GestureStatus.Running:
+                double max = MaximumHeightRequest > 0 ? MaximumHeightRequest : double.PositiveInfinity;
+                max = Math.Max(max, _baseMinimumHeight);
+
+                // Nur die Mindesthöhe ändern: Ist der Text länger, wächst das Feld trotzdem weiter
+                MinimumHeightRequest = Math.Clamp(_resizeStartHeight + e.TotalY, _baseMinimumHeight, max);
+                break;
+        }
     }
 
     private void OnFrameTapped(object? sender, TappedEventArgs e)

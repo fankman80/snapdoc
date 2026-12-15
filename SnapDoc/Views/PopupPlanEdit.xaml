@@ -11,12 +11,12 @@
     <Grid x:DataType="views:PopupPlanEdit"
           WidthRequest="320">
         <VerticalStackLayout>
-            <controls:BorderedEntry
-                x:Name="name_entry"
-                Placeholder="{x:Static res:AppResources.planbezeichnung}"/>
-            <controls:BorderedEditor
-                x:Name="desc_entry"
-                Placeholder="{x:Static res:AppResources.beschreibung}"/>
+            <controls:BorderedEntry x:Name="name_entry"
+                                    Placeholder="{x:Static res:AppResources.planbezeichnung}"/>
+            <controls:BorderedEditor x:Name="desc_entry"
+                                     IsResizable="True"
+                                     MinimumHeightRequest="80"
+                                     Placeholder="{x:Static res:AppResources.beschreibung}"/>
 
             <controls:Switch x:Name="allow_export"
                              LabelText="{x:Static res:AppResources.plan_exportieren}"
@@ -116,9 +116,7 @@
             <Grid ColumnDefinitions="*,50,50" Padding="0,-8,0,0">
                 <Label Text="{x:Static res:AppResources.masseinheit}"
                        VerticalTextAlignment="Center"/>
-                <controls:BorderedEditor
-                    Grid.Column="1" Grid.ColumnSpan="2"
-                    x:Name="unit_entry"/>
+                <controls:BorderedEntry Grid.Column="1" Grid.ColumnSpan="2" x:Name="unit_entry"/>
             </Grid>
             
             <Grid ColumnDefinitions="*,*">

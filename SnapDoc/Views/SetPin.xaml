@@ -84,7 +84,8 @@
                     <!-- Name (editierbar) -->
                     <controls:BorderedEditor Grid.Column="1"                                                
                                              VerticalOptions="Start"
-                                             HeightRequest="80"
+                                             IsResizable="True"
+                                             MinimumHeightRequest="80"
                                              Text="{Binding Pin.PinName}"
                                              Placeholder="{x:Static res:AppResources.bezeichnung}"/>
                 </Grid>
@@ -188,6 +189,8 @@
 
                 <!-- ═══ Beschreibung ═══ -->
                 <controls:BorderedEditor Text="{Binding Pin.PinDesc}"
+                                         IsResizable="True"
+                                         MinimumHeightRequest="80"
                                          Placeholder="{x:Static res:AppResources.beschreibung}"/>
 
                 <!-- ═══ Einstellungen ═══ -->

@@ -44,5 +44,16 @@
                                 Unfocused="InnerEditor_Unfocused"
                                 TextChanged="InnerEditor_TextChanged"
                                 SizeChanged="InnerEditor_SizeChanged" />
+        <Grid x:Name="ResizeHandle"
+              IsVisible="{Binding IsResizable, Source={x:Reference this}}"
+              BackgroundColor="Transparent"
+              WidthRequest="32"
+              HeightRequest="32"
+              HorizontalOptions="End"
+              VerticalOptions="End">
+            <Grid.GestureRecognizers>
+                <PanGestureRecognizer PanUpdated="OnResizeHandlePanUpdated" />
+            </Grid.GestureRecognizers>
+        </Grid>
     </Grid> 
 </ContentView>
