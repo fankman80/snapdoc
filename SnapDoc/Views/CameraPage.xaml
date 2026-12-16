@@ -105,11 +105,13 @@
                                              ValueChanged="OnZoomSliderValueChanged" />
             </Grid>
 
-            <!-- Getönte Fläche hinter den Bedienknöpfen (wie iOS) -->
-            <BoxView VerticalOptions="End"
-                     HeightRequest="140"
-                     Color="#73000000"
-                     InputTransparent="True" />
+            <!-- Getönte Fläche hinter den Bedienknöpfen -->
+            <Grid x:Name="controlScrim"
+                  VerticalOptions="End"
+                  SafeAreaEdges="None"
+                  HeightRequest="140"
+                  BackgroundColor="#73000000"
+                  InputTransparent="True" />
             
             <Grid x:Name="liveButtons"
                   VerticalOptions="End"

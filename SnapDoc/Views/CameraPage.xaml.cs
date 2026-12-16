@@ -43,6 +43,16 @@ public partial class CameraPage : ContentPage
     public CameraPage()
     {
         InitializeComponent();
+
+#if WINDOWS
+        // Workaround: Unter Windows wird die Hintergrundfarbe beim ersten Aufbau nicht übernommen
+        controlScrim.Loaded += (_, _) =>
+        {
+            var color = controlScrim.BackgroundColor;
+            controlScrim.BackgroundColor = Colors.Transparent;
+            controlScrim.BackgroundColor = color;
+        };
+#endif
         previewArea.SizeChanged += (_, _) => UpdateCameraLayout();
         cameraView.ErrorOccurred += OnCameraErrorOccurred;
         topBar.SizeChanged += (_, _) => UpdateCameraLayout();
