@@ -45,6 +45,7 @@ public partial class CameraPage : ContentPage
         InitializeComponent();
         previewArea.SizeChanged += (_, _) => UpdateCameraLayout();
         cameraView.ErrorOccurred += OnCameraErrorOccurred;
+        topBar.SizeChanged += (_, _) => UpdateCameraLayout();
 
 #if ANDROID
         // Vorschau füllend darstellen (mittig beschnitten) statt eingepasst mit schwarzen Rändern
@@ -353,13 +354,19 @@ public partial class CameraPage : ContentPage
 
     private void UpdateCameraLayout()
     {
+        bool isFull = _userSelectedRatio == -1.0;
+
+        // Normale Formate beginnen unter der Top-Bar, "Voll" ganz oben
+        double top = isFull ? 0 : topBar.Y + topBar.Height;
+
         double width = previewArea.Width;
-        double height = previewArea.Height;
-        if (width <= 0 || height <= 0)
-            return;
+        double height = previewArea.Height - top;
+        if (width <= 0 || height <= 0) return;
 
         bool isPortrait = height > width;
-        double userRatio = ResolveUserRatio();
+        double userRatio = isFull
+            ? NormalizeRatio(previewArea.Width, previewArea.Height)
+            : ResolveUserRatio();
         double target = isPortrait ? (1 / userRatio) : userRatio;
 
         double finalWidth, finalHeight;
@@ -376,12 +383,16 @@ public partial class CameraPage : ContentPage
 
         Dispatcher.Dispatch(() =>
         {
+            previewHost.Margin = new Thickness(0, top, 0, 0);
             previewHost.WidthRequest = finalWidth;
             previewHost.HeightRequest = finalHeight;
             cameraFrame.WidthRequest = finalWidth;
             cameraFrame.HeightRequest = finalHeight;
             cameraView.WidthRequest = finalWidth;
             cameraView.HeightRequest = finalHeight;
+
+            // Im Vollformat liegt die Top-Bar über dem Bild -> leicht abdunkeln
+            topBar.BackgroundColor = isFull ? Color.FromArgb("#59000000") : Colors.Transparent;
 
             if (_isInPreviewMode)
                 LayoutPreviewImage();
@@ -407,6 +418,10 @@ public partial class CameraPage : ContentPage
                 : ratios.Any(r => Math.Abs(r - n.Value) < RatioTolerance))
             .Select(n => new CameraRatio { Name = n.Name, Value = n.Value })
             .ToList();
+
+        // "Voll": Bildschirmformat, aus dem 16:9-Bild seitlich zugeschnitten
+        if (hasWide)
+            available.Add(new CameraRatio { Name = "Voll", Value = -1.0 });
 #else
         var available = NominalRatios
             .Where(n => ratios.Any(r => Math.Abs(r - n.Value) < RatioTolerance))

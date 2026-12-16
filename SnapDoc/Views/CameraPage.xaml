@@ -10,7 +10,8 @@
              SafeAreaEdges="None">
 
     <Grid RowDefinitions="56,*" BackgroundColor="Black">
-        <Grid Grid.Row="0"
+        <Grid x:Name="topBar"
+              Grid.Row="0"
               Padding="8,0"
               ZIndex="10"
               SafeAreaEdges="Container">
@@ -61,7 +62,7 @@
             </HorizontalStackLayout>
         </Grid>
 
-        <Grid Grid.Row="1" x:Name="previewArea">
+        <Grid Grid.Row="0" Grid.RowSpan="2" x:Name="previewArea">
             <Grid x:Name="previewHost"
                   HorizontalOptions="Center"
                   VerticalOptions="Start">
@@ -104,6 +105,12 @@
                                              ValueChanged="OnZoomSliderValueChanged" />
             </Grid>
 
+            <!-- Getönte Fläche hinter den Bedienknöpfen (wie iOS) -->
+            <BoxView VerticalOptions="End"
+                     HeightRequest="140"
+                     Color="#73000000"
+                     InputTransparent="True" />
+            
             <Grid x:Name="liveButtons"
                   VerticalOptions="End"
                   SafeAreaEdges="Container"
