@@ -10,13 +10,10 @@
              SafeAreaEdges="None">
 
     <Grid RowDefinitions="56,*" BackgroundColor="Black">
-
-        <!-- Top-Bar: bleibt immer oben (Hochformat gesperrt), Icons drehen sich -->
         <Grid Grid.Row="0"
               Padding="8,0"
               ZIndex="10"
               SafeAreaEdges="Container">
-
             <Button x:Name="closeButton"
                     Text="{x:Static local:MaterialIcons.Close}"
                     HorizontalOptions="Start"
@@ -29,7 +26,6 @@
                     TextColor="White"
                     BackgroundColor="Transparent"
                     Clicked="OnCloseClicked" />
-
             <Button x:Name="flashButton"
                     Text="{x:Static local:MaterialIcons.Flash_auto}"
                     HorizontalOptions="Center"
@@ -43,7 +39,6 @@
                     BackgroundColor="Transparent"
                     Clicked="OnFlashButtonClicked" />
 
-            <!-- Quadratische Buttons, damit der gedrehte Text nicht ueberlappt -->
             <HorizontalStackLayout x:Name="ratioContainer"
                                    HorizontalOptions="End"
                                    VerticalOptions="Center"
@@ -70,7 +65,6 @@
             <Grid x:Name="previewHost"
                   HorizontalOptions="Center"
                   VerticalOptions="Start">
-
                 <Grid x:Name="cameraFrame"
                       IsClippedToBounds="True"
                       HorizontalOptions="Center"
@@ -82,14 +76,13 @@
                     </toolkit:CameraView>
                 </Grid>
 
-                <!-- AbsoluteLayout erlaubt es, das Bild mit vertauschten Massen zu platzieren und dann um 90 Grad zu drehen -->
                 <AbsoluteLayout x:Name="previewImageLayer"
                                 IsVisible="False"
                                 BackgroundColor="Black">
                     <Image x:Name="previewImage"
                            Aspect="AspectFit" />
                 </AbsoluteLayout>
-    
+
                 <controls:VerticalZoomSlider x:Name="customZoomSlider"
                                              VerticalOptions="Center"
                                              HorizontalOptions="End"
@@ -109,112 +102,111 @@
                                              HeightRequest="280"
                                              WidthRequest="80"
                                              ValueChanged="OnZoomSliderValueChanged" />
+            </Grid>
 
-                <Grid x:Name="liveButtons"
-                      VerticalOptions="End"
-                      Margin="0,0,0,24"
-                      ColumnDefinitions="*,Auto,*">
+            <Grid x:Name="liveButtons"
+                  VerticalOptions="End"
+                  SafeAreaEdges="Container"
+                  Margin="0,0,0,32"
+                  ColumnDefinitions="*,Auto,*">
+                <Button Grid.Column="0"
+                        x:Name="torchButton"
+                        IsVisible="False"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        HeightRequest="52"
+                        WidthRequest="52"
+                        CornerRadius="26"
+                        Padding="0"
+                        Text="{x:Static local:MaterialIcons.Flashlight_off}"
+                        FontSize="30"
+                        FontFamily="MaterialOutlined"
+                        TextColor="White"
+                        BackgroundColor="#404040"
+                        Opacity="0.6"
+                        Clicked="OnTorchClicked" />
 
-                    <!-- Taschenlampe: links vom Ausloeser -->
-                    <Button Grid.Column="0"
-                            x:Name="torchButton"
-                            IsVisible="False"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center"
-                            HeightRequest="52"
-                            WidthRequest="52"
-                            CornerRadius="26"
-                            Padding="0"
-                            Text="{x:Static local:MaterialIcons.Flashlight_off}"
-                            FontSize="30"
-                            FontFamily="MaterialOutlined"
-                            TextColor="White"
-                            BackgroundColor="#404040"
-                            Opacity="0.6"
-                            Clicked="OnTorchClicked" />
+                <Button Grid.Column="1"
+                        x:Name="controlButton"
+                        HeightRequest="76"
+                        WidthRequest="76"
+                        CornerRadius="38"
+                        Padding="0"
+                        Text=""
+                        BackgroundColor="Transparent"
+                        BorderColor="White"
+                        BorderWidth="5"
+                        Clicked="OnCaptureClicked">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Property="Scale" Value="0.9" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                </Button>
 
-                    <!-- Ausloeser: mittig, groesser, rund, mit Animation bei Klick -->
-                    <Button Grid.Column="1"
-                            x:Name="controlButton"
-                            HeightRequest="76"
-                            WidthRequest="76"
-                            CornerRadius="38"
-                            Padding="0"
-                            Text=""
-                            BackgroundColor="Transparent"
-                            BorderColor="White"
-                            BorderWidth="5"
-                            Clicked="OnCaptureClicked">
-                        <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroupList>
-                                <VisualStateGroup x:Name="CommonStates">
-                                    <VisualState x:Name="Normal">
-                                        <VisualState.Setters>
-                                            <Setter Property="Scale" Value="1" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Pressed">
-                                        <VisualState.Setters>
-                                            <Setter Property="Scale" Value="0.9" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                </VisualStateGroup>
-                            </VisualStateGroupList>
-                        </VisualStateManager.VisualStateGroups>
-                    </Button>
+                <Button Grid.Column="2"
+                        x:Name="switchCameraButton"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center"
+                        HeightRequest="52"
+                        WidthRequest="52"
+                        CornerRadius="26"
+                        Padding="0"
+                        Text="{x:Static local:MaterialIcons.Flip_camera_ios}"
+                        FontSize="30"
+                        FontFamily="MaterialOutlined"
+                        TextColor="White"
+                        BackgroundColor="#404040"
+                        Opacity="0.6"
+                        Clicked="OnSwitchCameraClicked" />
+            </Grid>
 
-                    <!-- Kamerawechsel: rechts vom Ausloeser -->
-                    <Button Grid.Column="2"
-                            x:Name="switchCameraButton"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center"
-                            HeightRequest="52"
-                            WidthRequest="52"
-                            CornerRadius="26"
-                            Padding="0"
-                            Text="{x:Static local:MaterialIcons.Flip_camera_ios}"
-                            FontSize="30"
-                            FontFamily="MaterialOutlined"
-                            TextColor="White"
-                            BackgroundColor="#404040"
-                            Opacity="0.6"
-                            Clicked="OnSwitchCameraClicked" />
-                </Grid>
-
-                <Grid x:Name="previewButtons"
-                      IsVisible="False"
-                      VerticalOptions="End"
-                      HorizontalOptions="Center"
-                      Margin="0,0,0,24"
-                      ColumnDefinitions="Auto,Auto"
-                      ColumnSpacing="40">
-
-                    <Button Grid.Column="0"
-                            x:Name="retakeButton"
-                            Text="{x:Static local:MaterialIcons.Close}"
-                            FontSize="30"
-                            FontFamily="MaterialOutlined"
-                            Padding="0"
-                            HeightRequest="64"
-                            WidthRequest="64"
-                            CornerRadius="32"
-                            Clicked="OnRetakeClicked"
-                            BackgroundColor="#E53935"
-                            TextColor="White" />
-
-                    <Button Grid.Column="1"
-                            x:Name="confirmButton"
-                            Text="{x:Static local:MaterialIcons.Save}"
-                            FontSize="30"
-                            FontFamily="MaterialOutlined"
-                            Padding="0"
-                            HeightRequest="64"
-                            WidthRequest="64"
-                            CornerRadius="32"
-                            Clicked="OnConfirmClicked"
-                            BackgroundColor="#43A047"
-                            TextColor="White" />
-                </Grid>
+            <Grid x:Name="previewButtons"
+                  IsVisible="False"
+                  VerticalOptions="End"
+                  HorizontalOptions="Center"
+                  SafeAreaEdges="Container"
+                  Margin="0,0,0,32"
+                  HeightRequest="76"
+                  ColumnDefinitions="Auto,Auto"
+                  ColumnSpacing="40">
+                <Button Grid.Column="0"
+                        x:Name="retakeButton"
+                        Text="{x:Static local:MaterialIcons.Close}"
+                        FontSize="30"
+                        FontFamily="MaterialOutlined"
+                        Padding="0"
+                        HeightRequest="64"
+                        WidthRequest="64"
+                        CornerRadius="32"
+                        VerticalOptions="Center"
+                        Clicked="OnRetakeClicked"
+                        BackgroundColor="#E53935"
+                        TextColor="White" />
+                <Button Grid.Column="1"
+                        x:Name="confirmButton"
+                        Text="{x:Static local:MaterialIcons.Save}"
+                        FontSize="30"
+                        FontFamily="MaterialOutlined"
+                        Padding="0"
+                        HeightRequest="64"
+                        WidthRequest="64"
+                        CornerRadius="32"
+                        VerticalOptions="Center"
+                        Clicked="OnConfirmClicked"
+                        BackgroundColor="#43A047"
+                        TextColor="White" />
             </Grid>
         </Grid>
 
