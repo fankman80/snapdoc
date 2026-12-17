@@ -7,6 +7,8 @@ namespace SnapDoc.Services;
 /// <summary>
 /// Prioritäten: lokale Liste (SettingsService) + projektbezogene Liste (Projektdatei).
 /// Die lokale Liste wird durch Projekte nie verändert.
+/// Gelöschte Projekt-Prioritäten bleiben als Tombstone (DeletedAt) erhalten,
+/// damit Sync und lokale Listen anderer Geräte sie nicht wieder einfügen.
 /// </summary>
 public static class PriorityService
 {
@@ -29,7 +31,28 @@ public static class PriorityService
         => string.Equals(a?.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
 
     public static PriorityItem Find(IEnumerable<PriorityItem> items, string key)
-        => string.IsNullOrWhiteSpace(key) ? null : items?.FirstOrDefault(i => Same(i.Key, key));
+        => string.IsNullOrWhiteSpace(key) ? null
+           : items?.FirstOrDefault(i => i != null && !i.IsDeleted && Same(i.Key, key));
+
+    private static PriorityItem FindAny(IEnumerable<PriorityItem> items, string key)
+        => string.IsNullOrWhiteSpace(key) ? null
+           : items?.FirstOrDefault(i => i != null && Same(i.Key, key));
+
+    private static bool IsTombstoned(IEnumerable<PriorityItem> items, string key)
+        => FindAny(items, key)?.IsDeleted == true;
+
+    private static void Revive(PriorityItem item, string color, DateTimeOffset now)
+    {
+        item.DeletedAt = null;
+        item.Color = color ?? item.Color ?? DefaultColor;
+        item.ModifiedAt = now;
+    }
+
+    private static void Kill(PriorityItem item, DateTimeOffset now)
+    {
+        item.DeletedAt = now;
+        item.ModifiedAt = now;
+    }
 
     private static IEnumerable<Pin> AllPins(JsonDataModel data)
         => data?.Plans?.Values
@@ -41,18 +64,19 @@ public static class PriorityService
     //  Anzeige
     // ---------------------------------------------------------------
 
-    /// <summary>Leer + Projekt-Prioritäten + lokale, die im Projekt fehlen.</summary>
+    /// <summary>Leer + Projekt-Prioritäten + lokale, die im Projekt fehlen (und dort nicht gelöscht sind).</summary>
     public static List<string> PickerKeys()
     {
+        var project = Project;
         var keys = new List<string> { "" };
 
-        foreach (var item in Project.Concat(Local))
+        foreach (var item in project.Where(i => !i.IsDeleted).Concat(Local))
         {
             if (string.IsNullOrWhiteSpace(item?.Key)) continue;
+            if (IsTombstoned(project, item.Key)) continue;
             if (keys.Any(k => Same(k, item.Key))) continue;
             keys.Add(item.Key);
         }
-
         return keys;
     }
 
@@ -62,7 +86,6 @@ public static class PriorityService
         string color = Find(Project, key)?.Color;
         if (string.IsNullOrWhiteSpace(color))
             color = Find(Local, key)?.Color;
-
         return string.IsNullOrWhiteSpace(color) ? null : color;
     }
 
@@ -70,15 +93,14 @@ public static class PriorityService
     //  Bearbeiten (SetPin)
     // ---------------------------------------------------------------
 
-    /// <summary>Neue Priorität lokal und im Projekt anlegen (oder vorhandene liefern).</summary>
+    /// <summary>Neue Priorität lokal und im Projekt anlegen (oder vorhandene liefern / wiederbeleben).</summary>
     public static PriorityItem AddOrGet(string key)
     {
         key = key.Trim();
         var now = DateTimeOffset.UtcNow;
-
-        var project = Find(Project, key);
+        var project = FindAny(Project, key);
         var local = Find(Local, key);
-        string color = project?.Color ?? local?.Color ?? DefaultColor;
+        string color = (project is { IsDeleted: false } ? project.Color : null) ?? local?.Color ?? DefaultColor;
 
         if (local == null)
             Local.Add(new PriorityItem { Key = project?.Key ?? key, Color = color, ModifiedAt = now });
@@ -88,6 +110,8 @@ public static class PriorityService
             project = new PriorityItem { Key = local?.Key ?? key, Color = color, ModifiedAt = now };
             Project.Add(project);
         }
+        else if (project.IsDeleted)
+            Revive(project, color, now);
 
         return project;
     }
@@ -95,7 +119,6 @@ public static class PriorityService
     public static void SetColor(string key, string color)
     {
         var now = DateTimeOffset.UtcNow;
-
         foreach (var list in new[] { Local, Project })
         {
             if (Find(list, key) is { } item)
@@ -112,39 +135,67 @@ public static class PriorityService
         newKey = newKey.Trim();
         var now = DateTimeOffset.UtcNow;
 
-        foreach (var list in new[] { Local, Project })
+        // Lokal: wie bisher (kein Sync nötig)
+        var localItem = Find(Local, oldKey);
+        if (localItem != null)
         {
-            var item = Find(list, oldKey);
-            if (item == null) continue;
-
-            var target = Find(list, newKey);
-            if (target != null && !ReferenceEquals(target, item))
-            {
-                list.Remove(item);            // Name existiert schon -> zusammenführen
-            }
+            var localTarget = Find(Local, newKey);
+            if (localTarget != null && !ReferenceEquals(localTarget, localItem))
+                Local.Remove(localItem);
             else
             {
-                item.Key = newKey;
-                item.ModifiedAt = now;
+                localItem.Key = newKey;
+                localItem.ModifiedAt = now;
             }
         }
 
-        string finalKey = Find(Project, newKey)?.Key ?? newKey;
+        // Projekt: alter Key wird Tombstone, neuer Key aktiv
+        var project = Project;
+        var oldItem = Find(project, oldKey);
+
+        if (oldItem != null)
+        {
+            if (Same(oldKey, newKey))
+            {
+                oldItem.Key = newKey;
+                oldItem.ModifiedAt = now;
+            }
+            else
+            {
+                var target = FindAny(project, newKey);
+                if (target == null)
+                    project.Add(new PriorityItem { Key = newKey, Color = oldItem.Color, ModifiedAt = now });
+                else if (target.IsDeleted)
+                    Revive(target, oldItem.Color, now);
+
+                Kill(oldItem, now);
+            }
+        }
+
+        string finalKey = Find(project, newKey)?.Key ?? newKey;
 
         foreach (var pin in AllPins(GlobalJson.Data).Where(p => Same(p.PriorityKey, oldKey)))
         {
             pin.PriorityKey = finalKey;
             pin.Touch();
         }
-
         return finalKey;
     }
 
-    /// <summary>Löschen in beiden Listen, Pins verlieren die Priorität.</summary>
+    /// <summary>Lokal entfernen, im Projekt als Tombstone markieren, Pins verlieren die Priorität.</summary>
     public static void Delete(string key)
     {
+        if (string.IsNullOrWhiteSpace(key)) return;
+        var now = DateTimeOffset.UtcNow;
+
         Local.RemoveAll(i => !string.IsNullOrWhiteSpace(i.Key) && Same(i.Key, key));
-        Project.RemoveAll(i => Same(i.Key, key));
+
+        var project = Project;
+        var item = FindAny(project, key);
+        if (item == null)
+            project.Add(new PriorityItem { Key = key.Trim(), Color = DefaultColor, ModifiedAt = now, DeletedAt = now });
+        else if (!item.IsDeleted)
+            Kill(item, now);
 
         foreach (var pin in AllPins(GlobalJson.Data).Where(p => Same(p.PriorityKey, key)))
         {
@@ -158,21 +209,20 @@ public static class PriorityService
     // ---------------------------------------------------------------
 
     /// <summary>
-    /// Beim Speichern: alle lokalen Prioritäten ins Projekt übernehmen.
-    /// Bei gleichem Key nur überschreiben, wenn die lokale Farbe neuer ist.
+    /// Beim Speichern: lokale Prioritäten ins Projekt übernehmen.
+    /// Im Projekt gelöschte Keys (Tombstones) werden NICHT wieder eingefügt.
     /// </summary>
     public static bool IncludeLocalPriorities(JsonDataModel data)
     {
         if (data == null) return false;
         data.PriorityItems ??= [];
-
         bool changed = false;
 
         foreach (var local in Local.ToList())
         {
             if (string.IsNullOrWhiteSpace(local?.Key)) continue;
 
-            var existing = Find(data.PriorityItems, local.Key);
+            var existing = FindAny(data.PriorityItems, local.Key);
 
             if (existing == null)
             {
@@ -184,6 +234,10 @@ public static class PriorityService
                 });
                 changed = true;
             }
+            else if (existing.IsDeleted)
+            {
+                continue;   // in diesem Projekt gelöscht
+            }
             else if (local.ModifiedAt > existing.ModifiedAt && local.Color != existing.Color)
             {
                 existing.Color = local.Color;
@@ -191,37 +245,42 @@ public static class PriorityService
                 changed = true;
             }
         }
-
         return changed;
     }
 
-    /// <summary>Projektlisten vereinigen. Lokale Settings bleiben unberührt.</summary>
+    /// <summary>Projektlisten zusammenführen (Last-Writer-Wins inkl. Löschung). Lokale Settings bleiben unberührt.</summary>
     public static bool Merge(JsonDataModel local, JsonDataModel cloud)
     {
         if (local == null || cloud?.PriorityItems == null) return false;
         local.PriorityItems ??= [];
-
         bool changed = false;
 
         foreach (var c in cloud.PriorityItems.ToList())
         {
             if (string.IsNullOrWhiteSpace(c?.Key)) continue;
 
-            var l = Find(local.PriorityItems, c.Key);
+            var l = FindAny(local.PriorityItems, c.Key);
 
             if (l == null)
             {
-                local.PriorityItems.Add(new PriorityItem { Key = c.Key, Color = c.Color, ModifiedAt = c.ModifiedAt });
+                local.PriorityItems.Add(new PriorityItem
+                {
+                    Key = c.Key,
+                    Color = c.Color,
+                    ModifiedAt = c.ModifiedAt,
+                    DeletedAt = c.DeletedAt
+                });
                 changed = true;
             }
-            else if (c.ModifiedAt > l.ModifiedAt)
+            else if (c.ModifiedAt > l.ModifiedAt || (c.ModifiedAt == l.ModifiedAt && c.IsDeleted && !l.IsDeleted))
             {
+                l.Key = c.Key;
                 l.Color = c.Color;
                 l.ModifiedAt = c.ModifiedAt;
+                l.DeletedAt = c.DeletedAt;
                 changed = true;
             }
         }
-
         return changed;
     }
 
@@ -244,22 +303,18 @@ public static class PriorityService
             if (pin.PriorityKey == null)
             {
                 int index = pin.LegacyPinPriority ?? 0;
-
-                pin.PriorityKey = index > 0 && index < legacy.Count
-                    ? legacy[index].Key ?? string.Empty
-                    : string.Empty;
+                pin.PriorityKey = index > 0 && index < legacy.Count ? legacy[index].Key ?? string.Empty : string.Empty;
                 changed = true;
             }
 
-            // Alten Index nicht mehr zurückschreiben
             if (pin.LegacyPinPriority != null)
             {
                 pin.LegacyPinPriority = null;
                 changed = true;
             }
 
-            if (!string.IsNullOrWhiteSpace(pin.PriorityKey) &&
-                Find(data.PriorityItems, pin.PriorityKey) == null)
+            // Tombstones zählen als "vorhanden" -> nicht wiederbeleben
+            if (!string.IsNullOrWhiteSpace(pin.PriorityKey) && FindAny(data.PriorityItems, pin.PriorityKey) == null)
             {
                 data.PriorityItems.Add(new PriorityItem
                 {
@@ -269,7 +324,6 @@ public static class PriorityService
                 changed = true;
             }
         }
-
         return changed;
     }
 }

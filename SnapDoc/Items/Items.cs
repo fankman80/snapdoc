@@ -4,6 +4,7 @@ using SkiaSharp;
 using SnapDoc.Items;
 using SnapDoc.Models;
 using SnapDoc.Services;
+using System.Text.Json.Serialization;
 
 namespace SnapDoc;
 
@@ -120,16 +121,21 @@ public partial class PlanItem(Plan plan) : ModelItem<Plan>(plan)
 }
 
 // =====================================================================
-//  Prioritäten
+// Prioritäten
 // =====================================================================
 public class PriorityItem
 {
     public required string Key { get; set; }
     public required string Color { get; set; }
-
-    // Für den Sync: bei gleichem Key gewinnt die neuere Farbe
     public DateTimeOffset ModifiedAt { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? DeletedAt { get; set; }
+
+    [JsonIgnore]
+    public bool IsDeleted => DeletedAt != null;
 }
+
 
 // =====================================================================
 //  Pins
