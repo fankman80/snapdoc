@@ -811,6 +811,8 @@ public partial class TileImageView : ContentView, IDisposable
 
         DrawMapAndPins(canvas, fullClip, isPrimaryPass: true);
 
+        DrawPinPhotoPreview(canvas, fullClip);
+
         bool drawingHandleActive = DrawingLayer?.IsActive == true && DrawingLayer.ActiveHandle.HasValue;
 
         if (SettingsService.Instance.IsLoupeEnabled && (_draggedPin != null || drawingHandleActive))
@@ -2243,6 +2245,8 @@ public partial class TileImageView : ContentView, IDisposable
     // ---------------------------------------------------------------------------------
     private async Task ProcessNewImageAsync(string imagePath)
     {
+        ResetPinPhotoPreview();
+
         _cts?.Cancel();
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
@@ -2754,9 +2758,14 @@ public partial class TileImageView : ContentView, IDisposable
     protected virtual void Dispose(bool disposing)
     {
         if (_disposed) return;
+
+        ResetPinPhotoPreview();
+
         _disposed = true;
 
         if (!disposing) return;
+
+        _previewCardPaint.Dispose();
 
         if (_canvasView != null)
         {
@@ -2828,6 +2837,7 @@ public class MapPin
     public bool IsLockAutoScale { get; set; }
     public float PinScale { get; set; } = 1.0f;
     public Point Anchor { get; set; } = new Point(0.5, 0.5);
+    public IReadOnlyList<string> ThumbnailPaths { get; set; } = Array.Empty<string>();
 }
 
 // =====================================================================================

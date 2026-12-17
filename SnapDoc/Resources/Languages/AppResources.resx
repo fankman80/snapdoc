@@ -1514,4 +1514,19 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   <data name="planfarbe_waehlen" xml:space="preserve">
     <value>Planfarbe wählen</value>
   </data>
+  <data name="pin_fotos_anzeigen" xml:space="preserve">
+    <value>Pin-Fotos anzeigen</value>
+  </data>
+  <data name="pin_fotovorschau_einstellungen" xml:space="preserve">
+    <value>Einstellungen der Fotovorschau</value>
+  </data>
+  <data name="pin_fotovorschau_groesse" xml:space="preserve">
+    <value>Grösse der Vorschaubilder</value>
+  </data>
+  <data name="pin_fotovorschau_anzahl" xml:space="preserve">
+    <value>Maximale Anzahl Vorschaubilder</value>
+  </data>
+  <data name="pin_fotovorschau_mindestzoom" xml:space="preserve">
+    <value>Mindestzoom für die Vorschau</value>
+  </data>
 </root>

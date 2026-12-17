@@ -17,6 +17,7 @@ internal class SettingsModel
     public int? IconCategory { get; set; } // Icon-Kategorie
     public bool? IsPlanRotateLocked { get; set; } // Planrotation sperren
     public bool? IsShowLockBadges { get; set; } // Sperr-Icons auf den Pins anzeigen
+    public bool? IsShowPinPhotoPreview { get; set; } // Zeige Foto-Thumbnails neben den Pins
     public bool? IsPlanListThumbnails { get; set; } // Planliste mit Thumbnails anzeigen
     public bool? IsHideInactivePlans { get; set; } // Inaktive Pläne in der Planliste ausblenden
     public bool? IsPinAutoLock { get; set; } // Pin nach Platzierung automatisch sperren
@@ -76,6 +77,9 @@ internal class SettingsModel
     public float? LockIconOffset { get; set; } // Offset der Sperr-Icons auf den Pins
     public float? LockIconSize { get; set; } // Größe der Sperr-Icons auf den Pins
     public byte? LockIconOpacity { get; set; } // Transparenz der Sperr-Icons auf den Pins
+    public int? MaxPreviewPhotos { get; set; } // Maximale Anzahl der Fotos, die in der Vorschau angezeigt werden
+    public float? PreviewZoomThreshold { get; set; } // Zoomstufe, ab der die Foto-Vorschau angezeigt wird
+    public int? PreviewSizeDp { get; set; } // Größe der Foto-Vorschau in Dp
     public int? ParallelDownloads { get; set; } // Anzahl paralleler Downloads
     public int? ParallelUploads { get; set; } // Anzahl paralleler Uploads
     public int? CloudPollingIntervall { get; set; } // Intervall für die Cloud-Abfrage in Sekunden

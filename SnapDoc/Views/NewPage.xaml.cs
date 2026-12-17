@@ -23,6 +23,7 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
     private readonly Plan thisPlan;
     private bool isPinSet = false;
     private MapPin tappedPin = null;
+    private string _pinIdToRefreshOnReturn;
     private bool isFirstLoad = true;
     private readonly GeolocationViewModel geoViewModel = GeolocationViewModel.Instance;
     private readonly System.Collections.ObjectModel.ObservableCollection<MapPin> pinList = [];
@@ -145,6 +146,8 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
         }
         else if (pinZoom != null)
             ZoomToPin(pinZoom);
+
+        RefreshPinThumbnailsOnReturn();
 
         var appShell = Shell.Current as AppShell;
         appShell?.HighlightCurrentPlan(planId);
@@ -353,6 +356,41 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
         return pin;
     }
 
+    private void RefreshPinThumbnailsOnReturn()
+    {
+        var pinId = _pinIdToRefreshOnReturn;
+        _pinIdToRefreshOnReturn = null;
+
+        if (string.IsNullOrEmpty(pinId) ||
+            !SyncOps.TryGetLivePlan(planId, out var livePlan) ||
+            !SyncOps.TryGetLivePin(livePlan, pinId, out var pinData))
+            return;
+
+        var mapPin = pinList.FirstOrDefault(p => p.Id == pinId);
+        if (mapPin == null)
+            return;
+
+        var paths = BuildThumbnailPaths(pinData);
+        if (mapPin.ThumbnailPaths.SequenceEqual(paths, StringComparer.Ordinal))
+            return;
+
+        mapPin.ThumbnailPaths = paths;
+        PlanImage.InvalidateSurface();
+    }
+
+    private static string[] BuildThumbnailPaths(Pin pinData)
+    {
+        return SyncOps.LiveFotos(pinData)
+            .Select(kv => kv.Value.File)
+            .Where(file => !string.IsNullOrWhiteSpace(file))
+            .Select(file => Path.Combine(
+                Settings.DataDirectory,
+                SettingsService.Instance.ProjectPath,
+                GlobalJson.Data.ThumbnailPath,
+                file))
+            .ToArray();
+    }
+
     private async Task<MapPin> CreateMapPinAsync(string pinId)
     {
         if (!SyncOps.TryGetLivePin(thisPlan, pinId, out var pinData))
@@ -414,14 +452,13 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
             Id = pinData.SelfId,
             RelativeX = (float)pinData.Pos.X,
             RelativeY = (float)pinData.Pos.Y,
+            ThumbnailPaths = BuildThumbnailPaths(pinData),
             IconPath = resolvedPath,
             IsLockRotate = pinData.IsLockRotate,
             IsLockPosition = pinData.IsLockPosition,
             IsCustomPin = pinData.IsCustomPin,
             IsLockAutoScale = pinData.IsLockAutoScale,
-            Rotation = pinData.IsLockRotate
-                ? (float)pinData.PinRotation
-                : (float)PlanImage.CurrentRotation * -1 + (float)pinData.PinRotation,
+            Rotation = pinData.IsLockRotate ? (float)pinData.PinRotation : (float)PlanImage.CurrentRotation * -1 + (float)pinData.PinRotation,
             PinScale = (float)pinData.PinScale,
             Anchor = currentAnchor
         };
@@ -435,7 +472,7 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
         if (isPinSet) return;
 
         tappedPin = pin;
-
+        _pinIdToRefreshOnReturn = pin.Id;
         await Shell.Current.GoToAsync($"setpin?planId={planId}&pinId={pin.Id}");
     }
 
@@ -670,6 +707,7 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
                 Id = pinData.SelfId,
                 RelativeX = (float)pinData.Pos.X,
                 RelativeY = (float)pinData.Pos.Y,
+                ThumbnailPaths = BuildThumbnailPaths(pinData),
                 IconPath = pinPath,
                 IsLockRotate = pinData.IsLockRotate,
                 IsLockPosition = pinData.IsLockPosition,

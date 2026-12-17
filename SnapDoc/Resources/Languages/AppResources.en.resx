@@ -1514,4 +1514,19 @@ Do you want to replace the existing template?</value>
   <data name="planfarbe_waehlen" xml:space="preserve">
     <value>Choose plan color</value>
   </data>
+  <data name="pin_fotos_anzeigen" xml:space="preserve">
+    <value>Show pin photos</value>
+  </data>
+  <data name="pin_fotovorschau_einstellungen" xml:space="preserve">
+    <value>Photo preview settings</value>
+  </data>
+  <data name="pin_fotovorschau_groesse" xml:space="preserve">
+    <value>Thumbnail size</value>
+  </data>
+  <data name="pin_fotovorschau_anzahl" xml:space="preserve">
+    <value>Maximum number of thumbnails</value>
+  </data>
+  <data name="pin_fotovorschau_mindestzoom" xml:space="preserve">
+    <value>Minimum zoom for previews</value>
+  </data>
 </root>

@@ -2716,6 +2716,51 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Pin-Fotos anzeigen ähnelt.
+        /// </summary>
+        internal static string pin_fotos_anzeigen {
+            get {
+                return ResourceManager.GetString("pin_fotos_anzeigen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Maximale Anzahl Vorschaubilder ähnelt.
+        /// </summary>
+        internal static string pin_fotovorschau_anzahl {
+            get {
+                return ResourceManager.GetString("pin_fotovorschau_anzahl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Einstellungen der Fotovorschau ähnelt.
+        /// </summary>
+        internal static string pin_fotovorschau_einstellungen {
+            get {
+                return ResourceManager.GetString("pin_fotovorschau_einstellungen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Grösse der Vorschaubilder ähnelt.
+        /// </summary>
+        internal static string pin_fotovorschau_groesse {
+            get {
+                return ResourceManager.GetString("pin_fotovorschau_groesse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Mindestzoom für die Vorschau ähnelt.
+        /// </summary>
+        internal static string pin_fotovorschau_mindestzoom {
+            get {
+                return ResourceManager.GetString("pin_fotovorschau_mindestzoom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Pin-Icon (Breite + Höhe) ähnelt.
         /// </summary>
         internal static string pin_icon_breite_hoehe {

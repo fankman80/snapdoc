@@ -87,6 +87,16 @@ public partial class PopupSettings : Popup, IQueryAttributable
         }
     }
 
+    private async void PinPhotoPreviewClicked(object sender, EventArgs e)
+    {
+        var popup = new PopupPinPhotoPreviewSettings();
+        var result = await Shell.Current.ShowPopupAsync<string>(popup, Settings.PopupOptions);
+
+        if (result.Result != null)
+        {
+        }
+    }
+
     private async void GestureHelperSettingsClicked(object sender, EventArgs e)
     {
         var popup = new PopupGestureHelperSettings();

@@ -1,12 +1,12 @@
 ﻿#nullable disable
 using CommunityToolkit.Mvvm.ComponentModel;
+using SkiaSharp;
 using SnapDoc.Resources.Languages;
+using SnapDoc.Services.Cloud;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using SkiaSharp;
-using SnapDoc.Services.Cloud;
 
 namespace SnapDoc.Services;
 
@@ -151,6 +151,10 @@ public partial class SettingsService : ObservableObject
     [ObservableProperty, Persist] public partial double DefaultPinZoom { get; set; } = 4;
     [ObservableProperty, Persist] public partial bool IsPlanRotateLocked { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsShowLockBadges { get; set; } = true;
+    [ObservableProperty, Persist] public partial bool IsShowPinPhotoPreview { get; set; } = false;
+    [ObservableProperty, Persist] public partial int MaxPreviewPhotos { get; set; } = 3;
+    [ObservableProperty, Persist] public partial float PreviewZoomThreshold { get; set; } = 3;
+    [ObservableProperty, Persist] public partial int PreviewSizeDp { get; set; } = 64;
     [ObservableProperty, Persist] public partial bool IsPlanListThumbnails { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsHideInactivePlans { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsPinAutoLock { get; set; } = false;

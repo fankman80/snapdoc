@@ -27,42 +27,48 @@
                     UpperValue="{Binding PinMaxScaleLimit, Mode=TwoWay}"/>
 
                 <!-- Lock Plan Rotation -->
-                <controls:Switch LabelText="{x:Static res:AppResources.planrotation_sperren}"
+                <controls:Switch
+                    LabelText="{x:Static res:AppResources.planrotation_sperren}"
                     IsToggled="{Binding IsPlanRotateLocked}"
                     HorizontalOptions="Start"
                     VerticalOptions="Center"/>
 
                 <!-- Plan List with Thumbnails -->
-                <controls:Switch LabelText="{x:Static res:AppResources.planliste_mit_vorschau}"
+                <controls:Switch
+                    LabelText="{x:Static res:AppResources.planliste_mit_vorschau}"
                     IsToggled="{Binding IsPlanListThumbnails}"
                     HorizontalOptions="Start"
                     VerticalOptions="Center"/>
 
                 <!-- Hide Inactive Plans -->
-                <controls:Switch LabelText="{x:Static res:AppResources.inaktive_plaene_ausblenden}"
+                <controls:Switch
+                    LabelText="{x:Static res:AppResources.inaktive_plaene_ausblenden}"
                     IsToggled="{Binding IsHideInactivePlans}"
                     HorizontalOptions="Start"
                     VerticalOptions="Center"/>
 
                 <!-- Lock Pins -->
-                <controls:Switch LabelText="{x:Static res:AppResources.pin_automatisch_sperren}"
+                <controls:Switch
+                    LabelText="{x:Static res:AppResources.pin_automatisch_sperren}"
                     IsToggled="{Binding IsPinAutoLock}"
                     HorizontalOptions="Start"
                     VerticalOptions="Center"/>
 
                 <!-- Show Lock Badges -->
                 <HorizontalStackLayout>
-                    <controls:Switch LabelText="{x:Static res:AppResources.zeige_sperrsymbole}"
+                    <controls:Switch
+                        LabelText="{x:Static res:AppResources.zeige_sperrsymbole}"
                         IsToggled="{Binding IsShowLockBadges}"
                         HorizontalOptions="Start"
                         VerticalOptions="Center"/>
                     <Button
                         Padding="0"
+                        IsVisible="{Binding IsShowLockBadges}"
                         HorizontalOptions="End"
                         VerticalOptions="Center"
                         MaximumHeightRequest="28"
                         MinimumHeightRequest="28"
-                        BackgroundColor="Transparent"
+                        BackgroundColor="Transparent" 
                         ToolTipProperties.Text="{x:Static res:AppResources.eingabehilfe_einstellungen}"
                         Clicked="LockSettingsClicked">
                         <Button.ImageSource>
@@ -71,16 +77,43 @@
                                              Glyph="{x:Static local:MaterialIcons.Settings}" />
                         </Button.ImageSource>
                     </Button>
-                </HorizontalStackLayout>                
-                
-                <!-- Gesture Helper Settings -->
+                </HorizontalStackLayout>
+
+                <!-- Show Preview-Foto near Pins -->
                 <HorizontalStackLayout>
-                    <controls:Switch LabelText="{x:Static res:AppResources.lupe_aktivieren}"
+                    <controls:Switch
+                        LabelText="{x:Static res:AppResources.pin_fotos_anzeigen}"
+                        IsToggled="{Binding IsShowPinPhotoPreview}"
+                        HorizontalOptions="Start"
+                        VerticalOptions="Center"/>
+                    <Button
+                        Padding="0"
+                        IsVisible="{Binding IsShowPinPhotoPreview}"
+                        HorizontalOptions="End"
+                        VerticalOptions="Center"
+                        MaximumHeightRequest="28"
+                        MinimumHeightRequest="28"
+                        BackgroundColor="Transparent" 
+                        ToolTipProperties.Text="{x:Static res:AppResources.pin_fotovorschau_einstellungen}"
+                        Clicked="PinPhotoPreviewClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialOutlined"
+                                             Color="{AppThemeBinding Light={DynamicResource PrimaryText}, Dark={DynamicResource PrimaryDarkText}}"
+                                             Glyph="{x:Static local:MaterialIcons.Settings}" />
+                        </Button.ImageSource>
+                    </Button>
+                </HorizontalStackLayout>
+
+                <!-- Lupe aktivieren -->
+                <HorizontalStackLayout>
+                    <controls:Switch
+                        LabelText="{x:Static res:AppResources.lupe_aktivieren}"
                         IsToggled="{Binding IsLoupeEnabled}"
                         HorizontalOptions="Start"
                         VerticalOptions="Center"/>
                     <Button
                         Padding="0"
+                        IsVisible="{Binding IsLoupeEnabled}"
                         HorizontalOptions="End"
                         VerticalOptions="Center"
                         MaximumHeightRequest="28"
@@ -104,6 +137,7 @@
                         VerticalOptions="Center"/>
                     <Button
                         Padding="0"
+                        IsVisible="{Binding IsMoveOffsetEnabled}"
                         HorizontalOptions="End"
                         VerticalOptions="Center"
                         MaximumHeightRequest="28"

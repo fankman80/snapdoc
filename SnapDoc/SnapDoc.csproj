@@ -163,6 +163,9 @@
 		<Compile Update="Views\PopupCalendarView.xaml.cs">
 			<DependentUpon>PopupCalendarView.xaml</DependentUpon>
 		</Compile>
+		<Compile Update="Views\PopupPinPhotoPreviewSettings.xaml.cs">
+		  <DependentUpon>PopupPinPhotoPreviewSettings.xaml</DependentUpon>
+		</Compile>
 		<Compile Update="Views\PopupLockBadgeSettings.xaml.cs">
 		  <DependentUpon>PopupLockBadgeSettings.xaml</DependentUpon>
 		</Compile>
@@ -239,6 +242,9 @@
 		<MauiXaml Update="Views\NewPage.xaml" Generator="MSBuild:Compile" />
 		<MauiXaml Update="Views\PopupCalendarView.xaml" Generator="MSBuild:Compile" />
 		<MauiXaml Update="Views\PopupColorSelection.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
+		<MauiXaml Update="Views\PopupPinPhotoPreviewSettings.xaml">
 		  <Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
 		<MauiXaml Update="Views\PopupLockBadgeSettings.xaml">
