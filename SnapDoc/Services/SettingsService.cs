@@ -103,7 +103,7 @@ public partial class SettingsService : ObservableObject
     }
 
     // =====================================================================
-    // Laufzeitwerte (werden NICHT gespeichert)
+    // Laufzeitwerte: werden NICHT gespeichert (nur bis zum App-Neustart)
     // =====================================================================
     public string ProjectPath { get; set; }
     [ObservableProperty] public partial string AppVersion { get; set; } = AppInfo.VersionString;
@@ -119,13 +119,23 @@ public partial class SettingsService : ObservableObject
     [ObservableProperty] public partial List<string> AppCameraTools { get; set; }
     [ObservableProperty] public partial List<string> IconCategories { get; set; }
     [ObservableProperty] public partial List<string> MapIcons { get; set; } = Settings.MapIcons;
+
+    // =====================================================================
+    // Auswahlwerte: werden als INDEX gespeichert. Kein [Persist], weil der Text sprachabhängig ist und nur die Position zählt.
+    // Neue Auswahlwerte hier müssen in SaveSettings, LoadSettings und ResetSettingsToDefaults ergänzt werden.
+    // =====================================================================
     [ObservableProperty] public partial string SelectedAppLanguage { get; set; } = Settings.Languages.First().Value;
     [ObservableProperty] public partial string SelectedCameraTool { get; set; } = Settings.CameraTools.First();
     [ObservableProperty] public partial string IconSortCrit { get; set; }
     [ObservableProperty] public partial string PinSortCrit { get; set; }
     [ObservableProperty] public partial string IconCategory { get; set; }
+
+    // =====================================================================
+    // Gespeicherte Einstellungen: [Persist] = automatisch in SaveSettings/LoadSettings
+    // Wichtig: Gespeichert wird erst beim Aufruf von SaveSettings(), nicht bei jeder Änderung.
+    // =====================================================================
     [ObservableProperty, Persist] public partial double OsBaseScale { get; set; } = Settings.OsBaseScale;
-    [ObservableProperty, Persist] public partial double CaptureRatio { get; set; } = 1.33;
+    [ObservableProperty, Persist] public partial double CaptureRatio { get; set; } = 0;
     [ObservableProperty, Persist] public partial bool IconGalleryGridView { get; set; } = false;
     [ObservableProperty, Persist] public partial bool PhotoGalleryGridView { get; set; } = false;
     [ObservableProperty, Persist] public partial bool PinListCompactView { get; set; } = false;

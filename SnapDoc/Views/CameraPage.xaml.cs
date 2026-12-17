@@ -2,6 +2,7 @@ using CommunityToolkit.Maui.Core;
 using Microsoft.Maui.Layouts;
 using SkiaSharp;
 using SnapDoc.Services;
+using System.Runtime.CompilerServices;
 
 namespace SnapDoc.Views;
 
@@ -40,9 +41,59 @@ public partial class CameraPage : ContentPage
     private int _deviceRotation = 0;
     private int _previewRotation = 0;
 
+    // ------------------------------------------------------------------
+    // Gebundene Kamera-Eigenschaften
+    // ------------------------------------------------------------------
+
+    private CameraInfo? _selectedCamera;
+    private float _currentZoom = 1f;
+    private CameraFlashMode _flashMode = CameraFlashMode.Off;
+    private Size _captureResolution = Size.Zero;
+    private bool _isTorchActive;
+
+    public CameraInfo? SelectedCamera
+    {
+        get => _selectedCamera;
+        set => SetField(ref _selectedCamera, value);
+    }
+
+    public float CurrentZoom
+    {
+        get => _currentZoom;
+        private set => SetField(ref _currentZoom, value);
+    }
+
+    public CameraFlashMode FlashMode
+    {
+        get => _flashMode;
+        private set => SetField(ref _flashMode, value);
+    }
+
+    public Size CaptureResolution
+    {
+        get => _captureResolution;
+        private set => SetField(ref _captureResolution, value);
+    }
+
+    public bool IsTorchActive
+    {
+        get => _isTorchActive;
+        private set => SetField(ref _isTorchActive, value);
+    }
+
+    private bool SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value))
+            return false;
+        field = value;
+        OnPropertyChanged(propertyName);
+        return true;
+    }
+
     public CameraPage()
     {
         InitializeComponent();
+        BindingContext = this;
 
 #if WINDOWS
         // Workaround: Unter Windows wird die Hintergrundfarbe beim ersten Aufbau nicht übernommen
@@ -53,14 +104,9 @@ public partial class CameraPage : ContentPage
             controlScrim.BackgroundColor = color;
         };
 #endif
-        previewArea.SizeChanged += (_, _) => UpdateCameraLayout();
-        cameraView.ErrorOccurred += OnCameraErrorOccurred;
-        topBar.SizeChanged += (_, _) => UpdateCameraLayout();
 
-#if ANDROID
-        // Vorschau füllend darstellen (mittig beschnitten) statt eingepasst mit schwarzen Rändern
-        cameraView.HandlerChanged += (_, _) => ApplyPreviewFill();
-#endif
+        previewArea.SizeChanged += (_, _) => UpdateCameraLayout();
+        topBar.SizeChanged += (_, _) => UpdateCameraLayout();
     }
 
     // ------------------------------------------------------------------
@@ -89,7 +135,7 @@ public partial class CameraPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        cameraView.IsTorchOn = false;
+        IsTorchActive = false;
         StopOrientationTracking();
         OrientationLock.Unlock();
         CameraResultService.SetResult(null);
@@ -133,11 +179,18 @@ public partial class CameraPage : ContentPage
 
     private void ApplyCamera(CameraInfo camera)
     {
-        _userSelectedRatio = GetBestRatio(camera);
+        // Gespeicherte Vorliebe, sonst das beste Format der Kamera
+        double saved = SettingsService.Instance.CaptureRatio;
+        _userSelectedRatio = saved != 0 ? saved : GetBestRatio(camera);
 
-        cameraView.SelectedCamera = camera;
-        cameraView.ImageCaptureResolution = SelectResolution(camera, _userSelectedRatio);
-        cameraView.CameraFlashMode = _currentFlashMode;
+        SelectedCamera = camera;
+
+        // Zuerst die verfügbaren Formate bestimmen: passt _userSelectedRatio an,
+        // falls diese Kamera das gespeicherte Format nicht anbietet
+        PopulateRatioButtons(camera);
+
+        // Erst danach die Auflösung zum (ggf. angepassten) Format wählen
+        CaptureResolution = SelectResolution(camera, _userSelectedRatio);
         UpdateFlashButtonUI();
 
         _isTorchOn = false;
@@ -145,9 +198,8 @@ public partial class CameraPage : ContentPage
         UpdateTorchUI();
 
         UpdateCameraLayout();
-        PopulateRatioButtons(camera);
         ApplyZoomRange(camera);
-        ApplyTorch();
+        ApplyTorch();   // setzt auch FlashMode
 
 #if ANDROID
         Dispatcher.Dispatch(ApplyPreviewFill);
@@ -162,7 +214,7 @@ public partial class CameraPage : ContentPage
             await cameraView.StartCameraPreview(cts.Token);
         }
         catch (OperationCanceledException) { }
-        catch (InvalidOperationException){ }
+        catch (InvalidOperationException) { }
     }
 
     private void OnCameraErrorOccurred(object? sender, ErrorOccurredEventArgs e)
@@ -174,14 +226,22 @@ public partial class CameraPage : ContentPage
     {
         if (_isErrorShown)
             return;
-        _isErrorShown = true;
 
+        _isErrorShown = true;
         await Shell.Current.GoToAsync("..");
     }
 
     // ------------------------------------------------------------------
     // Android: Vorschau füllend darstellen
     // ------------------------------------------------------------------
+
+    private void OnCameraHandlerChanged(object? sender, EventArgs e)
+    {
+#if ANDROID
+        // Vorschau füllend darstellen (mittig beschnitten) statt eingepasst mit schwarzen Rändern
+        ApplyPreviewFill();
+#endif
+    }
 
 #if ANDROID
     private void ApplyPreviewFill()
@@ -298,7 +358,12 @@ public partial class CameraPage : ContentPage
     private static double GetBestRatio(CameraInfo camera)
     {
         var valid = ValidResolutions(camera).ToList();
-        if (valid.Count == 0) return 4.0 / 3.0;
+        if (valid.Count == 0)
+#if WINDOWS
+            return 16.0 / 9.0;   // Webcam meldet keine Auflösungen; Vorschau-Stream ist 16:9
+#else
+            return 4.0 / 3.0;
+#endif
 
 #if ANDROID
         if (valid.Any(r => Math.Abs(NormalizeRatio(r.Width, r.Height) - AndroidCaptureRatio) < RatioTolerance))
@@ -330,13 +395,15 @@ public partial class CameraPage : ContentPage
     private Size SelectResolution(CameraInfo camera, double userRatio)
     {
         var valid = ValidResolutions(camera).ToList();
-        if (valid.Count == 0) return new Size(1920, 1080);
+        if (valid.Count == 0)
+            return Size.Zero;    // Standardauflösung der Kamera verwenden
 
 #if ANDROID
         var wide = valid
             .Where(r => Math.Abs(NormalizeRatio(r.Width, r.Height) - AndroidCaptureRatio) < RatioTolerance)
             .OrderByDescending(r => r.Width * r.Height)
             .FirstOrDefault();
+
         if (wide.Width > 0)
             return wide;
 #endif
@@ -357,7 +424,7 @@ public partial class CameraPage : ContentPage
 
     private double GetCaptureRatio()
     {
-        var res = cameraView.ImageCaptureResolution;
+        var res = CaptureResolution;
         if (res.Width <= 0 || res.Height <= 0) return 4.0 / 3.0;
         return NormalizeRatio(res.Width, res.Height);
     }
@@ -398,8 +465,6 @@ public partial class CameraPage : ContentPage
             previewHost.HeightRequest = finalHeight;
             cameraFrame.WidthRequest = finalWidth;
             cameraFrame.HeightRequest = finalHeight;
-            cameraView.WidthRequest = finalWidth;
-            cameraView.HeightRequest = finalHeight;
 
             // Im Vollformat liegt die Top-Bar über dem Bild -> leicht abdunkeln
             topBar.BackgroundColor = isFull ? Color.FromArgb("#59000000") : Colors.Transparent;
@@ -438,9 +503,11 @@ public partial class CameraPage : ContentPage
             .Select(n => new CameraRatio { Name = n.Name, Value = n.Value })
             .ToList();
 #endif
+        // Kamera meldet keine Formate (z.B. Windows-Webcam)
+        if (available.Count == 0)
+            _userSelectedRatio = GetBestRatio(camera);
 
-        if (available.Count > 0 &&
-            !available.Any(r => Math.Abs(r.Value - _userSelectedRatio) < RatioTolerance))
+        if (available.Count > 0 && !available.Any(r => Math.Abs(r.Value - _userSelectedRatio) < RatioTolerance))
         {
             double current = ResolveUserRatio();
             _userSelectedRatio = available.OrderBy(r => Math.Abs(r.Value - current)).First().Value;
@@ -498,7 +565,7 @@ public partial class CameraPage : ContentPage
                 customZoomSlider.Maximum = Math.Min(camera.MaximumZoomFactor, 10);
                 customZoomSlider.Value = camera.MinimumZoomFactor;
             }
-            cameraView.ZoomFactor = camera.MinimumZoomFactor;
+            CurrentZoom = camera.MinimumZoomFactor;
         }
         finally
         {
@@ -509,7 +576,7 @@ public partial class CameraPage : ContentPage
     private void OnZoomSliderValueChanged(object? sender, ValueChangedEventArgs e)
     {
         if (_suppressZoomEvents || !_isZoomSupported) return;
-        cameraView.ZoomFactor = (float)e.NewValue;
+        CurrentZoom = (float)e.NewValue;
         ShowZoomSliderWithTimeout();
     }
 
@@ -809,12 +876,12 @@ public partial class CameraPage : ContentPage
 
     private void ApplyTorch()
     {
-        bool supported = cameraView.SelectedCamera?.IsFlashSupported == true;
+        bool supported = SelectedCamera?.IsFlashSupported == true;
         if (!supported) _isTorchOn = false;
 
         bool on = _isTorchOn && !_isInPreviewMode;
-        cameraView.IsTorchOn = on;
-        cameraView.CameraFlashMode = on ? CameraFlashMode.Off : _currentFlashMode;
+        IsTorchActive = on;
+        FlashMode = on ? CameraFlashMode.Off : _currentFlashMode;
 
         UpdateTorchUI();
     }
@@ -823,8 +890,7 @@ public partial class CameraPage : ContentPage
     {
         torchButton.Text = _isTorchOn ? MaterialIcons.Flashlight_on : MaterialIcons.Flashlight_off;
         torchButton.TextColor = _isTorchOn ? Colors.Black : Colors.White;
-        torchButton.BackgroundColor = _isTorchOn ? Colors.Yellow : Color.FromArgb("#404040");
-        torchButton.Opacity = _isTorchOn ? 1.0 : 0.6;
+        torchButton.BackgroundColor = _isTorchOn ? Colors.Yellow : Color.FromArgb("#33FFFFFF");
 
         // Blitz ist bei Dauerlicht wirkungslos -> sichtbar deaktivieren.
         flashButton.IsEnabled = !_isTorchOn;
@@ -843,16 +909,15 @@ public partial class CameraPage : ContentPage
         }
 
         _userSelectedRatio = val;
+        SettingsService.Instance.CaptureRatio = val;
+        SettingsService.Instance.SaveSettings();
         _isRatioPickerExpanded = false;
         UpdateRatioPickerUI();
 
-        if (cameraView.SelectedCamera is { } cam)
+        if (SelectedCamera is { } cam)
         {
-            // Auf Android bleibt die Auflösung 16:9 -> kein Neustart der Vorschau nötig
-            var resolution = SelectResolution(cam, val);
-            if (cameraView.ImageCaptureResolution != resolution)
-                cameraView.ImageCaptureResolution = resolution;
-
+            // Auf Android bleibt die Auflösung 16:9 -> SetField löst keine Änderung aus, die Vorschau startet also nicht neu
+            CaptureResolution = SelectResolution(cam, val);
             UpdateCameraLayout();
         }
     }
@@ -883,7 +948,7 @@ public partial class CameraPage : ContentPage
         if (_cameras.Count <= 1 || _isCapturing)
             return;
 
-        var currentPosition = cameraView.SelectedCamera?.Position ?? CameraPosition.Rear;
+        var currentPosition = SelectedCamera?.Position ?? CameraPosition.Rear;
         var next = _cameras.FirstOrDefault(c => c.Position != currentPosition) ?? _cameras[0];
 
         // Das Toolkit startet die Vorschau bei einem Wechsel von SelectedCamera selbst neu
@@ -902,7 +967,7 @@ public partial class CameraPage : ContentPage
         {
             _isRatioPickerExpanded = false;
             customZoomSlider.IsVisible = false;
-            cameraView.IsTorchOn = false;
+            IsTorchActive = false;
         }
         else
         {

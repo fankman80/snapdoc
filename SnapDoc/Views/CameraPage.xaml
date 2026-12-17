@@ -70,7 +70,14 @@
                       IsClippedToBounds="True"
                       HorizontalOptions="Center"
                       VerticalOptions="Center">
-                    <toolkit:CameraView x:Name="cameraView">
+                    <toolkit:CameraView x:Name="cameraView"
+                                        SelectedCamera="{Binding SelectedCamera, Mode=TwoWay}"
+                                        ZoomFactor="{Binding CurrentZoom}"
+                                        CameraFlashMode="{Binding FlashMode}"
+                                        ImageCaptureResolution="{Binding CaptureResolution}"
+                                        IsTorchOn="{Binding IsTorchActive}"
+                                        ErrorOccurred="OnCameraErrorOccurred"
+                                        HandlerChanged="OnCameraHandlerChanged">
                         <toolkit:CameraView.GestureRecognizers>
                             <TapGestureRecognizer Tapped="OnContainerTapped" />
                         </toolkit:CameraView.GestureRecognizers>
@@ -109,7 +116,7 @@
             <Grid x:Name="controlScrim"
                   VerticalOptions="End"
                   SafeAreaEdges="None"
-                  HeightRequest="140"
+                  HeightRequest="130"
                   BackgroundColor="#73000000"
                   InputTransparent="True" />
             
@@ -131,8 +138,7 @@
                         FontSize="30"
                         FontFamily="MaterialOutlined"
                         TextColor="White"
-                        BackgroundColor="#404040"
-                        Opacity="0.6"
+                        BackgroundColor="#33FFFFFF"
                         Clicked="OnTorchClicked" />
 
                 <Button Grid.Column="1"
@@ -176,8 +182,7 @@
                         FontSize="30"
                         FontFamily="MaterialOutlined"
                         TextColor="White"
-                        BackgroundColor="#404040"
-                        Opacity="0.6"
+                        BackgroundColor="#33FFFFFF"
                         Clicked="OnSwitchCameraClicked" />
             </Grid>
 
