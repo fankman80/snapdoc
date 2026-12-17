@@ -40,7 +40,28 @@ public class InteractivePolylineDrawable
         public float EndAngle { get; set; }
     }
 
-    public void Draw(SKCanvas canvas)
+    public void Draw(SKCanvas canvas) => DrawCore(canvas, geometryOnly: false);
+
+    internal void DrawGeometry(SKCanvas canvas) => DrawCore(canvas, geometryOnly: true);
+
+    internal Action<SKPoint> CreateMoveAction()
+    {
+        var points = Points;
+        var startAnchor = points[0];
+        SKPoint[]? originalPoints = null;
+
+        return targetAnchor =>
+        {
+            var original = originalPoints ??= [.. points];
+            float dx = targetAnchor.X - startAnchor.X;
+            float dy = targetAnchor.Y - startAnchor.Y;
+
+            for (int i = 0; i < original.Length; i++)
+                points[i] = new SKPoint(original[i].X + dx, original[i].Y + dy);
+        };
+    }
+
+    private void DrawCore(SKCanvas canvas, bool geometryOnly)
     {
         if (Points.Count == 0) return;
 
@@ -52,6 +73,9 @@ public class InteractivePolylineDrawable
             else
                 DrawNormalPath(canvas);
         }
+
+        if (geometryOnly)
+            return;
 
         if (Measure.IsMeasureActive && Points.Count >= 2)
             DrawMeasurements(canvas);

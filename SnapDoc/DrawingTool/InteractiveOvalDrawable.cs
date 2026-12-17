@@ -139,7 +139,13 @@ public class InteractiveOvalDrawable
         public float EndAngle { get; set; }
     }
 
-    public void Draw(SKCanvas canvas)
+    public void Draw(SKCanvas canvas) => DrawCore(canvas, geometryOnly: false);
+
+    internal void DrawGeometry(SKCanvas canvas) => DrawCore(canvas, geometryOnly: true);
+
+    internal void SetCenter(SKPoint center) => Center = center;
+
+    private void DrawCore(SKCanvas canvas, bool geometryOnly)
     {
         if (!HasContent) return;
 
@@ -178,6 +184,8 @@ public class InteractiveOvalDrawable
 
             canvas.Restore();
         }
+
+        if (geometryOnly) return;
 
         // Text wird unabhaengig vom Modus gezeichnet
         if (!string.IsNullOrEmpty(Text))

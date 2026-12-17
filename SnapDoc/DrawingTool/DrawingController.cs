@@ -1,4 +1,5 @@
-﻿using SkiaSharp;
+﻿using Codeuctivity.OpenXmlPowerTools;
+using SkiaSharp;
 using SnapDoc.Controls;
 using SnapDoc.Services;
 using SnapDoc.ViewModels;
@@ -20,6 +21,11 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
     private SKPoint? rectResizeAnchor;
     private SKPoint? ovalResizeAnchor;
     private SKPoint? arrowResizeAnchor;
+    private Action<SKPoint>? moveSetCenter;
+    private SKPoint moveStartPoint;
+    private SKPoint moveStartCenter;
+    private float moveThreshold;
+    private bool moveActivated;
     public CombinedDrawable? CombinedDrawable { get; private set; }
     public DrawingStyleDto? LoadedStyle { get; private set; }
     public DrawMode DrawMode { get; set; } = DrawMode.None;
@@ -188,7 +194,7 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
         pressConsumed = false;
         OnStartInteraction(p);
 
-        return pressConsumed || DrawMode switch
+        bool handled = pressConsumed || (DrawMode switch
         {
             DrawMode.Free => true,
             DrawMode.Poly => activeIndex != null,
@@ -197,7 +203,9 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
             DrawMode.Oval => activeIndex != null || ovalDragStart.HasValue || isRotatingOval,
             DrawMode.Arrow => activeIndex != null || arrowDragStart.HasValue || isRotatingArrow,
             _ => false
-        };
+        });
+
+        return handled || TryBeginShapeMove(p);
     }
 
     public void OnMoved(SKPoint p) => OnDragInteraction(p);
@@ -223,18 +231,24 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
 
     public void OnCancel()
     {
-        ActiveHandle = null;
+        if (moveActivated)
+            moveSetCenter?.Invoke(moveStartCenter);
 
-        OnEndInteraction();
-        // Halb aufgezogene Formen verwerfen, sonst blockiert IsDrawn ein neues Aufziehen
         if (CombinedDrawable is { } d)
         {
-            if (!d.RectDrawable.HasContent) d.RectDrawable.Reset();
-            if (!d.OvalDrawable.HasContent) d.OvalDrawable.Reset();
-            if (!d.ArrowDrawable.HasContent) d.ArrowDrawable.Reset();
+            if (rectDragStart.HasValue)
+                d.RectDrawable.Reset();
+
+            if (ovalDragStart.HasValue)
+                d.OvalDrawable.Reset();
+
+            if (arrowDragStart.HasValue)
+                d.ArrowDrawable.Reset();
         }
-        Invalidate();
+
+        OnEndInteraction();
     }
+
     public float InitialRotation = 0f;
     public float MinX { get; private set; }
     public float MinY { get; private set; }
@@ -271,6 +285,123 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
         CombinedDrawable.RectDrawable.Measure = Measure;
         CombinedDrawable.OvalDrawable.Measure = Measure;
         CombinedDrawable.ArrowDrawable.Measure = Measure;
+    }
+
+    private bool TryBeginShapeMove(SKPoint p)
+    {
+        if (CombinedDrawable is not { } d)
+            return false;
+
+        return DrawMode switch
+        {
+            DrawMode.Rect when d.RectDrawable is { IsDrawn: true, HasContent: true } r =>
+                TryBeginShapeMove(p, r.Points, r.Center, r.HandleRadius,
+                    r.LineThickness * r.StyleScale,
+                    r.IsCloud ? r.CloudRadius * r.StyleScale : 0f,
+                    r.DrawGeometry, r.SetCenter),
+
+            DrawMode.Oval when d.OvalDrawable is { IsDrawn: true, HasContent: true } o =>
+                TryBeginShapeMove(p, o.GetBoundingCorners(), o.Center, o.HandleRadius,
+                    o.LineThickness * o.StyleScale,
+                    o.IsCloud ? o.CloudRadius * o.StyleScale : 0f,
+                    o.DrawGeometry, o.SetCenter),
+
+            DrawMode.Arrow when d.ArrowDrawable is { IsDrawn: true, HasContent: true } a =>
+                TryBeginShapeMove(p, a.BoundingPoints, a.Center, a.HandleRadius,
+                    a.LineThickness * a.StyleScale, 0f,
+                    a.DrawGeometry, a.SetCenter),
+
+            DrawMode.Poly when d.PolyDrawable is { IsClosed: true, HasContent: true } m =>
+                TryBeginShapeMove(p, m.Points, m.Points[0], m.HandleRadius,
+                    m.LineThickness * m.StyleScale,
+                    m.IsCloud ? m.CloudRadius * m.StyleScale : 0f,
+                    m.DrawGeometry, m.CreateMoveAction()),
+            _ => false
+        };
+    }
+
+    private bool TryBeginShapeMove(
+        SKPoint p,
+        IEnumerable<SKPoint> corners,
+        SKPoint center,
+        float handleRadius,
+        float strokeWidth,
+        float cloudRadius,
+        Action<SKCanvas> drawGeometry,
+        Action<SKPoint> setCenter)
+    {
+        float left = float.PositiveInfinity;
+        float top = float.PositiveInfinity;
+        float right = float.NegativeInfinity;
+        float bottom = float.NegativeInfinity;
+
+        foreach (var corner in corners)
+        {
+            left = MathF.Min(left, corner.X);
+            top = MathF.Min(top, corner.Y);
+            right = MathF.Max(right, corner.X);
+            bottom = MathF.Max(bottom, corner.Y);
+        }
+
+        float pad = MathF.Max(0f, cloudRadius) + 2f * MathF.Max(0f, strokeWidth);
+        var bounds = new SKRect(left - pad, top - pad, right + pad, bottom + pad);
+
+        if (!HitTestShapeHull(p, bounds, drawGeometry))
+            return false;
+
+        moveSetCenter = setCenter;
+        moveStartPoint = p;
+        moveStartCenter = center;
+        moveThreshold = handleRadius * 0.25f;
+        moveActivated = false;
+
+        DisableViewTransforms();
+        return true;
+    }
+
+    private static bool HitTestShapeHull(SKPoint p, SKRect bounds, Action<SKCanvas> drawGeometry)
+    {
+        float longestSide = MathF.Max(bounds.Width, bounds.Height);
+
+        if (!float.IsFinite(longestSide) || longestSide <= 0f || !bounds.Contains(p.X, p.Y))
+            return false;
+
+        const int maxBitmapSide = 256;
+        const int border = 2;
+
+        float scale = MathF.Min(1f, (maxBitmapSide - 2f * border) / longestSide);
+        int width = (int)MathF.Ceiling(bounds.Width * scale) + 2 * border;
+        int height = (int)MathF.Ceiling(bounds.Height * scale) + 2 * border;
+
+        using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
+
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.Transparent);
+            canvas.Translate(border, border);
+            canvas.Scale(scale, scale);
+            canvas.Translate(-bounds.Left, -bounds.Top);
+            drawGeometry(canvas);
+            canvas.Flush();
+        }
+
+        var hull = BitmapHull.ComputeOpaqueHull(bitmap, alphaThreshold: 32, fallbackToBounds: false);
+
+        if (hull.Length < 3)
+            return false;
+
+        using var builder = new SKPathBuilder();
+        builder.MoveTo(hull[0]);
+
+        for (int i = 1; i < hull.Length; i++)
+            builder.LineTo(hull[i]);
+
+        builder.Close();
+        using var path = builder.Detach();
+
+        float x = border + (p.X - bounds.Left) * scale;
+        float y = border + (p.Y - bounds.Top) * scale;
+        return path.Contains(x, y);
     }
 
     public void Detach() => IsActive = false;
@@ -382,10 +513,11 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
         if (DrawMode == DrawMode.Poly)
         {
             var poly = CombinedDrawable.PolyDrawable;
+            int? pointIndex = poly.FindPointIndex(p.X, p.Y);
             var now = DateTime.Now;
 
             // Doppeltipp auf Punkt -> löschen
-            if (lastClickTime.HasValue &&
+            if (pointIndex.HasValue && lastClickTime.HasValue &&
                 (now - lastClickTime.Value).TotalMilliseconds <= SettingsService.Instance.DoubleClickThresholdMs &&
                 lastClickPosition.HasValue &&
                 Distance(p, lastClickPosition.Value) <= poly.HandleRadius)
@@ -397,8 +529,8 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
                 Invalidate();
                 return;
             }
-            lastClickTime = now;
-            lastClickPosition = p;
+            lastClickTime = pointIndex.HasValue ? now : null;
+            lastClickPosition = pointIndex.HasValue ? p : null;
 
             // Tipp auf Startpunkt -> schliessen
             if (!poly.IsClosed && poly.Points.Count > 2 && Distance(p, poly.Points[0]) <= poly.HandleRadius)
@@ -410,7 +542,7 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
             }
 
             // Punkt greifen
-            activeIndex = poly.FindPointIndex(p.X, p.Y);
+            activeIndex = pointIndex;
             if (activeIndex != null)
                 poly.IsResizing = true;
 
@@ -525,6 +657,22 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
     {
         if (CombinedDrawable == null) return;
 
+        if (moveSetCenter is { } setCenter)
+        {
+            if (!moveActivated && Distance(moveStartPoint, p) < moveThreshold)
+                return;
+
+            moveActivated = true;
+            ActiveHandle = null;
+
+            setCenter(new SKPoint(
+                moveStartCenter.X + (p.X - moveStartPoint.X),
+                moveStartCenter.Y + (p.Y - moveStartPoint.Y)));
+
+            Invalidate();
+            return;
+        }
+
         // Beim ersten Move eines Handle-Drags einmalig nach oben springen
         SKPoint h = p;
 
@@ -539,7 +687,15 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
             h = new SKPoint(p.X + touchLift.X, p.Y + touchLift.Y);
         }
 
-        ActiveHandle = IsHandleDrag() ? h : null;
+        bool isCreatingShape = DrawMode switch
+        {
+            DrawMode.Rect => rectDragStart.HasValue,
+            DrawMode.Oval => ovalDragStart.HasValue,
+            DrawMode.Arrow => arrowDragStart.HasValue,
+            _ => false
+        };
+
+        ActiveHandle = IsHandleDrag() ? h : isCreatingShape ? p : null;
 
         if (DrawMode == DrawMode.Poly && activeIndex != null)
             CombinedDrawable.PolyDrawable.Points[(int)activeIndex] = h;
@@ -593,6 +749,9 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
     {
         ActiveHandle = null;
 
+        moveSetCenter = null;
+        moveActivated = false;
+
         if (DrawMode == DrawMode.Poly)
         {
             if (CombinedDrawable?.PolyDrawable is { } poly)
@@ -608,7 +767,7 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
             rect?.IsResizing = false;
 
             if (rect is { IsDrawn: false })
-                rect.IsDrawn = true;
+                rect.IsDrawn = rect.HasContent;
 
             rectResizeAnchor = null;
             activeIndex = null;
@@ -620,7 +779,7 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
             var oval = CombinedDrawable?.OvalDrawable;
 
             if (oval is { IsDrawn: false })
-                oval.IsDrawn = true;
+                oval.IsDrawn = oval.HasContent;
 
             ovalResizeAnchor = null;
             activeIndex = null;
@@ -632,7 +791,7 @@ public partial class DrawingController(TransformViewModel transformVm) : IDispos
             var arrow = CombinedDrawable?.ArrowDrawable;
 
             if (arrow is { IsDrawn: false })
-                arrow.IsDrawn = true;
+                arrow.IsDrawn = arrow.HasContent;
 
             arrowResizeAnchor = null;
             activeIndex = null;

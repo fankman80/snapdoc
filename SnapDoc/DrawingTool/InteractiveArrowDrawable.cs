@@ -87,8 +87,7 @@ public class InteractiveArrowDrawable
         return pts;
     }
 
-    private SKPoint TransformPoint(SKPoint p)
-        => TransformPoints([p])[0];
+    private SKPoint TransformPoint(SKPoint p) => TransformPoints([p])[0];
 
     public SKPoint[] Points
     {
@@ -160,7 +159,13 @@ public class InteractiveArrowDrawable
         }
     }
 
-    public void Draw(SKCanvas canvas)
+    public void Draw(SKCanvas canvas) => DrawCore(canvas, geometryOnly: false);
+
+    internal void DrawGeometry(SKCanvas canvas) => DrawCore(canvas, geometryOnly: true);
+
+    internal void SetCenter(SKPoint center) => Center = center;
+
+    private void DrawCore(SKCanvas canvas, bool geometryOnly)
     {
         if (!HasContent) return;
 
@@ -211,7 +216,8 @@ public class InteractiveArrowDrawable
             canvas.DrawPath(path, linePaint);
         }
 
-        if (DisplayHandles) DrawHandles(canvas);
+        if (!geometryOnly && DisplayHandles)
+            DrawHandles(canvas);
     }
 
     private void DrawHandles(SKCanvas canvas)
