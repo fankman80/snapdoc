@@ -17,6 +17,8 @@ public partial class TileImageView
     private int _previewVersion;
     private bool _previewLoadRunning;
     private bool _previewLoadPending;
+    private SKImageFilter _previewShadowFilter;
+    private float _previewShadowSigma = -1f;
 
     public static readonly BindableProperty IsShowPinPhotoPreviewProperty =
         BindableProperty.Create(
@@ -105,16 +107,18 @@ public partial class TileImageView
         var card = SKRect.Create(x, y, cardWidth, cardHeight);
         var paint = _previewCardPaint;
 
-        // Ein Schatten, leicht nach rechts unten versetzt.
+        // Weicher Schatten, leicht nach rechts unten versetzt.
         var shadowRect = SKRect.Create(x + 2f * pxPerDp, y + 3f * pxPerDp, cardWidth, cardHeight);
-
-        paint.Color = new SKColor(0, 0, 0, 40);
+        paint.Color = new SKColor(0, 0, 0, 55);
+        paint.ImageFilter = GetPreviewShadowFilter(pxPerDp);
         canvas.DrawRoundRect(shadowRect, radius, radius, paint);
 
-        // Die weisse Karte deckt den überlappenden Teil des Schattens ab.
+        // Filter vor dem Zeichnen der Karte entfernen.
+        paint.ImageFilter = null;
+
+        // Weisse Karte darüber zeichnen.
         paint.Color = SKColors.White;
         canvas.DrawRoundRect(card, radius, radius, paint);
-
 
         float photoY = card.Top + padding;
         foreach (var bitmap in _previewBitmaps)
@@ -125,6 +129,20 @@ public partial class TileImageView
             canvas.DrawBitmap(bitmap, source, destination, LinearSampling);
             photoY += size + gap;
         }
+    }
+
+    private SKImageFilter GetPreviewShadowFilter(float pxPerDp)
+    {
+        float sigma = 5f * pxPerDp;
+
+        if (_previewShadowFilter != null && MathF.Abs(_previewShadowSigma - sigma) < 0.01f)
+            return _previewShadowFilter;
+
+        _previewShadowFilter?.Dispose();
+        _previewShadowFilter = SKImageFilter.CreateBlur(sigma, sigma);
+        _previewShadowSigma = sigma;
+
+        return _previewShadowFilter;
     }
 
     private MapPin FindPinPhotoPreviewTarget(SKRect viewport)
@@ -184,13 +202,7 @@ public partial class TileImageView
             return false;
 
         var settings = SettingsService.Instance;
-        float pinScale = GetPinScale(
-            pin,
-            _scale,
-            settings.OsBaseScale,
-            settings.PinMaxScaleLimit / 100.0,
-            settings.PinMinScaleLimit / 100.0);
-
+        float pinScale = GetPinScale(pin, _scale, settings.OsBaseScale, settings.PinMaxScaleLimit / 100.0, settings.PinMinScaleLimit / 100.0);
         var imageSize = OriginalImageSize;
         var matrix = BuildMapMatrix()
             .PreConcat(SKMatrix.CreateTranslation(
@@ -205,8 +217,7 @@ public partial class TileImageView
 
         float badgeSize = GetLockBadgeSizePx() * GetLockBadgeScale();
         badgeRadius = badgeSize / 2f;
-        badgeCenter = GetLockBadgeCenter(
-            matrix, hull, left, top, badgeSize, settings.LockIconOffset);
+        badgeCenter = GetLockBadgeCenter(matrix, hull, left, top, badgeSize, settings.LockIconOffset);
 
         return true;
     }
@@ -221,8 +232,7 @@ public partial class TileImageView
             // lösen so in der Regel gar keinen Dateizugriff aus.
             await Task.Delay(150);
 
-            bool stillCurrent = await MainThread.InvokeOnMainThreadAsync(
-                () => !_disposed && version == _previewVersion);
+            bool stillCurrent = await MainThread.InvokeOnMainThreadAsync(() => !_disposed && version == _previewVersion);
 
             if (!stillCurrent) return;
 

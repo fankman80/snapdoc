@@ -2763,6 +2763,11 @@ public partial class TileImageView : ContentView, IDisposable
 
         if (!disposing) return;
 
+        // Ressourcen der Fotovorschau freigeben.
+        _previewCardPaint.ImageFilter = null;
+        _previewShadowFilter?.Dispose();
+        _previewShadowFilter = null;
+
         _previewCardPaint.Dispose();
 
         if (_canvasView != null)
