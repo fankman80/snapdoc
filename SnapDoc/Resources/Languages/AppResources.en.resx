@@ -960,9 +960,6 @@
   <data name="vergroesserungsfaktor" xml:space="preserve">
     <value>Magnification factor</value>
   </data>
-  <data name="eingabehilfe_einstellungen" xml:space="preserve">
-    <value>Accessibility settings</value>
-  </data>
   <data name="plan_hinzufuegen" xml:space="preserve">
     <value>Add plan</value>
   </data>
@@ -1529,4 +1526,19 @@ Do you want to replace the existing template?</value>
   <data name="pin_fotovorschau_mindestzoom" xml:space="preserve">
     <value>Minimum zoom for previews</value>
   </data>
+	<data name="einstellungen_sperrsymbol" xml:space="preserve">
+  <value>Lock icon settings</value>
+</data>
+	<data name="einstellungen_pinversatz_verschieben" xml:space="preserve">
+  <value>Pin offset settings when dragging</value>
+</data>
+	<data name="einstellungen_lupe" xml:space="preserve">
+  <value>Magnifier settings</value>
+</data>
+	<data name="pindarstellung" xml:space="preserve">
+  <value>Pin display</value>
+</data>
+	<data name="plandarstellung" xml:space="preserve">
+  <value>Plan display</value>
+</data>
 </root>

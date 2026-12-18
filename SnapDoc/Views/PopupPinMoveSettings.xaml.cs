@@ -6,11 +6,8 @@ using SkiaSharp;
 
 namespace SnapDoc.Views;
 
-public partial class PopupGestureHelperSettings : INotifyPropertyChanged
+public partial class PopupPinMoveSettings : INotifyPropertyChanged
 {
-    private readonly float _initialLoupeRadius;
-    private readonly float _initialZoomFactor;
-
     private int touchLiftX;
     public int TouchLiftX
     {
@@ -63,17 +60,12 @@ public partial class PopupGestureHelperSettings : INotifyPropertyChanged
         }
     }
 
-    public PopupGestureHelperSettings(
-        string okText = null,
-        string cancelText = null)
+    public PopupPinMoveSettings(string okText = null, string cancelText = null)
     {
         InitializeComponent();
 
         okButtonText.Text = okText ?? AppResources.ok;
         cancelButtonText.Text = cancelText ?? AppResources.abbrechen;
-
-        _initialLoupeRadius = SettingsService.Instance.LoupeRadius;
-        _initialZoomFactor = SettingsService.Instance.LoupeZoomFactor;
 
         var touchLift = SettingsService.Instance.TouchLiftDp;
 
@@ -102,9 +94,6 @@ public partial class PopupGestureHelperSettings : INotifyPropertyChanged
 
     private async void OnCancelClicked(object sender, EventArgs e)
     {
-        SettingsService.Instance.LoupeRadius = _initialLoupeRadius;
-        SettingsService.Instance.LoupeZoomFactor = _initialZoomFactor;
-
         try { await CloseAsync(); }
         catch (InvalidOperationException) { }
     }

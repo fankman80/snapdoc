@@ -83,21 +83,21 @@ public partial class TileImageView
         float padding = 5f * pxPerDp;
         float clearance = 8f * pxPerDp;
         float radius = 8f * pxPerDp;
-        float leftCardEdge = badgeCenter.X - badgeRadius - clearance;
-        float rightCardEdge = badgeCenter.X + badgeRadius + clearance;
-        float leftSpace = leftCardEdge - (viewport.Left + margin);
-        float rightSpace = viewport.Right - margin - rightCardEdge;
-        float preferredWidth = SettingsService.Instance.PreviewSizeDp * pxPerDp + 2f * padding;
-        bool placeLeft = leftSpace >= preferredWidth || leftSpace >= rightSpace;
-        float availableWidth = placeLeft ? leftSpace : rightSpace;
+        float availableWidth = viewport.Width - 2f * margin;
         float availableHeight = viewport.Height - 2f * margin;
         float size = MathF.Min(SettingsService.Instance.PreviewSizeDp * pxPerDp, MathF.Min(availableWidth - 2f * padding, (availableHeight - 2f * padding - (count - 1) * gap) / count));
 
-        if (size <= 0f) return;
+        if (size <= 0f)
+            return;
 
         float cardWidth = size + 2f * padding;
         float cardHeight = count * size + (count - 1) * gap + 2f * padding;
-        float x = placeLeft ? leftCardEdge - cardWidth : rightCardEdge;
+
+        // Links am Schloss ausrichten und nur am Ansichtsrand begrenzen.
+        float preferredX = badgeCenter.X - badgeRadius - clearance - cardWidth;
+        float minX = viewport.Left + margin;
+        float maxX = MathF.Max(minX, viewport.Right - margin - cardWidth);
+        float x = Math.Clamp(preferredX, minX, maxX);
         float preferredY = badgeCenter.Y - badgeRadius - padding;
         float minY = viewport.Top + margin;
         float maxY = MathF.Max(minY, viewport.Bottom - margin - cardHeight);
@@ -105,13 +105,16 @@ public partial class TileImageView
         var card = SKRect.Create(x, y, cardWidth, cardHeight);
         var paint = _previewCardPaint;
 
-        // Zweistufiger Schatten ohne Blur-Filter.
-        paint.Color = new SKColor(0, 0, 0, 24);
-        canvas.DrawRoundRect(SKRect.Create(x - pxPerDp, y + 3f * pxPerDp, cardWidth + 2f * pxPerDp, cardHeight + 2f * pxPerDp), radius, radius, paint);
-        paint.Color = new SKColor(0, 0, 0, 44);
-        canvas.DrawRoundRect(SKRect.Create(x, y + 2f * pxPerDp, cardWidth, cardHeight), radius, radius, paint);
+        // Ein Schatten, leicht nach rechts unten versetzt.
+        var shadowRect = SKRect.Create(x + 2f * pxPerDp, y + 3f * pxPerDp, cardWidth, cardHeight);
+
+        paint.Color = new SKColor(0, 0, 0, 40);
+        canvas.DrawRoundRect(shadowRect, radius, radius, paint);
+
+        // Die weisse Karte deckt den überlappenden Teil des Schattens ab.
         paint.Color = SKColors.White;
         canvas.DrawRoundRect(card, radius, radius, paint);
+
 
         float photoY = card.Top + padding;
         foreach (var bitmap in _previewBitmaps)

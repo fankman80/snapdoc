@@ -952,15 +952,6 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
-        ///   Sucht eine lokalisierte Zeichenfolge, die Einstellungen für Eingabehilfe ähnelt.
-        /// </summary>
-        internal static string eingabehilfe_einstellungen {
-            get {
-                return ResourceManager.GetString("eingabehilfe_einstellungen", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Eingeloggt als ähnelt.
         /// </summary>
         internal static string eingeloggt_als {
@@ -997,11 +988,38 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Einstellungen Lupe ähnelt.
+        /// </summary>
+        internal static string einstellungen_lupe {
+            get {
+                return ResourceManager.GetString("einstellungen_lupe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Einstellungen öffnen ähnelt.
         /// </summary>
         internal static string einstellungen_oeffnen {
             get {
                 return ResourceManager.GetString("einstellungen_oeffnen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Einstellungen Pinversatz beim Verschieben ähnelt.
+        /// </summary>
+        internal static string einstellungen_pinversatz_verschieben {
+            get {
+                return ResourceManager.GetString("einstellungen_pinversatz_verschieben", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Einstellungen Sperrsymbol ähnelt.
+        /// </summary>
+        internal static string einstellungen_sperrsymbol {
+            get {
+                return ResourceManager.GetString("einstellungen_sperrsymbol", resourceCulture);
             }
         }
         
@@ -2833,6 +2851,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Pindarstellung ähnelt.
+        /// </summary>
+        internal static string pindarstellung {
+            get {
+                return ResourceManager.GetString("pindarstellung", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Pingrösse ähnelt.
         /// </summary>
         internal static string pingroesse {
@@ -2955,6 +2982,15 @@ namespace SnapDoc.Resources.Languages {
         internal static string planbezeichnung {
             get {
                 return ResourceManager.GetString("planbezeichnung", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Plandarstellung ähnelt.
+        /// </summary>
+        internal static string plandarstellung {
+            get {
+                return ResourceManager.GetString("plandarstellung", resourceCulture);
             }
         }
         

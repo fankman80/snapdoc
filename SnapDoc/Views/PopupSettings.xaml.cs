@@ -1,7 +1,8 @@
 ﻿#nullable disable
+using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
-using CommunityToolkit.Maui.Alerts;
+using SnapDoc.Controls;
 using SnapDoc.Resources.Languages;
 using SnapDoc.Services;
 
@@ -97,9 +98,19 @@ public partial class PopupSettings : Popup, IQueryAttributable
         }
     }
 
-    private async void GestureHelperSettingsClicked(object sender, EventArgs e)
+    private async void LoupeSettingsClicked(object sender, EventArgs e)
     {
-        var popup = new PopupGestureHelperSettings();
+        var popup = new PopupLoupeSettings();
+        var result = await Shell.Current.ShowPopupAsync<string>(popup, Settings.PopupOptions);
+
+        if (result.Result != null)
+        {
+        }
+    }
+
+    private async void GestureMoveSettingsClicked(object sender, EventArgs e)
+    {
+        var popup = new PopupPinMoveSettings();
         var result = await Shell.Current.ShowPopupAsync<string>(popup, Settings.PopupOptions);
 
         if (result.Result != null)
@@ -141,6 +152,20 @@ public partial class PopupSettings : Popup, IQueryAttributable
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Tile-Cache leeren fehlgeschlagen: {ex.Message}");
+        }
+    }
+
+    private void OnSettingsExpanderPropertyChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(BorderedExpander.IsExpanded) ||
+            sender is not BorderedExpander { IsExpanded: true } opened ||
+            SettingsSections is null)
+            return;
+
+        foreach (var child in SettingsSections.Children)
+        {
+            if (child is BorderedExpander other && !ReferenceEquals(other, opened) && other.IsExpanded)
+                other.IsExpanded = false;
         }
     }
 }

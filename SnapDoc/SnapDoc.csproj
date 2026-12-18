@@ -123,7 +123,7 @@
 		<PackageReference Include="Mapsui" Version="5.3.0" />
 		<PackageReference Include="Mapsui.Maui" Version="5.3.0" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
-		<PackageReference Include="Microsoft.Graph" Version="6.12.0" />
+		<PackageReference Include="Microsoft.Graph" Version="6.13.0" />
 		<PackageReference Include="Microsoft.Identity.Client" Version="4.94.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
@@ -163,6 +163,9 @@
 		<Compile Update="Views\PopupCalendarView.xaml.cs">
 			<DependentUpon>PopupCalendarView.xaml</DependentUpon>
 		</Compile>
+		<Compile Update="Views\PopupPinMoveSettings.xaml.cs">
+		  <DependentUpon>PopupPinMoveSettings.xaml</DependentUpon>
+		</Compile>
 		<Compile Update="Views\PopupPinPhotoPreviewSettings.xaml.cs">
 		  <DependentUpon>PopupPinPhotoPreviewSettings.xaml</DependentUpon>
 		</Compile>
@@ -172,8 +175,8 @@
 		<Compile Update="Views\PopupShapeSelect.xaml.cs">
 			<DependentUpon>PopupShapeSelect.xaml</DependentUpon>
 		</Compile>
-		<Compile Update="Views\PopupGestureHelperSettings.xaml.cs">
-		  <DependentUpon>PopupGestureHelperSettings.xaml</DependentUpon>
+		<Compile Update="Views\PopupLoupeSettings.xaml.cs">
+		  <DependentUpon>PopupLoupeSettings.xaml</DependentUpon>
 		</Compile>
 		<Compile Update="Views\PopupTextEdit.xaml.cs">
 			<DependentUpon>PopupTextEdit.xaml</DependentUpon>
@@ -244,6 +247,9 @@
 		<MauiXaml Update="Views\PopupColorSelection.xaml">
 		  <Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
+		<MauiXaml Update="Views\PopupPinMoveSettings.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
 		<MauiXaml Update="Views\PopupPinPhotoPreviewSettings.xaml">
 		  <Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
@@ -255,7 +261,7 @@
 		</MauiXaml>
 		<MauiXaml Update="Views\PopupRadioPicker.xaml" Generator="MSBuild:Compile" />
 		<MauiXaml Update="Views\PopupShapeSelect.xaml" Generator="MSBuild:Compile" />
-		<MauiXaml Update="Views\PopupGestureHelperSettings.xaml">
+		<MauiXaml Update="Views\PopupLoupeSettings.xaml">
 		  <Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
 		<MauiXaml Update="Views\PopupTextEdit.xaml" Generator="MSBuild:Compile" />

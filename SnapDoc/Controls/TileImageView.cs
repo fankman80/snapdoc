@@ -2185,9 +2185,7 @@ public partial class TileImageView : ContentView, IDisposable
 
         var missingPaths = pins
             .Select(p => p.IconPath)
-            .Where(path => !string.IsNullOrEmpty(path)
-                           && !_pinIconCache.ContainsKey(path)
-                           && !_loadingPinPaths.Contains(path))
+            .Where(path => !string.IsNullOrEmpty(path) && !_pinIconCache.ContainsKey(path) && !_loadingPinPaths.Contains(path))
             .Distinct()
             .ToList();
 

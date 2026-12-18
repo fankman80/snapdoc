@@ -16,8 +16,8 @@
                 LabelText="{x:Static res:AppResources.pin_fotovorschau_groesse}"
                 IsRange="False"
                 Minimum="32"
-                Maximum="256"
-                Step="8"
+                Maximum="128"
+                Step="16"
                 MinimumValueDisplayFormat="{}{0:0} px"
                 LowerValue="{Binding PreviewSizeDp}"/>
 
@@ -25,7 +25,7 @@
                 LabelText="{x:Static res:AppResources.pin_fotovorschau_anzahl}"
                 IsRange="False"
                 Minimum="1"
-                Maximum="10"
+                Maximum="6"
                 Step="1"
                 MinimumValueDisplayFormat="{}{0:0}"
                 LowerValue="{Binding MaxPreviewPhotos}"/>
