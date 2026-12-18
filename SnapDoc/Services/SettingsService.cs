@@ -153,8 +153,8 @@ public partial class SettingsService : ObservableObject
     [ObservableProperty, Persist] public partial bool IsShowLockBadges { get; set; } = true;
     [ObservableProperty, Persist] public partial bool IsShowPinPhotoPreview { get; set; } = false;
     [ObservableProperty, Persist] public partial int MaxPreviewPhotos { get; set; } = 1;
-    [ObservableProperty, Persist] public partial float PreviewZoomThreshold { get; set; } = 4;
-    [ObservableProperty, Persist] public partial int PreviewSizeDp { get; set; } = 64;
+    [ObservableProperty, Persist] public partial float PreviewZoomThreshold { get; set; } = 6;
+    [ObservableProperty, Persist] public partial int PreviewSizeDp { get; set; } = 72;
     [ObservableProperty, Persist] public partial bool IsPlanListThumbnails { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsHideInactivePlans { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsPinAutoLock { get; set; } = false;

@@ -17,7 +17,7 @@
                 IsRange="False"
                 Minimum="32"
                 Maximum="128"
-                Step="16"
+                Step="8"
                 MinimumValueDisplayFormat="{}{0:0} px"
                 LowerValue="{Binding PreviewSizeDp}"/>
 
