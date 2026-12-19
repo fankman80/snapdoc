@@ -194,8 +194,7 @@ public partial class FotoGalleryView : ContentPage
     {
         if ((sender as VisualElement)?.BindingContext is not FotoItem item) return;
 
-        await Shell.Current.GoToAsync(
-            $"imageview?imgSource={item.FotoKey}&planId={item.OnPlanId}&pinId={item.OnPinId}&gotoBtn=true");
+        await Shell.Current.GoToAsync($"imageview?imgSource={item.FotoKey}&planId={item.OnPlanId}&pinId={item.OnPinId}&gotoBtn=true");
     }
 
     private void OnSortPickerChanged(object sender, EventArgs e)

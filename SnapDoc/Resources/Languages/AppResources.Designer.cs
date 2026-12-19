@@ -3103,6 +3103,15 @@ namespace SnapDoc.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Letztes Foto zuerst ähnelt.
+        /// </summary>
+        internal static string preview_foto_reihenfolge {
+            get {
+                return ResourceManager.GetString("preview_foto_reihenfolge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Priorität ähnelt.
         /// </summary>
         internal static string prioritaet {

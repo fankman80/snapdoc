@@ -1526,19 +1526,22 @@ Möchten Sie die vorhandene Vorlage ersetzen?</value>
   <data name="pin_fotovorschau_mindestzoom" xml:space="preserve">
     <value>Mindestzoom für die Vorschau</value>
   </data>
-	<data name="einstellungen_sperrsymbol" xml:space="preserve">
-  <value>Einstellungen Sperrsymbol</value>
-</data>
-	<data name="einstellungen_pinversatz_verschieben" xml:space="preserve">
-  <value>Einstellungen Pinversatz beim Verschieben</value>
-</data>
-	<data name="einstellungen_lupe" xml:space="preserve">
-  <value>Einstellungen Lupe</value>
-</data>
-	<data name="pindarstellung" xml:space="preserve">
-  <value>Pindarstellung</value>
-</data>
-	<data name="plandarstellung" xml:space="preserve">
-  <value>Plandarstellung</value>
-</data>
+  <data name="einstellungen_sperrsymbol" xml:space="preserve">
+    <value>Einstellungen Sperrsymbol</value>
+  </data>
+  <data name="einstellungen_pinversatz_verschieben" xml:space="preserve">
+    <value>Einstellungen Pinversatz beim Verschieben</value>
+  </data>
+  <data name="einstellungen_lupe" xml:space="preserve">
+    <value>Einstellungen Lupe</value>
+  </data>
+  <data name="pindarstellung" xml:space="preserve">
+    <value>Pindarstellung</value>
+  </data>
+  <data name="plandarstellung" xml:space="preserve">
+    <value>Plandarstellung</value>
+  </data>
+  <data name="preview_foto_reihenfolge" xml:space="preserve">
+    <value>Letztes Foto zuerst</value>
+  </data>
 </root>

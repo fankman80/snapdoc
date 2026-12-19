@@ -38,7 +38,13 @@
                 Step="1"
                 MinimumValueDisplayFormat="{}{0:0}"
                 LowerValue="{Binding PreviewZoomThreshold}"/>
-            
+
+            <controls:Switch
+                LabelText="{x:Static res:AppResources.preview_foto_reihenfolge}"
+                IsToggled="{Binding IsLastPinPhotoFirst}"
+                HorizontalOptions="Start"
+                VerticalOptions="Center"/>
+
             <Grid ColumnDefinitions="*,*">
                 <Button Grid.Column="0"
                         x:Name="cancelButtonText"

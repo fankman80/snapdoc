@@ -1466,6 +1466,7 @@ public partial class TileImageView : ContentView, IDisposable
 #if WINDOWS
         if (_isRightMouseRotating)
         {
+            _pressedPreviewPhoto = null;
             _activeTouches.Clear();
             _draggedPin = null;
             _longPressCts?.Cancel();
@@ -1489,6 +1490,7 @@ public partial class TileImageView : ContentView, IDisposable
                 break;
 
             case SKTouchAction.Cancelled:
+                _pressedPreviewPhoto = null;
                 _longPressCts?.Cancel();
                 _isDoubleTapAction = false;
                 _isLongPressActive = false;
@@ -1531,6 +1533,8 @@ public partial class TileImageView : ContentView, IDisposable
             _isDoubleTapAction = false;
             _hadMultiTouch = false;
             _lastTouchPoint = e.Location;
+            _pressedPreviewPhoto = null;
+            _previewPhotoTapMoved = false;
 
             // Zeichenmodus: keine Pins greifen, kein Long-Press
             if (IsDrawingActive)
@@ -1542,6 +1546,16 @@ public partial class TileImageView : ContentView, IDisposable
                 return;
             }
 
+            _pressedPreviewPhoto = GetPreviewPhotoAt(e.Location);
+            if (_pressedPreviewPhoto.HasValue)
+            {
+                _draggedPin = null;
+                _longPressCts?.Cancel();
+                _tapCts?.Cancel();
+                _lastTapTime = DateTime.MinValue;
+                return;
+            }
+
             _draggedPin = GetPinAtPosition(e.Location);
             if (_draggedPin != null && _draggedPin.IsLockPosition)
                 _draggedPin = null;
@@ -1550,7 +1564,6 @@ public partial class TileImageView : ContentView, IDisposable
             {
                 _originalPinX = _draggedPin.RelativeX;
                 _originalPinY = _draggedPin.RelativeY;
-
                 _pinLiftActive = false;
                 _pinLiftScreen = SKPoint.Empty;
             }
@@ -1563,6 +1576,7 @@ public partial class TileImageView : ContentView, IDisposable
         if (_activeTouches.Count == 2)
         {
             _hadMultiTouch = true;
+            _pressedPreviewPhoto = null;
 
             if (_drawingOwnsTouch)
             {
@@ -1609,7 +1623,7 @@ public partial class TileImageView : ContentView, IDisposable
                 {
                     MainThread.BeginInvokeOnMainThread(() =>
                     {
-                        if (_disposed) return;
+                        if (_disposed || token.IsCancellationRequested) return;
                         _isLongPressActive = true;
                         CanvasLongPressed?.Invoke(this, location);
                     });
@@ -1632,6 +1646,15 @@ public partial class TileImageView : ContentView, IDisposable
         }
         if (_isDoubleTapAction) return;
         if (_isLongPressActive) return;
+
+        if (_pressedPreviewPhoto.HasValue && !_previewPhotoTapMoved &&
+            _activeTouches.Count == 1 && _activeTouches.ContainsKey(e.Id))
+        {
+            if (SKPoint.Distance(_touchStartPoint, e.Location) < ClickThreshold)
+                return;
+
+            _previewPhotoTapMoved = true;
+        }
 
         if (_activeTouches.Count == 1 && SKPoint.Distance(_touchStartPoint, e.Location) > ClickThreshold)
             _longPressCts?.Cancel();
@@ -1724,6 +1747,9 @@ public partial class TileImageView : ContentView, IDisposable
     private void HandleTouchReleased(SKTouchEventArgs e)
     {
         _longPressCts?.Cancel();
+        var pressedPhoto = _pressedPreviewPhoto;
+        _pressedPreviewPhoto = null;
+        PinPhotoPreviewTappedEventArgs photoTap = null;
 
         if (IsDrawingActive || _drawingOwnsTouch)
         {
@@ -1762,10 +1788,21 @@ public partial class TileImageView : ContentView, IDisposable
 
         bool isInsideThreshold = SKPoint.Distance(_touchStartPoint, e.Location) < ClickThreshold;
         bool isQuickTap = (DateTime.UtcNow - _touchStartTime).TotalMilliseconds < 300;
-        bool isTap = isInsideThreshold && !_hasDraggedPin && isQuickTap;
+        bool isTap = isInsideThreshold && !_hasDraggedPin && !_hadMultiTouch && isQuickTap;
 
-        if (_activeTouches.Count == 1 && isTap)
-            HandleTap(e.Location);
+        if (_activeTouches.Count == 1 && _activeTouches.ContainsKey(e.Id) && isTap)
+        {
+            if (pressedPhoto is { } pressed)
+            {
+                if (!_previewPhotoTapMoved && GetPreviewPhotoAt(e.Location) is { } released && ReferenceEquals(pressed.Pin, released.Pin) && pressed.Source == released.Source)
+                {
+                    var item = released.Source.FotoItem;
+                    photoTap = new PinPhotoPreviewTappedEventArgs(item.OnPlanId, item.OnPinId, item);
+                }
+            }
+            else
+                HandleTap(e.Location);
+        }
         else if (_draggedPin != null)
             PinMoved?.Invoke(this, _draggedPin);
 
@@ -1792,6 +1829,9 @@ public partial class TileImageView : ContentView, IDisposable
 
         SyncPublicState(force: true);
         RequestRender();
+
+        if (photoTap != null)
+            PinPhotoPreviewTapped?.Invoke(this, photoTap);
     }
 
     private void HandleTap(SKPoint location)
@@ -1838,7 +1878,7 @@ public partial class TileImageView : ContentView, IDisposable
                 {
                     MainThread.BeginInvokeOnMainThread(() =>
                     {
-                        if (_disposed) return;
+                        if (_disposed || token.IsCancellationRequested) return;
 
                         if (currentPin != null)
                         {
@@ -2726,6 +2766,7 @@ public partial class TileImageView : ContentView, IDisposable
 
     public void ResetTouchState()
     {
+        _pressedPreviewPhoto = null;
         _activeTouches.Clear();
         _draggedPin = null;
         _pinLiftActive = false;
@@ -2763,11 +2804,11 @@ public partial class TileImageView : ContentView, IDisposable
 
         if (!disposing) return;
 
-        // Ressourcen der Fotovorschau freigeben.
+        _pressedPreviewPhoto = null;
+        PinPhotoPreviewTapped = null;
         _previewCardPaint.ImageFilter = null;
         _previewShadowFilter?.Dispose();
         _previewShadowFilter = null;
-
         _previewCardPaint.Dispose();
 
         if (_canvasView != null)
@@ -2840,7 +2881,7 @@ public class MapPin
     public bool IsLockAutoScale { get; set; }
     public float PinScale { get; set; } = 1.0f;
     public Point Anchor { get; set; } = new Point(0.5, 0.5);
-    public IReadOnlyList<string> ThumbnailPaths { get; set; } = Array.Empty<string>();
+    public IReadOnlyList<FotoItem> PhotoItems { get; set; } = [];
 }
 
 // =====================================================================================

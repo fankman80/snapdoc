@@ -155,6 +155,7 @@ public partial class SettingsService : ObservableObject
     [ObservableProperty, Persist] public partial int MaxPreviewPhotos { get; set; } = 1;
     [ObservableProperty, Persist] public partial float PreviewZoomThreshold { get; set; } = 6;
     [ObservableProperty, Persist] public partial int PreviewSizeDp { get; set; } = 72;
+    [ObservableProperty, Persist] public partial bool IsLastPinPhotoFirst { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsPlanListThumbnails { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsHideInactivePlans { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsPinAutoLock { get; set; } = false;

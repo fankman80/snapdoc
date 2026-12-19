@@ -1526,19 +1526,22 @@ Voulez-vous remplacer le modèle existant ?</value>
   <data name="pin_fotovorschau_mindestzoom" xml:space="preserve">
     <value>Zoom minimal pour l’aperçu</value>
   </data>
-	<data name="einstellungen_sperrsymbol" xml:space="preserve">
-  <value>Paramètres de l'icône de verrouillage</value>
-</data>
-	<data name="einstellungen_pinversatz_verschieben" xml:space="preserve">
-  <value>Paramètres du décalage de repère lors du déplacement</value>
-</data>
-	<data name="einstellungen_lupe" xml:space="preserve">
-  <value>Paramètres de la loupe</value>
-</data>
-	<data name="pindarstellung" xml:space="preserve">
-  <value>Affichage des repères</value>
-</data>
-	<data name="plandarstellung" xml:space="preserve">
-  <value>Affichage du plan</value>
-</data>
+  <data name="einstellungen_sperrsymbol" xml:space="preserve">
+    <value>Paramètres de l'icône de verrouillage</value>
+  </data>
+  <data name="einstellungen_pinversatz_verschieben" xml:space="preserve">
+    <value>Paramètres du décalage de repère lors du déplacement</value>
+  </data>
+  <data name="einstellungen_lupe" xml:space="preserve">
+    <value>Paramètres de la loupe</value>
+  </data>
+  <data name="pindarstellung" xml:space="preserve">
+    <value>Affichage des repères</value>
+  </data>
+  <data name="plandarstellung" xml:space="preserve">
+    <value>Affichage du plan</value>
+  </data>
+  <data name="preview_foto_reihenfolge" xml:space="preserve">
+    <value>Dernière photo en premier</value>
+  </data>
 </root>

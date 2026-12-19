@@ -8,12 +8,53 @@ namespace SnapDoc.Controls;
 public partial class TileImageView
 {
     private int _previewMaxPhotos;
+    private const float PreviewStartZoomFactor = 0.75f;
+    private const float PreviewStartSizeFactor = 0.35f;
+    private const float PreviewClearanceDp = 8f;
+    private readonly record struct PreviewPhotoSource(FotoItem FotoItem, int Index);
+    private readonly record struct PreviewPhotoBitmap(PreviewPhotoSource Source, SKBitmap Bitmap);
+    private readonly record struct PreviewPhotoHit(MapPin Pin, PreviewPhotoSource Source, SKRect Bounds);
+    private readonly List<PreviewPhotoHit> _previewPhotoHits = [];
+    private PreviewPhotoHit? _pressedPreviewPhoto;
+    private bool _previewPhotoTapMoved;
+
+    public event EventHandler<PinPhotoPreviewTappedEventArgs> PinPhotoPreviewTapped;
+
+    public static readonly BindableProperty IsLastPinPhotoFirstProperty =
+        BindableProperty.Create(
+            nameof(IsLastPinPhotoFirst), typeof(bool), typeof(TileImageView), false,
+            propertyChanged: (bindable, _, _) =>
+            {
+                var view = (TileImageView)bindable;
+                view.ResetPinPhotoPreview();
+                view.RequestRender();
+            });
+
+    public bool IsLastPinPhotoFirst
+    {
+        get => (bool)GetValue(IsLastPinPhotoFirstProperty);
+        set => SetValue(IsLastPinPhotoFirstProperty, value);
+    }
+
+    private PreviewPhotoHit? GetPreviewPhotoAt(SKPoint point)
+    {
+        if (_disposed || !IsShowPinPhotoPreview || IsDrawingActive || _draggedPin != null ||
+            point.X < 0f || point.Y < 0f ||
+            point.X >= _canvasView.CanvasSize.Width || point.Y >= _canvasView.CanvasSize.Height)
+            return null;
+
+        foreach (var hit in _previewPhotoHits)
+            if (hit.Bounds.Contains(point.X, point.Y))
+                return hit;
+
+        return null;
+    }
     private const float PreviewGapDp = 6f;
     private const float PreviewMarginDp = 10f;
     private readonly SKPaint _previewCardPaint = new() { IsAntialias = true };
     private MapPin _previewPin;
-    private IReadOnlyList<string> _previewPaths;
-    private List<SKBitmap> _previewBitmaps = [];
+    private IReadOnlyList<FotoItem> _previewPhotoItems;
+    private List<PreviewPhotoBitmap> _previewBitmaps = [];
     private int _previewVersion;
     private bool _previewLoadRunning;
     private bool _previewLoadPending;
@@ -41,20 +82,24 @@ public partial class TileImageView
 
     private void DrawPinPhotoPreview(SKCanvas canvas, SKRect viewport)
     {
+        _previewPhotoHits.Clear();
+
         if (!IsShowPinPhotoPreview)
             return;
 
-        MapPin pin = FindPinPhotoPreviewTarget(viewport);
-        var paths = pin?.ThumbnailPaths;
+        float sizeFactor = GetPinPhotoPreviewSizeFactor(viewport);
+        MapPin pin = sizeFactor > 0f ? FindPinPhotoPreviewTarget(viewport) : null;
+        var photoItems = pin?.PhotoItems;
         int maxPhotos = pin == null ? 0 : Math.Clamp(SettingsService.Instance.MaxPreviewPhotos, 1, 10);
 
-        if (!ReferenceEquals(pin, _previewPin) || !ReferenceEquals(paths, _previewPaths) || maxPhotos != _previewMaxPhotos)
+        if (!ReferenceEquals(pin, _previewPin) || !ReferenceEquals(photoItems, _previewPhotoItems) || maxPhotos != _previewMaxPhotos)
         {
             ResetPinPhotoPreview();
+
             _previewPin = pin;
-            _previewPaths = paths;
+            _previewPhotoItems = photoItems;
             _previewMaxPhotos = maxPhotos;
-            _previewLoadPending = paths is { Count: > 0 };
+            _previewLoadPending = photoItems is { Count: > 0 };
         }
 
         if (_previewLoadPending && !_previewLoadRunning)
@@ -62,8 +107,15 @@ public partial class TileImageView
             _previewLoadPending = false;
             _previewLoadRunning = true;
 
-            string[] snapshot = paths
-                .Where(path => !string.IsNullOrWhiteSpace(path))
+            IEnumerable<PreviewPhotoSource> sources = photoItems.Select((item, index) => new PreviewPhotoSource(item, index));
+
+            if (IsLastPinPhotoFirst)
+                sources = sources.Reverse();
+
+            var snapshot = sources
+                .Where(source =>
+                    source.FotoItem != null &&
+                    !string.IsNullOrWhiteSpace(source.FotoItem.ImagePath))
                 .Take(maxPhotos)
                 .ToArray();
 
@@ -73,37 +125,32 @@ public partial class TileImageView
         int count = _previewBitmaps.Count;
         if (pin == null || count == 0) return;
 
-        float pxPerDp = _canvasView.Width > 0
-            ? (float)(viewport.Width / _canvasView.Width)
-            : (float)Settings.DisplayDensity;
+        float pxPerDp = _canvasView.Width > 0 ? (float)(viewport.Width / _canvasView.Width) : (float)Settings.DisplayDensity;
 
         if (!TryGetPreviewPinGeometry(pin, out var badgeCenter, out float badgeRadius))
             return;
 
         float margin = PreviewMarginDp * pxPerDp;
-        float gap = PreviewGapDp * pxPerDp;
-        float padding = 5f * pxPerDp;
-        float clearance = 8f * pxPerDp;
-        float radius = 8f * pxPerDp;
+        float fullGap = PreviewGapDp * pxPerDp;
+        float fullPadding = 5f * pxPerDp;
         float availableWidth = viewport.Width - 2f * margin;
         float availableHeight = viewport.Height - 2f * margin;
-        float size = MathF.Min(SettingsService.Instance.PreviewSizeDp * pxPerDp, MathF.Min(availableWidth - 2f * padding, (availableHeight - 2f * padding - (count - 1) * gap) / count));
-
-        if (size <= 0f)
+        float fullSize = MathF.Min(SettingsService.Instance.PreviewSizeDp * pxPerDp,
+            MathF.Min(availableWidth - 2f * fullPadding, (availableHeight - 2f * fullPadding - (count - 1) * fullGap) / count));
+        if (fullSize <= 0f)
             return;
 
+        float size = fullSize * sizeFactor;
+        float padding = fullPadding * sizeFactor;
+        float gap = fullGap * sizeFactor;
+        float radius = 8f * pxPerDp * sizeFactor;
+        float clearance = PreviewClearanceDp * pxPerDp;
         float cardWidth = size + 2f * padding;
         float cardHeight = count * size + (count - 1) * gap + 2f * padding;
 
-        // Links am Schloss ausrichten und nur am Ansichtsrand begrenzen.
-        float preferredX = badgeCenter.X - badgeRadius - clearance - cardWidth;
-        float minX = viewport.Left + margin;
-        float maxX = MathF.Max(minX, viewport.Right - margin - cardWidth);
-        float x = Math.Clamp(preferredX, minX, maxX);
-        float preferredY = badgeCenter.Y - badgeRadius - padding;
-        float minY = viewport.Top + margin;
-        float maxY = MathF.Max(minY, viewport.Bottom - margin - cardHeight);
-        float y = Math.Clamp(preferredY, minY, maxY);
+        // Fester Abstand zur linken Badge-Kante, auch am Ansichtsrand.
+        float x = badgeCenter.X - badgeRadius - clearance - cardWidth;
+        float y = badgeCenter.Y - badgeRadius - padding;
         var card = SKRect.Create(x, y, cardWidth, cardHeight);
         var paint = _previewCardPaint;
 
@@ -121,12 +168,14 @@ public partial class TileImageView
         canvas.DrawRoundRect(card, radius, radius, paint);
 
         float photoY = card.Top + padding;
-        foreach (var bitmap in _previewBitmaps)
+        foreach (var photo in _previewBitmaps)
         {
+            var bitmap = photo.Bitmap;
             float side = Math.Min(bitmap.Width, bitmap.Height);
             var source = SKRect.Create((bitmap.Width - side) / 2f, (bitmap.Height - side) / 2f, side, side);
             var destination = SKRect.Create(card.Left + padding, photoY, size, size);
             canvas.DrawBitmap(bitmap, source, destination, LinearSampling);
+            _previewPhotoHits.Add(new PreviewPhotoHit(pin, photo.Source, destination));
             photoY += size + gap;
         }
     }
@@ -145,20 +194,31 @@ public partial class TileImageView
         return _previewShadowFilter;
     }
 
-    private MapPin FindPinPhotoPreviewTarget(SKRect viewport)
+    private float GetPinPhotoPreviewSizeFactor(SKRect viewport)
     {
-        if (!IsShowPinPhotoPreview || !HasValidViewport ||
-            _maxGeneratedLevel < 0 || _draggedPin != null || IsDrawingActive)
-            return null;
+        if (!HasValidViewport || _maxGeneratedLevel < 0 || _draggedPin != null || IsDrawingActive)
+            return 0f;
 
         var imageSize = OriginalImageSize;
-        float fitScale = MathF.Min(
-            viewport.Width / imageSize.Width,
-            viewport.Height / imageSize.Height);
+        float fitScale = MathF.Min(viewport.Width / imageSize.Width, viewport.Height / imageSize.Height);
+        float fullScale = fitScale * SettingsService.Instance.PreviewZoomThreshold;
+        if (fullScale <= 0f)
+            return 1f;
 
-        if (_scale < fitScale * SettingsService.Instance.PreviewZoomThreshold)
-            return null;
+        float startScale = fullScale * PreviewStartZoomFactor;
+        if (_scale < startScale)
+            return 0f;
+        if (_scale >= fullScale)
+            return 1f;
 
+        float t = (_scale - startScale) / (fullScale - startScale);
+        t = t * t * (3f - 2f * t);
+        return PreviewStartSizeFactor + (1f - PreviewStartSizeFactor) * t;
+    }
+
+    private MapPin FindPinPhotoPreviewTarget(SKRect viewport)
+    {
+        var imageSize = OriginalImageSize;
         var matrix = BuildMapMatrix();
         float bestDistanceSquared = float.PositiveInfinity;
         MapPin best = null;
@@ -192,9 +252,7 @@ public partial class TileImageView
         badgeRadius = 0f;
 
         var bitmap = pin.Icon;
-        if (bitmap == null &&
-            (string.IsNullOrEmpty(pin.IconPath) ||
-             !_pinIconCache.TryGetValue(pin.IconPath, out bitmap)))
+        if (bitmap == null && (string.IsNullOrEmpty(pin.IconPath) || !_pinIconCache.TryGetValue(pin.IconPath, out bitmap)))
             return false;
 
         var hull = GetPinHull(bitmap);
@@ -205,11 +263,8 @@ public partial class TileImageView
         float pinScale = GetPinScale(pin, _scale, settings.OsBaseScale, settings.PinMaxScaleLimit / 100.0, settings.PinMinScaleLimit / 100.0);
         var imageSize = OriginalImageSize;
         var matrix = BuildMapMatrix()
-            .PreConcat(SKMatrix.CreateTranslation(
-                pin.RelativeX * imageSize.Width,
-                pin.RelativeY * imageSize.Height))
-            .PreConcat(SKMatrix.CreateRotationDegrees(
-                pin.IsLockRotate ? pin.Rotation : -_rotationDegrees))
+            .PreConcat(SKMatrix.CreateTranslation(pin.RelativeX * imageSize.Width, pin.RelativeY * imageSize.Height))
+            .PreConcat(SKMatrix.CreateRotationDegrees(pin.IsLockRotate ? pin.Rotation : -_rotationDegrees))
             .PreConcat(SKMatrix.CreateScale(pinScale, pinScale));
 
         float left = -(float)(pin.Anchor.X * bitmap.Width);
@@ -222,15 +277,15 @@ public partial class TileImageView
         return true;
     }
 
-    private async Task LoadPinPhotoPreviewAsync(string[] paths, int version)
+    private async Task LoadPinPhotoPreviewAsync(PreviewPhotoSource[] sources, int version)
     {
-        List<SKBitmap> loaded = [];
+        List<PreviewPhotoBitmap> loaded = [];
 
         try
         {
             // Kurz warten: Beim schnellen Schieben übersprungene Pins
             // lösen so in der Regel gar keinen Dateizugriff aus.
-            await Task.Delay(150);
+            await Task.Delay(75);
 
             bool stillCurrent = await MainThread.InvokeOnMainThreadAsync(() => !_disposed && version == _previewVersion);
 
@@ -238,14 +293,13 @@ public partial class TileImageView
 
             await Task.Run(() =>
             {
-                foreach (string path in paths)
+                foreach (var source in sources)
                 {
-                    // Nur echte Thumbnail-Pfade übergeben, keine Originalfotos.
-                    var bitmap = TryDecodeFull(path);
+                    var bitmap = TryDecodeFull(source.FotoItem.ImagePath);
                     if (bitmap == null) continue;
 
                     bitmap.SetImmutable();
-                    loaded.Add(bitmap);
+                    loaded.Add(new PreviewPhotoBitmap(source, bitmap));
                 }
             });
         }
@@ -262,8 +316,8 @@ public partial class TileImageView
                 if (!_disposed && version == _previewVersion)
                     _previewBitmaps = loaded;
                 else
-                    foreach (var bitmap in loaded)
-                        bitmap.Dispose();
+                    foreach (var photo in loaded)
+                        photo.Bitmap.Dispose();
 
                 RequestRender();
             });
@@ -275,12 +329,19 @@ public partial class TileImageView
         unchecked { _previewVersion++; }
 
         _previewPin = null;
-        _previewPaths = null;
+        _previewPhotoItems = null;
         _previewLoadPending = false;
+        _previewPhotoHits.Clear();
 
-        foreach (var bitmap in _previewBitmaps)
-            bitmap.Dispose();
+        foreach (var photo in _previewBitmaps)
+            photo.Bitmap.Dispose();
 
         _previewBitmaps.Clear();
     }
+}
+public sealed class PinPhotoPreviewTappedEventArgs(string planId, string pinId, FotoItem fotoItem) : EventArgs
+{
+    public string PlanId { get; } = planId;
+    public string PinId { get; } = pinId;
+    public FotoItem FotoItem { get; } = fotoItem;
 }

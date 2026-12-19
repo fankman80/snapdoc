@@ -367,28 +367,30 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
             return;
 
         var mapPin = pinList.FirstOrDefault(p => p.Id == pinId);
+
         if (mapPin == null)
             return;
 
-        var paths = BuildThumbnailPaths(pinData);
-        if (mapPin.ThumbnailPaths.SequenceEqual(paths, StringComparer.Ordinal))
-            return;
+        mapPin.PhotoItems = BuildPhotoItems(pinData);
 
-        mapPin.ThumbnailPaths = paths;
         PlanImage.InvalidateSurface();
     }
 
-    private static string[] BuildThumbnailPaths(Pin pinData)
+    private List<FotoItem> BuildPhotoItems(Pin pinData)
     {
-        return SyncOps.LiveFotos(pinData)
-            .Select(kv => kv.Value.File)
-            .Where(file => !string.IsNullOrWhiteSpace(file))
-            .Select(file => Path.Combine(
-                Settings.DataDirectory,
-                SettingsService.Instance.ProjectPath,
-                GlobalJson.Data.ThumbnailPath,
-                file))
-            .ToArray();
+        return [.. SyncOps.LiveFotos(pinData)
+            .Where(kv => !string.IsNullOrWhiteSpace(kv.Value.File))
+            .Select(kv => new FotoItem
+            {
+                ImagePath = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath, GlobalJson.Data.ThumbnailPath, kv.Value.File),
+                FotoKey = kv.Key,
+                OnPlanId = planId,
+                OnPinId = pinData.SelfId,
+                AllowExport = kv.Value.AllowExport,
+                CreatedBy = kv.Value.CreatedBy ?? string.Empty,
+                DateTime = kv.Value.DateTime
+
+            }.Initialize())];
     }
 
     private async Task<MapPin> CreateMapPinAsync(string pinId)
@@ -452,7 +454,7 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
             Id = pinData.SelfId,
             RelativeX = (float)pinData.Pos.X,
             RelativeY = (float)pinData.Pos.Y,
-            ThumbnailPaths = BuildThumbnailPaths(pinData),
+            PhotoItems = BuildPhotoItems(pinData),
             IconPath = resolvedPath,
             IsLockRotate = pinData.IsLockRotate,
             IsLockPosition = pinData.IsLockPosition,
@@ -518,6 +520,12 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
             SizeModeLabel.Text = AppResources.automatische_groessenanpassung;
             SizeModeBtn.Text = Settings.PinEditSizeModeUnlockIcon;
         }
+    }
+
+    private async void OnPinPhotoPreviewTapped(object sender, PinPhotoPreviewTappedEventArgs e)
+    {
+        var item = e.FotoItem;
+        await Shell.Current.GoToAsync($"imageview?imgSource={item.FotoKey}&planId={e.PlanId}&pinId={e.PinId}&gotoBtn=true");
     }
 
     private async void OnCanvasTapped(object sender, SKPoint e)
@@ -696,18 +704,13 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
             // save data to file
             SaveManager.NotifyDataChanged();
 
-            var pinPath = Path.Combine(
-                Settings.DataDirectory,
-                SettingsService.Instance.ProjectPath,
-                GlobalJson.Data.CustomPinsPath,
-                _newPin);
-
+            var pinPath = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath, GlobalJson.Data.CustomPinsPath, _newPin);
             var customPin = new MapPin
             {
                 Id = pinData.SelfId,
                 RelativeX = (float)pinData.Pos.X,
                 RelativeY = (float)pinData.Pos.Y,
-                ThumbnailPaths = BuildThumbnailPaths(pinData),
+                PhotoItems = BuildPhotoItems(pinData),
                 IconPath = pinPath,
                 IsLockRotate = pinData.IsLockRotate,
                 IsLockPosition = pinData.IsLockPosition,
@@ -719,7 +722,6 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
             };
 
             pinList.Add(customPin);
-
             tappedPin = null;
         }
         PlanImage.InvalidateSurface();

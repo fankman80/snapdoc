@@ -80,6 +80,7 @@ internal class SettingsModel
     public int? MaxPreviewPhotos { get; set; } // Maximale Anzahl der Fotos, die in der Vorschau angezeigt werden
     public float? PreviewZoomThreshold { get; set; } // Zoomstufe, ab der die Foto-Vorschau angezeigt wird
     public int? PreviewSizeDp { get; set; } // Größe der Foto-Vorschau in Dp
+    public bool? IsLastPinPhotoFirst { get; set; } // Reihenfolge der Fotos in der Vorschau (neueste zuerst)
     public int? ParallelDownloads { get; set; } // Anzahl paralleler Downloads
     public int? ParallelUploads { get; set; } // Anzahl paralleler Uploads
     public int? CloudPollingIntervall { get; set; } // Intervall für die Cloud-Abfrage in Sekunden
