@@ -8,13 +8,15 @@ namespace SnapDoc.Controls;
 public partial class TileImageView
 {
     private int _previewMaxPhotos;
-    private const float PreviewStartZoomFactor = 0.75f;
-    private const float PreviewStartSizeFactor = 0.35f;
+    private const float PreviewStartZoomFactor = 0.60f;
+    private const float PreviewStartSizeFactor = 0.25f;
+    private const float PreviewFadeEndFactor = 0.85f;
     private const float PreviewClearanceDp = 8f;
     private readonly record struct PreviewPhotoSource(FotoItem FotoItem, int Index);
     private readonly record struct PreviewPhotoBitmap(PreviewPhotoSource Source, SKBitmap Bitmap);
     private readonly record struct PreviewPhotoHit(MapPin Pin, PreviewPhotoSource Source, SKRect Bounds);
     private readonly List<PreviewPhotoHit> _previewPhotoHits = [];
+    private readonly SKPaint _previewLayerPaint = new();
     private PreviewPhotoHit? _pressedPreviewPhoto;
     private bool _previewPhotoTapMoved;
 
@@ -152,6 +154,22 @@ public partial class TileImageView
         float x = badgeCenter.X - badgeRadius - clearance - cardWidth;
         float y = badgeCenter.Y - badgeRadius - padding;
         var card = SKRect.Create(x, y, cardWidth, cardHeight);
+
+        // Deckkraft abhängig vom Zoom
+        float opacity = GetPinPhotoPreviewOpacity(viewport);
+
+        if (opacity <= 0f)
+            return;
+
+        // Ganze Vorschau inklusive Schatten und Fotos gemeinsam einblenden
+        // Zusätzliche Ebene nur während des Fade-Ins verwenden
+        bool useLayer = opacity < 0.999f;
+        if (useLayer)
+        {
+            _previewLayerPaint.Color = SKColors.White.WithAlpha((byte)Math.Clamp( (int)MathF.Round(opacity * 255f), 0, 255));
+            canvas.SaveLayer(new SKRect(card.Left - 20f * pxPerDp, card.Top - 20f * pxPerDp, card.Right + 20f * pxPerDp, card.Bottom + 20f * pxPerDp), _previewLayerPaint);
+        }
+
         var paint = _previewCardPaint;
 
         // Weicher Schatten, leicht nach rechts unten versetzt.
@@ -178,6 +196,8 @@ public partial class TileImageView
             _previewPhotoHits.Add(new PreviewPhotoHit(pin, photo.Source, destination));
             photoY += size + gap;
         }
+        if (useLayer)
+            canvas.Restore();
     }
 
     private SKImageFilter GetPreviewShadowFilter(float pxPerDp)
@@ -244,6 +264,26 @@ public partial class TileImageView
         }
 
         return best;
+    }
+
+    private float GetPinPhotoPreviewOpacity(SKRect viewport)
+    {
+        if (!HasValidViewport)
+            return 0f;
+
+        var imageSize = OriginalImageSize;
+        float fitScale = MathF.Min(viewport.Width / imageSize.Width, viewport.Height / imageSize.Height);
+        float fullScale = fitScale * SettingsService.Instance.PreviewZoomThreshold;
+
+        if (fullScale <= 0f)
+            return 1f;
+
+        float startScale = fullScale * PreviewStartZoomFactor;
+        float fadeEndScale = fullScale * PreviewFadeEndFactor;
+        float t = Math.Clamp((_scale - startScale) / (fadeEndScale - startScale), 0f, 1f);
+
+        // Smoothstep für weiches Einblenden
+        return t * t * (3f - 2f * t);
     }
 
     private bool TryGetPreviewPinGeometry(MapPin pin, out SKPoint badgeCenter, out float badgeRadius)

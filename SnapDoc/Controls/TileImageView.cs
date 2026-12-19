@@ -2810,6 +2810,7 @@ public partial class TileImageView : ContentView, IDisposable
         _previewShadowFilter?.Dispose();
         _previewShadowFilter = null;
         _previewCardPaint.Dispose();
+        _previewLayerPaint.Dispose();
 
         if (_canvasView != null)
         {
