@@ -139,7 +139,7 @@ public partial class SettingsService : ObservableObject
     [ObservableProperty, Persist] public partial bool IconGalleryGridView { get; set; } = false;
     [ObservableProperty, Persist] public partial bool PhotoGalleryGridView { get; set; } = false;
     [ObservableProperty, Persist] public partial bool PinListCompactView { get; set; } = false;
-    [ObservableProperty, Persist] public partial int FotoThumbSize { get; set; } = 150;
+    [ObservableProperty, Persist] public partial int FotoThumbSize { get; set; } = 256;
     [ObservableProperty, Persist] public partial int FotoThumbQuality { get; set; } = 75;
     [ObservableProperty, Persist] public partial int FotoQuality { get; set; } = 80;
     [ObservableProperty, Persist] public partial int PlanQuality { get; set; } = 90;
