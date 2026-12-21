@@ -245,6 +245,10 @@ public partial class TileImageView
 
         foreach (var pin in _sortedPins)
         {
+            // Pins ohne Fotos ignorieren
+            if (pin.PhotoItems is not { Count: > 0 })
+                continue;
+
             var point = matrix.MapPoint(
                 pin.RelativeX * imageSize.Width,
                 pin.RelativeY * imageSize.Height);

@@ -1336,10 +1336,7 @@ public partial class TileImageView : ContentView, IDisposable
             SKPoint b = screen[(i + 1) % n];
             float abX = b.X - a.X, abY = b.Y - a.Y;
             float lenSq = abX * abX + abY * abY;
-            float t = lenSq > 0f
-                ? Math.Clamp(((corner.X - a.X) * abX + (corner.Y - a.Y) * abY) / lenSq, 0f, 1f)
-                : 0f;
-
+            float t = lenSq > 0f ? Math.Clamp(((corner.X - a.X) * abX + (corner.Y - a.Y) * abY) / lenSq, 0f, 1f) : 0f;
             var q = new SKPoint(a.X + abX * t, a.Y + abY * t);
             float dx = corner.X - q.X, dy = corner.Y - q.Y;
             float d = dx * dx + dy * dy;
@@ -1568,9 +1565,7 @@ public partial class TileImageView : ContentView, IDisposable
                 _pinLiftScreen = SKPoint.Empty;
             }
             else
-            {
                 StartLongPressDetection(e.Location);
-            }
         }
 
         if (_activeTouches.Count == 2)

@@ -44,7 +44,7 @@ public partial class ColorSwatchBar : ContentView
     private readonly HorizontalStackLayout _row;
     private sealed record Swatch(Grid Host, Border Ring);
     private const double DotSize = 30;
-    private const double RingSize = 41;
+    private const double RingSize = 40;
     private readonly List<(Swatch Swatch, Color Color)> _swatches = [];
     private Swatch _noneSwatch;
     private Swatch _customSwatch;
@@ -155,13 +155,14 @@ public partial class ColorSwatchBar : ContentView
             WidthRequest = RingSize,
             HeightRequest = RingSize,
             Padding = 0,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = RingSize / 2 },
             StrokeThickness = 1.5,
             BackgroundColor = Colors.Transparent,
             IsVisible = false,
             InputTransparent = true
         };
-
         ring.SetDynamicResource(Border.StrokeProperty, "Primary");
 
         var dot = new Border

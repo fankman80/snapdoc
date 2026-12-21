@@ -252,13 +252,16 @@ public partial class PenEditorView : ContentView
 
     private static void Mark(Border border, bool selected)
     {
-        border.Stroke = selected ? ColorSwatchBar.Accent : Color.FromArgb("#33FFFFFF");
-
         if (selected)
-            border.SetDynamicResource(BackgroundColorProperty, "PrimaryAlpha");
+        {
+            border.SetDynamicResource(Border.StrokeProperty, "Primary");
+            border.SetDynamicResource(VisualElement.BackgroundColorProperty, "PrimaryAlpha");
+        }
         else
         {
-            border.RemoveDynamicResource(BackgroundColorProperty);
+            border.RemoveDynamicResource(Border.StrokeProperty);
+            border.RemoveDynamicResource(VisualElement.BackgroundColorProperty);
+            border.Stroke = Color.FromArgb("#33FFFFFF");
             border.BackgroundColor = Colors.Transparent;
         }
     }

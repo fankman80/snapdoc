@@ -27,7 +27,7 @@
         <Style x:Key="OptionChip" TargetType="Border">
             <Setter Property="Padding" Value="12,6" />
             <Setter Property="HeightRequest" Value="36" />
-            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeThickness" Value="1.5" />
             <Setter Property="Stroke" Value="#55FFFFFF" />
             <Setter Property="StrokeShape" Value="RoundRectangle 18" />
             <Setter Property="BackgroundColor" Value="Transparent" />
