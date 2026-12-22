@@ -11,6 +11,15 @@ public partial class ColorSwatchBar : ContentView
     private bool _isColorPickerOpen;
     private bool _isListeningForPaletteChanges;
     private List<string> _builtPalette;
+    private readonly ScrollView _scroll;
+    private readonly HorizontalStackLayout _row;
+    private sealed record Swatch(Grid Host, Border Ring);
+    private const double DotSize = 30;
+    private const double RingSize = 40;
+    private readonly List<(Swatch Swatch, Color Color)> _swatches = [];
+    private Swatch _noneSwatch;
+    private Swatch _customSwatch;
+
     public static readonly BindableProperty SelectedColorProperty = BindableProperty.Create(
         nameof(SelectedColor), typeof(Color), typeof(ColorSwatchBar), Colors.Black, BindingMode.TwoWay,
         propertyChanged: (b, _, _) => ((ColorSwatchBar)b).UpdateSelection());
@@ -32,22 +41,7 @@ public partial class ColorSwatchBar : ContentView
     }
 
     public float DefaultAlpha { get; set; } = 1f;
-
     public event EventHandler ColorChanged;
-
-    internal static Color Accent =>
-        Application.Current?.Resources.TryGetValue("PrimaryDark", out var c) == true && c is Color color
-            ? color
-            : Color.FromArgb("#1BB0CE");
-
-    private readonly ScrollView _scroll;
-    private readonly HorizontalStackLayout _row;
-    private sealed record Swatch(Grid Host, Border Ring);
-    private const double DotSize = 30;
-    private const double RingSize = 40;
-    private readonly List<(Swatch Swatch, Color Color)> _swatches = [];
-    private Swatch _noneSwatch;
-    private Swatch _customSwatch;
 
     public ColorSwatchBar()
     {

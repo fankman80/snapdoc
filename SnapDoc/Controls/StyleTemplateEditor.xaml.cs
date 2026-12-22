@@ -107,23 +107,22 @@ public partial class StyleTemplateEditor : ContentView
             Text = MaterialIcons.Delete,
             FontFamily = "MaterialOutlined",
             FontSize = 24,
-            TextColor = ColorSwatchBar.Accent,
             BackgroundColor = Colors.Transparent,
             Padding = 0,
             WidthRequest = 44,
             HeightRequest = 44
         };
 
-        delete.Clicked += async (_, _) =>
-            await DeleteAsync(item);
+        delete.SetDynamicResource(Button.TextColorProperty, "Primary");
+        delete.Clicked += async (_, _) => await DeleteAsync(item);
 
         var row = new Grid
         {
             ColumnDefinitions =
-        {
-            new(GridLength.Star),
-            new(GridLength.Auto)
-        },
+            {
+                new(GridLength.Star),
+                new(GridLength.Auto)
+            },
             ColumnSpacing = 8
         };
 

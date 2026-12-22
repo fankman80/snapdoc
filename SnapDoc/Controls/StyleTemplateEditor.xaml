@@ -20,8 +20,8 @@
                 x:Name="NameEntry"
                 Grid.Column="0"
                 Placeholder="{x:Static res:AppResources.bezeichnung}"
+                BackgroundColor="Transparent"
                 TextColor="White"
-                FontSize="{StaticResource AppFontSizeNormal}"
                 VerticalOptions="Center" />
             <Button Grid.Column="1"
                     Padding="0"
