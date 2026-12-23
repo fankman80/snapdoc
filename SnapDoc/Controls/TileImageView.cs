@@ -33,7 +33,6 @@ public partial class TileImageView : ContentView, IDisposable
     private SKBitmap _lockBadge;
     private readonly ConditionalWeakTable<SKBitmap, SKPoint[]> _pinHullCache = [];
     private bool _showLockBadges = true;
-    private static readonly SKSamplingOptions BadgeSampling = new(SKFilterMode.Linear, SKMipmapMode.None);
 
     // ---------------------------------------------------------------------------------
     //  Felder - Ansicht
@@ -79,9 +78,10 @@ public partial class TileImageView : ContentView, IDisposable
     private long _lastStateSyncTicks = 0;
     private bool _stateSyncScheduled = false;
     private SKColor _placeholderSKColor = Colors.LightGray.ToSKColor();
-    private static readonly SKSamplingOptions PinSampling = new(SKFilterMode.Linear, SKMipmapMode.None);
-    private static readonly SKSamplingOptions LinearSampling = new(SKFilterMode.Linear, SKMipmapMode.None);  // Fuer die Pyramiden-Erzeugung (CPU, ohne Mipmaps)
-    private static readonly SKSamplingOptions TileSampling = new(SKFilterMode.Linear, SKMipmapMode.Linear);  // Fuer die Darstellung: Mipmaps verhindern Moire/Flimmern bei verkleinert gezeichneten Kacheln
+    private static readonly SKSamplingOptions PinSampling = new(SKFilterMode.Linear, SKMipmapMode.Linear);
+    private static readonly SKSamplingOptions LinearSampling = new(SKFilterMode.Linear, SKMipmapMode.None);
+    private static readonly SKSamplingOptions TileSampling = new(SKFilterMode.Linear, SKMipmapMode.Linear);
+    private static readonly SKSamplingOptions BadgeSampling = new(SKFilterMode.Linear, SKMipmapMode.None);
 
     // ---------------------------------------------------------------------------------
     //  Felder - Eingabe

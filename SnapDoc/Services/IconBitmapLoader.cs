@@ -72,13 +72,7 @@ public static class IconBitmapLoader
         if (codec == null)
             return null;
 
-        var info = new SKImageInfo(
-            codec.Info.Width,
-            codec.Info.Height,
-            SKImageInfo.PlatformColorType,
-            SKAlphaType.Premul,
-            SrgbColorSpace);
-
+        var info = new SKImageInfo(codec.Info.Width, codec.Info.Height, SKImageInfo.PlatformColorType, SKAlphaType.Premul, SrgbColorSpace);
         var bitmap = new SKBitmap(info);
         var result = codec.GetPixels(info, bitmap.GetPixels());
 
