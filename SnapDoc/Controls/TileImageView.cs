@@ -79,6 +79,7 @@ public partial class TileImageView : ContentView, IDisposable
     private long _lastStateSyncTicks = 0;
     private bool _stateSyncScheduled = false;
     private SKColor _placeholderSKColor = Colors.LightGray.ToSKColor();
+    private static readonly SKSamplingOptions PinSampling = new(SKFilterMode.Linear, SKMipmapMode.None);
     private static readonly SKSamplingOptions LinearSampling = new(SKFilterMode.Linear, SKMipmapMode.None);  // Fuer die Pyramiden-Erzeugung (CPU, ohne Mipmaps)
     private static readonly SKSamplingOptions TileSampling = new(SKFilterMode.Linear, SKMipmapMode.Linear);  // Fuer die Darstellung: Mipmaps verhindern Moire/Flimmern bei verkleinert gezeichneten Kacheln
 
@@ -1150,7 +1151,7 @@ public partial class TileImageView : ContentView, IDisposable
             float left = -(float)(pin.Anchor.X * pinBitmap.Width);
             float top = -(float)(pin.Anchor.Y * pinBitmap.Height);
             var pinRect = SKRect.Create(left, top, pinBitmap.Width, pinBitmap.Height);
-            canvas.DrawBitmap(pinBitmap, pinRect, TileSampling);
+            canvas.DrawBitmap(pinBitmap, pinRect, PinSampling);
 
             bool showLock = showBadges && pin.IsLockPosition;
             SKPoint badgeCenter = default;

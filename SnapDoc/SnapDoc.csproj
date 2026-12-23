@@ -4,9 +4,9 @@
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.26100.0</TargetFrameworks>
 		<ApplicationTitle>SnapDoc</ApplicationTitle>
 		<ApplicationId>com.ebbe.snapdoc</ApplicationId>
-		<ApplicationDisplayVersion>3.0.1</ApplicationDisplayVersion>
-		<Version>3.0.1</Version>
-		<ApplicationVersion>1074</ApplicationVersion>
+		<ApplicationDisplayVersion>3.0.2</ApplicationDisplayVersion>
+		<Version>3.0.2</Version>
+		<ApplicationVersion>1075</ApplicationVersion>
 		<UseMaui>true</UseMaui>
 		<MauiEnableTizenTargeting>false</MauiEnableTizenTargeting>
 		<SingleProject>true</SingleProject>

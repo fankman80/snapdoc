@@ -60,6 +60,38 @@ public static class IconBitmapLoader
     //  Hilfsmethoden
     // ------------------------------------------------------------------
 
+    private static readonly SKColorSpace SrgbColorSpace = SKColorSpace.CreateSrgb();
+
+    /// <summary>
+    /// Dekodiert immer in 8-Bit RGBA/BGRA, premultiplied, sRGB –
+    /// unabhängig von Bittiefe oder Farbprofil der Quelle (z. B. 16-Bit-P3-PNG von iOS).
+    /// </summary>
+    private static SKBitmap DecodeNormalized(Stream stream)
+    {
+        using var codec = SKCodec.Create(stream);
+        if (codec == null)
+            return null;
+
+        var info = new SKImageInfo(
+            codec.Info.Width,
+            codec.Info.Height,
+            SKImageInfo.PlatformColorType,
+            SKAlphaType.Premul,
+            SrgbColorSpace);
+
+        var bitmap = new SKBitmap(info);
+        var result = codec.GetPixels(info, bitmap.GetPixels());
+
+        if (result is not (SKCodecResult.Success or SKCodecResult.IncompleteInput))
+        {
+            bitmap.Dispose();
+            return null;
+        }
+
+        bitmap.SetImmutable();
+        return bitmap;
+    }
+
     private static SKBitmap TryDecodeFile(string path)
     {
         if (string.IsNullOrEmpty(path) || !File.Exists(path))
@@ -68,13 +100,29 @@ public static class IconBitmapLoader
         try
         {
             using var stream = File.OpenRead(path);
-            return SKBitmap.Decode(stream);
+            return DecodeNormalized(stream);
         }
         catch (Exception ex)
         {
             Debug.WriteLine($"IconBitmapLoader: Dekodieren von '{path}' fehlgeschlagen: {ex.Message}");
             return null;
         }
+    }
+
+    private static SKBitmap DecodeAndCache(Stream source, string cachePath)
+    {
+        if (cachePath == null)
+        {
+            using var ms = new MemoryStream();
+            source.CopyTo(ms);
+            ms.Position = 0;
+            return DecodeNormalized(ms);
+        }
+
+        using (var target = File.Create(cachePath))
+            source.CopyTo(target);
+
+        return TryDecodeFile(cachePath);
     }
 
     private static string GetCachePath(string fileName)
@@ -90,22 +138,6 @@ public static class IconBitmapLoader
             Debug.WriteLine($"IconBitmapLoader: Cache-Ordner nicht verfuegbar: {ex.Message}");
             return null;
         }
-    }
-
-    private static SKBitmap DecodeAndCache(Stream source, string cachePath)
-    {
-        if (cachePath == null)
-        {
-            using var ms = new MemoryStream();
-            source.CopyTo(ms);
-            ms.Position = 0;
-            return SKBitmap.Decode(ms);
-        }
-
-        using (var target = File.Create(cachePath))
-            source.CopyTo(target);
-
-        return TryDecodeFile(cachePath);
     }
 
     // ------------------------------------------------------------------
