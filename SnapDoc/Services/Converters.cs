@@ -242,26 +242,36 @@ public sealed class NewLineNormalizingStringConverter : JsonConverter<string>
 
 public sealed class FileTypeColorConverter : IValueConverter
 {
+    // Light
     private static readonly Color PdfColor = Color.FromArgb("#D93025");
     private static readonly Color ImageColor = Color.FromArgb("#1E88E5");
     private static readonly Color WordColor = Color.FromArgb("#2B579A");
     private static readonly Color DefaultColor = Color.FromArgb("#7A8794");
 
+    // Dark
+    private static readonly Color PdfColorDark = Color.FromArgb("#FF7B72");
+    private static readonly Color ImageColorDark = Color.FromArgb("#64B5F6");
+    private static readonly Color WordColorDark = Color.FromArgb("#8FB1F0");
+    private static readonly Color DefaultColorDark = Color.FromArgb("#AEB9C6");
+
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
+        bool isDark = Application.Current?.RequestedTheme == AppTheme.Dark;
         string ext = Path.GetExtension(value as string ?? string.Empty).ToLowerInvariant();
 
         Color color = ext switch
         {
-            ".pdf" => PdfColor,
-            ".jpg" or ".jpeg" or ".png" => ImageColor,
-            ".doc" or ".docx" => WordColor,
-            _ => DefaultColor
+            ".pdf" => isDark ? PdfColorDark : PdfColor,
+            ".jpg" or ".jpeg" or ".png" => isDark ? ImageColorDark : ImageColor,
+            ".doc" or ".docx" => isDark ? WordColorDark : WordColor,
+            _ => isDark ? DefaultColorDark : DefaultColor
         };
 
-        return parameter as string == "bg" ? color.WithAlpha(0.15f) : color;
-    }
+        if (parameter as string == "bg")
+            return color.WithAlpha(isDark ? 0.18f : 0.15f);
 
+        return color;
+    }
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => throw new NotSupportedException();
 }
