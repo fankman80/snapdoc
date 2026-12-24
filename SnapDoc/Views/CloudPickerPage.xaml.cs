@@ -227,10 +227,13 @@ public partial class CloudPickerPage : ContentPage, INotifyPropertyChanged
                 }
             }
 
-            var token = _projectScanCts.Token;
-            foreach (var folder in CloudItems.Where(i => i.IsFolder))
-                _projectChecks[folder] = DetectProjectAsync(folder, token);
-
+            if (ProjectsAreTerminal)
+            {
+                var token = _projectScanCts.Token;
+                foreach (var folder in CloudItems.Where(i => i.IsFolder))
+                    _projectChecks[folder] = DetectProjectAsync(folder, token);
+            }
+            
             RebuildGroups();
 
             OnPropertyChanged(nameof(IsListEmpty));
