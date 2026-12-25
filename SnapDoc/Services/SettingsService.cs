@@ -207,8 +207,8 @@ public partial class SettingsService : ObservableObject
     [ObservableProperty, Persist] public partial float LoupeRadius { get; set; } = 80f;
     [ObservableProperty, Persist] public partial float LoupeZoomFactor { get; set; } = 2.5f;
     [ObservableProperty, Persist] public partial float LockIconOffset { get; set; } = -0.1f;
-    [ObservableProperty, Persist] public partial float LockIconSize { get; set; } = 30;
-    [ObservableProperty, Persist] public partial byte LockIconOpacity { get; set; } = 153;
+    [ObservableProperty, Persist] public partial float LockIconSize { get; set; } = 25;
+    [ObservableProperty, Persist] public partial byte LockIconOpacity { get; set; } = 102;
     [ObservableProperty, Persist] public partial int CloudPollingIntervall { get; set; } = 15;
     [ObservableProperty, Persist] public partial int TombstoneKeepDays { get; set; } = 30;
     [ObservableProperty, Persist] public partial int ParallelDownloads { get; set; } = 12;
