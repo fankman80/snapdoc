@@ -4,9 +4,9 @@
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.26100.0</TargetFrameworks>
 		<ApplicationTitle>SnapDoc</ApplicationTitle>
 		<ApplicationId>com.ebbe.snapdoc</ApplicationId>
-		<ApplicationDisplayVersion>3.0.2</ApplicationDisplayVersion>
-		<Version>3.0.2</Version>
-		<ApplicationVersion>1075</ApplicationVersion>
+		<ApplicationDisplayVersion>3.0.3</ApplicationDisplayVersion>
+		<Version>3.0.3</Version>
+		<ApplicationVersion>1076</ApplicationVersion>
 		<UseMaui>true</UseMaui>
 		<MauiEnableTizenTargeting>false</MauiEnableTizenTargeting>
 		<SingleProject>true</SingleProject>
@@ -270,6 +270,10 @@
 		<MauiXaml Update="Controls\TextEditView.xaml">
 		  <Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Resources\Raw\pins\" />
 	</ItemGroup>
 
 	<PropertyGroup>

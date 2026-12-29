@@ -71,6 +71,14 @@ public partial class App : Application
         // Icon-Daten einlesen
         Settings.IconData = Helper.LoadIconItems(Path.Combine(Settings.TemplateDirectory, "IconData.xml"), out List<string> iconCategories);
         SettingsService.Instance.IconCategories = iconCategories;
+
+        // Mitgelieferte Pin-Icons ins Datenverzeichnis kopieren (nur nach App-Update)
+        var builtInIcons = Settings.IconData
+            .Where(i => !i.IsCustomIcon)
+            .Select(i => i.FileName)
+            .ToList();
+        await Task.Run(() => PinIconStore.EnsureExtracted(builtInIcons));
+
         Helper.IconLookup.Initialize(Settings.IconData);
 
         // lade Einstellungen

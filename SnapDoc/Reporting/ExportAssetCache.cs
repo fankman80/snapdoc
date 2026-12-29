@@ -30,7 +30,7 @@ public partial class ExportAssetCache(ExportOptions options) : IDisposable
 
         _known = await scanTask;
 
-        await CopyPinIconsAsync(data, ct);
+        await Task.Run(() => CopyPinIcons(data, ct), ct);
 
         foreach (var file in Directory.GetFiles(RootDirectory, "*", SearchOption.AllDirectories))
             _known.Add(file);
@@ -97,7 +97,7 @@ public partial class ExportAssetCache(ExportOptions options) : IDisposable
             });
     }
 
-    private async Task CopyPinIconsAsync(ReportDataContext data, CancellationToken ct)
+    private void CopyPinIcons(ReportDataContext data, CancellationToken ct)
     {
         var icons = data.AllPins
             .Where(p => !string.IsNullOrEmpty(p.IconFile))
@@ -110,34 +110,40 @@ public partial class ExportAssetCache(ExportOptions options) : IDisposable
             ct.ThrowIfCancellationRequested();
 
             if (icon.Contains("custompin_", StringComparison.OrdinalIgnoreCase))
-                await CopyIconAsync(_options.CustomPinsRelativePath, icon);
+            {
+                // Gezeichnete Pins aus dem Projektordner
+                CopyIcon(Path.Combine(_options.DataDirectory, _options.CustomPinsRelativePath, icon), icon);
+            }
             else if (icon.Contains("customicons", StringComparison.OrdinalIgnoreCase))
-                await CopyIconAsync("customicons", Path.GetFileName(icon));
+            {
+                // Eigene Icons
+                string name = Path.GetFileName(icon);
+                CopyIcon(Path.Combine(_options.DataDirectory, "customicons", name), name);
+            }
             else
-                await MauiResourceLoader.CopyAppPackageFileAsync(RootDirectory, icon);
+            {
+                // Mitgelieferte Pins (extrahiert aus Resources/Raw/pins)
+                CopyIcon(Path.Combine(PinIconStore.IconDirectory, icon), icon);
+            }
         }
     }
 
-    private async Task CopyIconAsync(string relativeSourceDirectory, string icon)
+    private void CopyIcon(string source, string targetName)
     {
-        string destination = Path.Combine(RootDirectory, icon);
-        string source = Path.Combine(_options.DataDirectory, relativeSourceDirectory, icon);
+        string destination = Path.Combine(RootDirectory, targetName);
 
-        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        // Fallback: Default-Icon (kann auch ein eigenes Icon sein)
+        if (string.IsNullOrEmpty(source) || !File.Exists(source))
+            source = PinIconStore.Resolve(_options.DefaultPinIcon);
 
-        if (File.Exists(source))
+        if (string.IsNullOrEmpty(source) || !File.Exists(source))
         {
-            File.Copy(source, destination, true);
+            System.Diagnostics.Debug.WriteLine($"ExportAssetCache: Kein Icon für '{targetName}' gefunden.");
             return;
         }
 
-        // Fallback: Standard-Icon aus den App-Ressourcen
-        string fallback = Path.Combine(RootDirectory, _options.DefaultPinIcon);
-        if (!File.Exists(fallback))
-            await MauiResourceLoader.CopyAppPackageFileAsync(RootDirectory, _options.DefaultPinIcon);
-
-        if (File.Exists(fallback) && !string.Equals(destination, fallback, StringComparison.OrdinalIgnoreCase))
-            File.Copy(fallback, destination, true);
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        File.Copy(source, destination, overwrite: true);
     }
 
     // ---------------------------------------------------------------- Pfadauflösung

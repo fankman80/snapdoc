@@ -416,11 +416,14 @@ public class Helper
 
         public static void Remove(string fileName)
         {
-            _icons.Remove(fileName);
+            lock (_lock)
+            {
+                _icons.Remove(fileName);
 
-            // Fallback neu setzen, falls das gelöschte Icon der Fallback war
-            if (_fallback != null && _fallback.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase))
-                _fallback = _icons.Values.FirstOrDefault();
+                // Fallback neu setzen, falls das gelöschte Icon der Fallback war
+                if (_fallback != null && _fallback.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase))
+                    _fallback = _icons.Values.FirstOrDefault();
+            }
         }
 
         // Holt ein Icon; wenn nicht gefunden, gibt das Fallback zurück.

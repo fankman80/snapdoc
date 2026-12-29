@@ -216,51 +216,33 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
             MainThread.BeginInvokeOnMainThread(async () =>
             {
                 var pin = pinList.FirstOrDefault(p => p.Id == pinId);
-                if (pin != null && thisPlan.Pins.TryGetValue(pinId, out var pinData))
+                if (pin == null || !thisPlan.Pins.TryGetValue(pinId, out var pinData))
+                    return;
+
+                // Gezeichnete Pins: PNG und .data bei Bedarf aus der Cloud nachladen
+                if (pinData.IsCustomPin)
+                    await EnsureCustomPinFilesAsync(pinData.PinIcon);
+
+                string resolvedPath = PinIconStore.Resolve(pinData.PinIcon, pinData.IsCustomPin, pinData.IsCustomIcon);
+
+                if (!string.Equals(pin.IconPath, resolvedPath, StringComparison.Ordinal))
                 {
-                    string pinIcon = pinData.PinIcon;
-                    string resolvedPath = null;
-                    var currentAnchor = pinData.Anchor;
-
-                    if (pinData.IsCustomPin)
-                    {
-                        resolvedPath = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath, GlobalJson.Data.CustomPinsPath, pinIcon);
-
-                        if (!File.Exists(resolvedPath))
-                        {
-                            await SaveManager.DownloadMediaOnDemandAsync(pinIcon, GlobalJson.Data.CustomPinsPath);
-                            string dataFileName = Path.ChangeExtension(pinIcon, ".data");
-                            await SaveManager.DownloadMediaOnDemandAsync(dataFileName, GlobalJson.Data.CustomPinsPath);
-                        }
-                    }
-                    else if (pinData.IsCustomIcon)
-                    {
-                        var customIconPath = Path.Combine(Settings.DataDirectory, "customicons", pinIcon);
-                        if (File.Exists(customIconPath))
-                            resolvedPath = customIconPath;
-                    }
-                    else
-                        resolvedPath = pinIcon;
-
-                    bool iconChanged = !string.Equals(pin.IconPath, resolvedPath, StringComparison.Ordinal);
-                    if (iconChanged)
-                    {
-                        pin.Icon = null;
-                        pin.IconPath = resolvedPath;
-                    }
-                    pin.Anchor = currentAnchor;
-                    pin.RelativeX = (float)pinData.Pos.X;
-                    pin.RelativeY = (float)pinData.Pos.Y;
-                    pin.IsLockAutoScale = pinData.IsLockAutoScale;
-                    pin.IsLockRotate = pinData.IsLockRotate;
-                    pin.IsLockPosition = pinData.IsLockPosition;
-                    pin.Rotation = pinData.IsLockRotate
-                        ? (float)pinData.PinRotation
-                        : (float)PlanImage.CurrentRotation * -1 + (float)pinData.PinRotation;
-                    pin.PinScale = (float)pinData.PinScale;
-
-                    PlanImage.InvalidateSurface();
+                    pin.Icon = null;
+                    pin.IconPath = resolvedPath;
                 }
+
+                pin.Anchor = GetEffectiveAnchor(pinData);
+                pin.RelativeX = (float)pinData.Pos.X;
+                pin.RelativeY = (float)pinData.Pos.Y;
+                pin.IsLockAutoScale = pinData.IsLockAutoScale;
+                pin.IsLockRotate = pinData.IsLockRotate;
+                pin.IsLockPosition = pinData.IsLockPosition;
+                pin.Rotation = pinData.IsLockRotate
+                    ? (float)pinData.PinRotation
+                    : (float)PlanImage.CurrentRotation * -1 + (float)pinData.PinRotation;
+                pin.PinScale = (float)pinData.PinScale;
+
+                PlanImage.InvalidateSurface();
             });
         });
 
@@ -398,56 +380,8 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
         if (!SyncOps.TryGetLivePin(thisPlan, pinId, out var pinData))
             return null;
 
-        string pinIcon = pinData.PinIcon;
-        string resolvedPath = null;
-        var currentAnchor = pinData.Anchor;
-
         if (pinData.IsCustomPin)
-        {
-            resolvedPath = Path.Combine(
-                Settings.DataDirectory,
-                SettingsService.Instance.ProjectPath,
-                GlobalJson.Data.CustomPinsPath,
-                pinIcon);
-
-            // 1. Icon-Datei herunterladen
-            if (!File.Exists(resolvedPath))
-                await SaveManager.DownloadMediaOnDemandAsync(pinIcon, GlobalJson.Data.CustomPinsPath);
-
-            // 2. Zuordnen der .data-Datei ueber Path.ChangeExtension
-            string dataFileName = Path.ChangeExtension(pinIcon, ".data");
-            string dataLocalPath = Path.Combine(
-                Settings.DataDirectory,
-                SettingsService.Instance.ProjectPath,
-                GlobalJson.Data.CustomPinsPath,
-                dataFileName);
-
-            // .data-Datei nachladen, falls sie lokal fehlt
-            if (!File.Exists(dataLocalPath))
-                await SaveManager.DownloadMediaOnDemandAsync(dataFileName, GlobalJson.Data.CustomPinsPath);
-        }
-        else if (pinData.IsCustomIcon)
-        {
-            var customIconPath = Path.Combine(Settings.DataDirectory, "customicons", pinIcon);
-            if (File.Exists(customIconPath))
-            {
-                resolvedPath = customIconPath;
-            }
-            else
-            {
-                string defaultPin = SettingsService.Instance.DefaultPinIcon;
-                var iconItem = Helper.IconLookup.Get(defaultPin);
-                if (iconItem != null)
-                {
-                    resolvedPath = iconItem.FileName;
-                    currentAnchor = iconItem.AnchorPoint;
-                }
-            }
-        }
-        else
-        {
-            resolvedPath = pinIcon;
-        }
+            await EnsureCustomPinFilesAsync(pinData.PinIcon);
 
         return new MapPin
         {
@@ -455,14 +389,14 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
             RelativeX = (float)pinData.Pos.X,
             RelativeY = (float)pinData.Pos.Y,
             PhotoItems = BuildPhotoItems(pinData),
-            IconPath = resolvedPath,
+            IconPath = PinIconStore.Resolve(pinData.PinIcon, pinData.IsCustomPin, pinData.IsCustomIcon),
             IsLockRotate = pinData.IsLockRotate,
             IsLockPosition = pinData.IsLockPosition,
             IsCustomPin = pinData.IsCustomPin,
             IsLockAutoScale = pinData.IsLockAutoScale,
             Rotation = pinData.IsLockRotate ? (float)pinData.PinRotation : (float)PlanImage.CurrentRotation * -1 + (float)pinData.PinRotation,
             PinScale = (float)pinData.PinScale,
-            Anchor = currentAnchor
+            Anchor = GetEffectiveAnchor(pinData)
         };
     }
 
@@ -1646,5 +1580,33 @@ public partial class NewPage : IQueryAttributable, INotifyPropertyChanged
     {
         await HideMoreMenuAsync();
         OnDeleteClick();
+    }
+
+    private static async Task EnsureCustomPinFilesAsync(string pinIcon)
+    {
+        string folder = Path.Combine(Settings.DataDirectory, SettingsService.Instance.ProjectPath, GlobalJson.Data.CustomPinsPath);
+
+        if (!File.Exists(Path.Combine(folder, pinIcon)))
+            await SaveManager.DownloadMediaOnDemandAsync(pinIcon, GlobalJson.Data.CustomPinsPath);
+
+        string dataFileName = Path.ChangeExtension(pinIcon, ".data");
+        if (!File.Exists(Path.Combine(folder, dataFileName)))
+            await SaveManager.DownloadMediaOnDemandAsync(dataFileName, GlobalJson.Data.CustomPinsPath);
+    }
+
+    /// <summary>
+    /// Fehlt ein eigenes Icon, zeigt Resolve das Default-Icon -> dann dessen Anker verwenden.
+    /// </summary>
+    private static Point GetEffectiveAnchor(Pin pinData)
+    {
+        if (pinData.IsCustomPin)
+            return pinData.Anchor;
+
+        string resolved = PinIconStore.Resolve(pinData.PinIcon, isCustomIcon: pinData.IsCustomIcon);
+        bool isFallback = !string.Equals(Path.GetFileName(resolved), pinData.PinIcon, StringComparison.OrdinalIgnoreCase);
+
+        return isFallback
+            ? Helper.IconLookup.Get(SettingsService.Instance.DefaultPinIcon)?.AnchorPoint ?? pinData.Anchor
+            : pinData.Anchor;
     }
 }

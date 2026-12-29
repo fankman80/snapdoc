@@ -161,23 +161,10 @@ public partial class PinItem : ModelItem<Pin>
     // --- Anzeige ----------------------------------------------------
     public double DisplayOpacity => IsAllowExport ? 1.0 : 0.3;
 
-    public string DisplayIconPath
-    {
-        get
-        {
-            if (Model.IsCustomIcon)
-            {
-                string fullPath = Path.Combine(Settings.DataDirectory, "customicons", PinIcon);
-
-                // Default-Icon laden, falls das CustomIcon nicht existiert
-                return File.Exists(fullPath)
-                    ? fullPath
-                    : Helper.IconLookup.Get(SettingsService.Instance.DefaultPinIcon).FileName;
-            }
-
-            return Model.IsCustomPin ? "custom_pin.png" : PinIcon;
-        }
-    }
+    public string DisplayIconPath =>
+        Model.IsCustomPin
+            ? "custom_pin.png"   // Platzhalter
+            : PinIconStore.Resolve(PinIcon, isCustomIcon: Model.IsCustomIcon);
 
     public string PlanDisplay
     {
@@ -404,21 +391,7 @@ public class IconItem(
     public double IconScale { get; set; } = iconScale;
     public string Category { get; set; } = category;
     public bool IsDefaultIcon { get; set; } = isDefaultIcon;
-
-    public string DisplayIconPath
-    {
-        get
-        {
-            if (!IsCustomIcon) return FileName;
-
-            string fullPath = Path.Combine(Settings.DataDirectory, "customicons", FileName);
-
-            // Default-Icon laden, falls das CustomIcon nicht existiert
-            return File.Exists(fullPath)
-                ? fullPath
-                : Helper.IconLookup.Get(SettingsService.Instance.DefaultPinIcon).FileName;
-        }
-    }
+    public string DisplayIconPath => PinIconStore.Resolve(FileName, isCustomIcon: IsCustomIcon);
 }
 
 // =====================================================================
