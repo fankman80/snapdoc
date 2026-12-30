@@ -148,13 +148,10 @@ public class InteractiveArrowDrawable
         {
             float handleDistance = PointRadius * 3;
             float yLocal = -Height / 2f - handleDistance;
-
             float cos = MathF.Cos(AllowedAngleRad);
             float sin = MathF.Sin(AllowedAngleRad);
 
-            return new SKPoint(
-                Center.X - yLocal * sin,
-                Center.Y + yLocal * cos
+            return new SKPoint(Center.X - yLocal * sin, Center.Y + yLocal * cos
             );
         }
     }
@@ -253,7 +250,7 @@ public class InteractiveArrowDrawable
         {
             using var paint = new SKPaint { IsAntialias = true };
 
-            float size = PointRadius * 4;
+            float size = PointRadius * 3;
             var destRect = new SKRect(
                 RotationHandle.X - size / 2f,
                 RotationHandle.Y - size / 2f,

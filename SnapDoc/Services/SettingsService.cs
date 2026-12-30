@@ -134,7 +134,6 @@ public partial class SettingsService : ObservableObject
     // Gespeicherte Einstellungen: [Persist] = automatisch in SaveSettings/LoadSettings
     // Wichtig: Gespeichert wird erst beim Aufruf von SaveSettings(), nicht bei jeder Änderung.
     // =====================================================================
-    [ObservableProperty, Persist] public partial double OsBaseScale { get; set; } = Settings.OsBaseScale;
     [ObservableProperty, Persist] public partial double CaptureRatio { get; set; } = 0;
     [ObservableProperty, Persist] public partial bool IconGalleryGridView { get; set; } = false;
     [ObservableProperty, Persist] public partial bool PhotoGalleryGridView { get; set; } = false;
@@ -159,8 +158,13 @@ public partial class SettingsService : ObservableObject
     [ObservableProperty, Persist] public partial bool IsPlanListThumbnails { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsHideInactivePlans { get; set; } = false;
     [ObservableProperty, Persist] public partial bool IsPinAutoLock { get; set; } = false;
+#if WINDOWS
     [ObservableProperty, Persist] public partial int PinMinScaleLimit { get; set; } = 60;
     [ObservableProperty, Persist] public partial int PinMaxScaleLimit { get; set; } = 100;
+#else
+    [ObservableProperty, Persist] public partial int PinMinScaleLimit { get; set; } = 80;
+    [ObservableProperty, Persist] public partial int PinMaxScaleLimit { get; set; } = 150;
+#endif
     [ObservableProperty, Persist] public partial int PdfFullViewDpi { get; set; } = 360;
     [ObservableProperty, Persist] public partial int PdfThumbDpi { get; set; } = 72;
     [ObservableProperty, Persist] public partial int MapIconSize { get; set; } = 85;

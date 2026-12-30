@@ -304,7 +304,7 @@ public partial class TileImageView
             return false;
 
         var settings = SettingsService.Instance;
-        float pinScale = GetPinScale(pin, _scale, settings.OsBaseScale, settings.PinMaxScaleLimit / 100.0, settings.PinMinScaleLimit / 100.0);
+        float pinScale = GetPinScale(pin, _scale, settings.PinMaxScaleLimit / 100.0, settings.PinMinScaleLimit / 100.0);
         var imageSize = OriginalImageSize;
         var matrix = BuildMapMatrix()
             .PreConcat(SKMatrix.CreateTranslation(pin.RelativeX * imageSize.Width, pin.RelativeY * imageSize.Height))

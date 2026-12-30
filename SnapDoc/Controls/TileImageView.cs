@@ -1103,7 +1103,6 @@ public partial class TileImageView : ContentView, IDisposable
         if (_sortedPins.Count == 0) return;
 
         var settings = SettingsService.Instance;
-        double osBaseScale = settings.OsBaseScale;
         double maxLimit = settings.PinMaxScaleLimit / 100.0;
         double minLimit = settings.PinMinScaleLimit / 100.0;
         float imgWidth = imageSize.Width;
@@ -1129,7 +1128,7 @@ public partial class TileImageView : ContentView, IDisposable
 
             float absoluteX = pin.RelativeX * imgWidth;
             float absoluteY = pin.RelativeY * imgHeight;
-            float pinScale = GetPinScale(pin, mapScale, osBaseScale, maxLimit, minLimit);
+            float pinScale = GetPinScale(pin, mapScale, maxLimit, minLimit);
             float halfW = MathF.Max((float)pin.Anchor.X, 1f - (float)pin.Anchor.X) * pinBitmap.Width * pinScale;
             float halfH = MathF.Max((float)pin.Anchor.Y, 1f - (float)pin.Anchor.Y) * pinBitmap.Height * pinScale;
             float radius = MathF.Sqrt(halfW * halfW + halfH * halfH);
@@ -2121,7 +2120,6 @@ public partial class TileImageView : ContentView, IDisposable
         if (Pins == null || OriginalImageSize == SKSize.Empty) return null;
 
         var settings = SettingsService.Instance;
-        double osBaseScale = settings.OsBaseScale;
         double maxLimit = settings.PinMaxScaleLimit / 100.0;
         double minLimit = settings.PinMinScaleLimit / 100.0;
         float mapScale = _scale > 0 ? _scale : 1f;
@@ -2145,7 +2143,7 @@ public partial class TileImageView : ContentView, IDisposable
                 ? matrix.PreConcat(SKMatrix.CreateRotationDegrees(pin.Rotation))
                 : matrix.PreConcat(SKMatrix.CreateRotationDegrees(-_rotationDegrees));
 
-            float pinScale = GetPinScale(pin, mapScale, osBaseScale, maxLimit, minLimit);
+            float pinScale = GetPinScale(pin, mapScale, maxLimit, minLimit);
             matrix = matrix.PreConcat(SKMatrix.CreateScale(pinScale, pinScale));
 
             if (!matrix.TryInvert(out SKMatrix inverseMatrix)) continue;
@@ -2163,7 +2161,7 @@ public partial class TileImageView : ContentView, IDisposable
         return null;
     }
 
-    private static float GetPinScale(MapPin pin, float mapScale, double osBaseScale, double maxLimit, double minLimit)
+    private static float GetPinScale(MapPin pin, float mapScale, double maxLimit, double minLimit)
     {
         if (pin.IsCustomPin || pin.IsLockAutoScale)
             return pin.PinScale;
@@ -2173,7 +2171,7 @@ public partial class TileImageView : ContentView, IDisposable
         if (dynamicScale > maxLimit) dynamicScale = maxLimit;
         if (dynamicScale < minLimit) dynamicScale = minLimit;
 
-        return (float)(osBaseScale * dynamicScale * pin.PinScale);
+        return (float)(dynamicScale * pin.PinScale);
     }
 
     private void UpdateDraggedPinPosition(SKPoint touchPoint)
